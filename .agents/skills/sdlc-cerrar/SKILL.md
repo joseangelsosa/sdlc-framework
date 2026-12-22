@@ -13,3 +13,5 @@ description: Cierra un cambio OpenSpec aceptado y conserva sus resultados y deci
 La instrucción de continuar desde la aceptación presentada habilita este cierre. Commit, push y despliegue se gestionan por separado.
 
 Conserva en `.sdlc/changes/<id>/resumen.md` la decisión de aceptación, la candidata aceptada y la ruta del archivo OpenSpec.
+
+Tras la aceptación humana inequívoca, registra la expresión recibida con `python3 tools/sdlc/sdlc.py gate --change ID --accept "EXPRESIÓN" --candidate HUELLA`, usando la huella presentada. Ejecuta `gate --change ID --require-accepted` mediante la misma utilidad antes de archivar. Si falla, concilia los motivos y detén el archivo. No solicites otra confirmación para la misma aceptación.

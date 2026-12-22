@@ -15,3 +15,5 @@ description: Prepara un cambio OpenSpec a partir de un alcance aprobado y organi
 El plan deja el cambio preparado para sdlc-implementar cuando la persona autorice el hito presentado.
 
 Registra el alcance aprobado, la referencia de la decisión y el hito en `.sdlc/changes/<id>/resumen.md`. Añade el resultado de la validación y la decisión sobre el hito cuando se produzca.
+
+En cada tarea indica los requisitos o escenarios OpenSpec que cubre y cómo se verificará su resultado. Si un escenario carece de tarea, completa el plan antes de presentarlo.

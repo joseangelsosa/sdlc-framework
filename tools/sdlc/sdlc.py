@@ -11,7 +11,7 @@ import subprocess
 import sys
 import time
 from datetime import datetime, timezone
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 
 def project_root():
@@ -45,8 +45,15 @@ def config(root):
         seen.add(name)
     if type(data.get("max_correction_cycles", 2)) is not int or not 0 <= data.get("max_correction_cycles", 2) <= 2:
         raise ValueError("El presupuesto debe estar entre cero y dos ciclos.")
-    if data.get("responsibility_mode", "single") not in {"single", "shared"}:
+    mode = data.get("responsibility_mode", "single")
+    if mode not in {"single", "shared"}:
         raise ValueError("Modo de responsabilidad desconocido.")
+    if mode == "shared":
+        owners = data.get("responsibilities")
+        if (not isinstance(owners, dict) or set(owners) != {"scope", "milestone", "acceptance"}
+                or any(not isinstance(value, str) or not value.strip() for value in owners.values())
+                or len({value.strip() for value in owners.values()}) > 3):
+            raise ValueError("Configura responsables de alcance, hito y aceptación para el modo compartido.")
     return data
 
 
@@ -76,13 +83,29 @@ def candidate(root):
     return digest.hexdigest()
 
 
+def pending_runs(root, change):
+    directory = root / ".sdlc/changes" / change / "pending"
+    return sorted(directory.glob("*.json"))
+
+
 def run_check(root, change, name):
+    if pending_runs(root, change):
+        raise ValueError("Hay ejecuciones sin conciliar. Revisa sus efectos antes de repetir.")
     settings = config(root)
     check = next((item for item in settings["checks"] if item["id"] == name), None)
     if check is None:
         raise ValueError("Comprobación desconocida.")
     before = candidate(root)
+    run_id = str(uuid4())
+    pending = root / ".sdlc/changes" / change / "pending" / (run_id + ".json")
+    pending.parent.mkdir(parents=True, exist_ok=True)
+    with pending.open("x", encoding="utf-8") as stream:
+        json.dump({"run": run_id, "change": change, "check": name, "argv": check["argv"],
+                   "candidate": before, "started": datetime.now(timezone.utc).isoformat()},
+                  stream, ensure_ascii=False, indent=2)
+        stream.write("\n")
     started = time.monotonic()
+    timed_out = False
     try:
         result = subprocess.run(
             check["argv"], cwd=root, capture_output=True, timeout=check["timeout_seconds"]
@@ -90,6 +113,7 @@ def run_check(root, change, name):
         code, output, error = result.returncode, result.stdout, result.stderr
         outcome = "passed" if code == 0 else "failed"
     except subprocess.TimeoutExpired as exc:
+        timed_out = True
         code, output, error = None, exc.stdout or b"", exc.stderr or b""
         outcome = "timeout"
     except OSError as exc:
@@ -99,7 +123,6 @@ def run_check(root, change, name):
     after = candidate(root)
     if before != after:
         outcome = "candidate_changed"
-    run_id = str(uuid4())
     local = root / ".sdlc/local"
     local.mkdir(parents=True, exist_ok=True)
     log = local / (run_id + ".log")
@@ -115,19 +138,196 @@ def run_check(root, change, name):
     (directory / (run_id + ".json")).write_text(
         json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
+    if not timed_out:
+        pending.unlink()
     print(json.dumps(record, ensure_ascii=False, indent=2))
     return 0 if outcome == "passed" else 1
+
+
+def resume_change(root, change):
+    base = root / ".sdlc/changes" / change
+    summary = base / "resumen.md"
+    _, corrections = correction_records(root, change)
+    settings = config(root)
+    pending = [str(p.relative_to(root)) for p in pending_runs(root, change)]
+    result = {
+        "change": change, "candidate": candidate(root),
+        "summary": summary.read_text(encoding="utf-8") if summary.is_file() else None,
+        "corrections_used": len(corrections), "pending": pending,
+        "correction_limit": settings.get("max_correction_cycles", 2),
+        "responsibility_mode": settings.get("responsibility_mode", "single"),
+        "responsibilities": settings.get("responsibilities", {}),
+        "checks": [str(p.relative_to(root)) for p in sorted((base / "checks").glob("*.json"))],
+        "next": "Conciliar ejecuciones pendientes antes de avanzar." if pending
+                else "Consultar el resumen, OpenSpec y las evidencias antes de avanzar.",
+    }
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 1 if pending else 0
+
+
+def reconcile_run(root, change, run, note):
+    try:
+        if str(UUID(run)) != run:
+            raise ValueError()
+    except ValueError as exc:
+        raise ValueError("Identificador de ejecución inválido.") from exc
+    if not note.strip():
+        raise ValueError("Registra la decisión humana de conciliación.")
+    base = root / ".sdlc/changes" / change
+    pending = base / "pending" / (run + ".json")
+    entry = json.loads(pending.read_text(encoding="utf-8"))
+    if not isinstance(entry, dict) or entry.get("run") != run or entry.get("change") != change:
+        raise ValueError("Registro pendiente inválido. Inspecciona sus efectos.")
+    target = base / "reconciled" / (run + ".json")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    entry["reconciliation"] = {"note": note.strip(), "date": datetime.now(timezone.utc).isoformat()}
+    with target.open("x", encoding="utf-8") as stream:
+        json.dump(entry, stream, ensure_ascii=False, indent=2)
+        stream.write("\n")
+    pending.unlink()
+    print(str(target.relative_to(root)))
+    return 0
+
+
+def correction_records(root, change):
+    directory = root / ".sdlc/changes" / change / "corrections"
+    records = []
+    for path in sorted(directory.glob("*.json")):
+        number = len(records) + 1
+        if path.name != f"{number:02d}.json":
+            raise ValueError("Registro de correcciones incompleto. Concilia el estado antes de continuar.")
+        record = json.loads(path.read_text(encoding="utf-8"))
+        if (not isinstance(record, dict) or record.get("number") != number
+                or record.get("change") != change
+                or not isinstance(record.get("reason"), str) or not record["reason"].strip()
+                or not isinstance(record.get("candidate"), str)
+                or not re.fullmatch(r"[0-9a-f]{64}", record["candidate"])):
+            raise ValueError("Registro de correcciones inválido. Concilia el estado antes de continuar.")
+        records.append(record)
+    return directory, records
+
+
+def correction_budget(root, change, reason):
+    limit = config(root).get("max_correction_cycles", 2)
+    if reason is not None and not reason.strip():
+        raise ValueError("Indica el motivo de la corrección.")
+    directory, records = correction_records(root, change)
+    if reason is not None:
+        if len(records) >= limit:
+            print("Presupuesto de correcciones agotado.", file=sys.stderr)
+            return 1
+        directory.mkdir(parents=True, exist_ok=True)
+        number = len(records) + 1
+        record = {"change": change, "number": number, "reason": reason.strip(),
+                  "candidate": candidate(root), "date": datetime.now(timezone.utc).isoformat()}
+        # La creación exclusiva evita sobrescribir un ciclo reservado por otra sesión.
+        try:
+            with (directory / f"{number:02d}.json").open("x", encoding="utf-8") as stream:
+                json.dump(record, stream, ensure_ascii=False, indent=2)
+                stream.write("\n")
+        except FileExistsError as exc:
+            raise ValueError("Otra sesión registró una corrección. Consulta el presupuesto de nuevo.") from exc
+        records.append(record)
+    print(json.dumps({"change": change, "used": len(records), "limit": limit,
+                      "remaining": max(0, limit - len(records))}, ensure_ascii=False, indent=2))
+    return 0
+
+
+def review_gate(root, change, accepted_only=False, decision=None, expected=None):
+    """Comprueba evidencia local de revisión antes de aceptar o cerrar."""
+    settings = config(root)
+    current = candidate(root)
+    base = root / ".sdlc/changes" / change
+    reasons = []
+    if pending_runs(root, change):
+        reasons.append("Hay ejecuciones sin conciliar.")
+    tasks = (root / "openspec/changes" / change / "tasks.md").read_text(encoding="utf-8")
+    marks = re.findall(r"^\s*[-*]\s+\[([^\]]*)\]", tasks, re.MULTILINE)
+    if not marks or any(mark.strip().lower() != "x" for mark in marks):
+        reasons.append("Hay tareas pendientes o no hay tareas verificables.")
+
+    latest = {}
+    for path in sorted((base / "checks").glob("*.json")):
+        record = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(record, dict) or record.get("change") != change:
+            raise ValueError("Registro de comprobación inválido.")
+        name, date = record.get("check"), record.get("date")
+        if not isinstance(name, str) or not isinstance(date, str):
+            raise ValueError("Registro de comprobación incompleto.")
+        if name not in latest or date >= latest[name]["date"]:
+            latest[name] = record
+    for check in settings["checks"]:
+        record = latest.get(check["id"])
+        if (not record or record.get("result") != "passed" or record.get("exit_code") != 0
+                or record.get("candidate") != current or record.get("candidate_after") != current
+                or record.get("argv") != check["argv"]):
+            reasons.append("Comprobación pendiente o desactualizada: " + check["id"])
+
+    review_path = base / "review.json"
+    if not review_path.is_file():
+        reasons.append("Falta la revisión de la candidata.")
+    else:
+        review = json.loads(review_path.read_text(encoding="utf-8"))
+        if not isinstance(review, dict) or review.get("candidate") != current:
+            reasons.append("La revisión corresponde a otra candidata.")
+        elif not isinstance(review.get("findings"), list):
+            reasons.append("La revisión no contiene hallazgos verificables.")
+        else:
+            for finding in review["findings"]:
+                if (not isinstance(finding, dict) or type(finding.get("blocking")) is not bool
+                        or type(finding.get("resolved")) is not bool
+                        or not isinstance(finding.get("description"), str)
+                        or not finding["description"].strip()):
+                    reasons.append("Hay un hallazgo sin clasificación válida.")
+                elif finding["blocking"] and not finding["resolved"]:
+                    reasons.append("Hallazgo bloqueante: " + finding["description"])
+
+    if decision is not None and (not decision.strip() or expected != current):
+        reasons.append("La aceptación requiere una decisión y la candidata presentada exacta.")
+    acceptance = base / "acceptances" / (current + ".json")
+    if accepted_only or (decision is not None and acceptance.exists()):
+        if not acceptance.is_file():
+            reasons.append("Falta la aceptación de esta candidata.")
+        else:
+            entry = json.loads(acceptance.read_text(encoding="utf-8"))
+            if (not isinstance(entry, dict) or entry.get("candidate") != current
+                    or not isinstance(entry.get("decision"), str) or not entry["decision"].strip()):
+                reasons.append("La aceptación registrada es inválida.")
+    if not reasons and decision is not None:
+        acceptance.parent.mkdir(parents=True, exist_ok=True)
+        if not acceptance.exists():
+            with acceptance.open("x", encoding="utf-8") as stream:
+                json.dump({"candidate": current, "decision": decision.strip(),
+                           "date": datetime.now(timezone.utc).isoformat()}, stream,
+                          ensure_ascii=False, indent=2)
+                stream.write("\n")
+    print(json.dumps({"change": change, "candidate": current,
+                      "result": "blocked" if reasons else "ready",
+                      "reasons": reasons}, ensure_ascii=False, indent=2))
+    return 1 if reasons else 0
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("status", "validate", "check"):
+    for name in ("status", "validate", "check", "cycles", "gate", "resume", "reconcile"):
         command = commands.add_parser(name)
         command.add_argument("--change", required=True)
         if name == "check":
             command.add_argument("--check", required=True)
+        if name == "cycles":
+            command.add_argument("--reason", help="Reserva un ciclo antes de corregir e indica el motivo")
+        if name == "reconcile":
+            command.add_argument("--run", required=True)
+            command.add_argument("--note", required=True, help="Decisión humana tras inspeccionar los efectos")
+        if name == "gate":
+            mode = command.add_mutually_exclusive_group()
+            mode.add_argument("--accept", help="Registra la expresión humana de aceptación")
+            mode.add_argument("--require-accepted", action="store_true")
+            command.add_argument("--candidate", help="Huella exacta presentada a la persona")
     args = parser.parse_args()
+    if args.command == "gate" and ((args.accept is None) != (args.candidate is None)):
+        parser.error("--accept y --candidate deben usarse juntos.")
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", args.change):
         parser.error("El identificador del cambio debe usar letras minúsculas, números o guiones.")
     try:
@@ -136,6 +336,14 @@ def main():
             raise ValueError("El cambio OpenSpec activo no existe.")
         if args.command == "check":
             return run_check(root, args.change, args.check)
+        if args.command == "cycles":
+            return correction_budget(root, args.change, args.reason)
+        if args.command == "resume":
+            return resume_change(root, args.change)
+        if args.command == "reconcile":
+            return reconcile_run(root, args.change, args.run, args.note)
+        if args.command == "gate":
+            return review_gate(root, args.change, args.require_accepted, args.accept, args.candidate)
         operation = ["openspec", "status", "--change", args.change, "--json"]
         if args.command == "validate":
             operation = ["openspec", "validate", args.change, "--strict"]

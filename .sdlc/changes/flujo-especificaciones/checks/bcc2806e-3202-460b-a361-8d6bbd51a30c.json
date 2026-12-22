@@ -1,0 +1,21 @@
+{
+  "change": "flujo-especificaciones",
+  "check": "unit",
+  "argv": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tools/sdlc/tests",
+    "-v"
+  ],
+  "date": "2026-12-22T11:18:00.602762+00:00",
+  "duration_seconds": 1.392,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "3db70d8a7c2cf5c0d20db0e40a62689b88de9b41c301a91232a4f4d1f56a76a8",
+  "candidate_after": "3db70d8a7c2cf5c0d20db0e40a62689b88de9b41c301a91232a4f4d1f56a76a8",
+  "local_log": ".sdlc/local/bcc2806e-3202-460b-a361-8d6bbd51a30c.log"
+}

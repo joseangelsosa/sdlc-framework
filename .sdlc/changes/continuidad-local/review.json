@@ -1,0 +1,12 @@
+{
+  "candidate": "082a0200f0ea0b10a4b8686feb2faccbc486306b439b64a58996ed959face447",
+  "findings": [],
+  "reviewer": "sesión principal",
+  "evidence": [
+    "tools/sdlc/sdlc.py: resume_change, reconcile_run, pending_runs",
+    "tools/sdlc/tests/test_continuity.py",
+    "tools/sdlc/tests/test_responsibilities.py",
+    "templates/codex/hooks.json",
+    "tools/sdlc/hook.py"
+  ]
+}

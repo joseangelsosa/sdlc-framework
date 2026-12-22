@@ -16,3 +16,9 @@ Una persona responde por todas las decisiones por defecto. Respeta las asignacio
 Al retomar una sesión, consulta `.sdlc/changes/<id>/resumen.md` junto con el estado de OpenSpec y los resultados de `checks/`. El resumen recoge alcance e hito autorizados, decisiones, ciclos de corrección consumidos y referencias a la candidata y sus comprobaciones. Si falta el resumen, reconstruye solo lo que acrediten los archivos y presenta cualquier decisión pendiente. Si cambió la candidata, repite las comprobaciones afectadas antes de aceptar o cerrar.
 
 Al registrar el alcance aprobado, crea ese resumen si aún no existe. Mantén una sección de alcance e hito, otra de decisiones con su referencia y responsable, el número de ciclos consumidos y las referencias a candidata y comprobaciones. Actualízalo al cambiar de fase. Para una sola persona basta identificarla como responsable del proyecto.
+
+Al retomar, consulta también `cycles --change ID` desde la utilidad local cuando exista. Los registros de `corrections/` conservan los ciclos compartidos. Si hay un registro incompleto, concilia el efecto antes de continuar.
+
+Una expresión inequívoca de aceptación autoriza el siguiente paso presentado. Registra la decisión y continúa dentro de ese alcance. No repitas la solicitud de confirmación para el mismo paso.
+
+Al retomar un cambio, ejecuta `python3 tools/sdlc/sdlc.py resume --change ID` si la utilidad está disponible. Si informa ejecuciones pendientes, inspecciona sus efectos y presenta la decisión de conciliación. Registra la decisión humana con `reconcile --change ID --run UUID --note "DECISIÓN"` mediante la misma utilidad. No repitas comandos con efectos inciertos.

@@ -1,0 +1,21 @@
+{
+  "change": "continuidad-local",
+  "check": "unit",
+  "argv": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tools/sdlc/tests",
+    "-v"
+  ],
+  "date": "2026-12-22T11:35:47.826992+00:00",
+  "duration_seconds": 3.929,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "082a0200f0ea0b10a4b8686feb2faccbc486306b439b64a58996ed959face447",
+  "candidate_after": "082a0200f0ea0b10a4b8686feb2faccbc486306b439b64a58996ed959face447",
+  "local_log": ".sdlc/local/d1cc6866-6c8f-47fc-8964-491c7414050f.log"
+}

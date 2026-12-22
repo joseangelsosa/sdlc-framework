@@ -1,0 +1,11 @@
+{
+  "candidate": "7f7573d5ddf05e8b8e5d6811c96263397bee8fcdf284b7c1af81391e88ab5901",
+  "findings": [],
+  "reviewer": "sesión principal",
+  "evidence": [
+    "tools/sdlc/sdlc.py: review_gate",
+    "tools/sdlc/tests/test_gate.py",
+    ".agents/skills/sdlc-revisar/SKILL.md",
+    ".agents/skills/sdlc-cerrar/SKILL.md"
+  ]
+}

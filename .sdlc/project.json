@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "responsibility_mode": "single",
+  "max_correction_cycles": 2,
+  "checks": [
+    {
+      "id": "unit",
+      "argv": ["python3", "-B", "-m", "unittest", "discover", "-s", "tools/sdlc/tests", "-v"],
+      "timeout_seconds": 120
+    }
+  ]
+}
