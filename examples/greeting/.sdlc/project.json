@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "responsibility_mode": "single",
+  "max_correction_cycles": 2,
+  "checks": [
+    {
+      "id": "greeting",
+      "argv": ["python3", "-B", "-c", "from greeting import greet; assert greet() == 'Hola'"],
+      "timeout_seconds": 10
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+schema: spec-driven
+context: |
+  Proyecto sintético para practicar cambios basados en especificaciones.
+  Los requisitos y escenarios deben describir el comportamiento observable.
