@@ -5,8 +5,25 @@
   "checks": [
     {
       "id": "unit",
-      "argv": ["python3", "-B", "-m", "unittest", "discover", "-s", "tools/sdlc/tests", "-v"],
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tools/sdlc/tests",
+        "-v"
+      ],
       "timeout_seconds": 120
     }
-  ]
+  ],
+  "publication": {
+    "provider": "github",
+    "prefix": "",
+    "project_name": "sdlc-framework",
+    "visibility": "private",
+    "remote": "origin",
+    "branch": "main"
+  }
 }

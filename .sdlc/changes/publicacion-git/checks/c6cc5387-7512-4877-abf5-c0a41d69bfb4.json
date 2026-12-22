@@ -1,0 +1,21 @@
+{
+  "change": "publicacion-git",
+  "check": "unit",
+  "argv": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tools/sdlc/tests",
+    "-v"
+  ],
+  "date": "2026-12-22T12:32:13.773167+00:00",
+  "duration_seconds": 7.473,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "785ada7a02b5912dcca7f7090c39953149127d32ba73b1c616db7a2b64474d0e",
+  "candidate_after": "785ada7a02b5912dcca7f7090c39953149127d32ba73b1c616db7a2b64474d0e",
+  "local_log": ".sdlc/local/c6cc5387-7512-4877-abf5-c0a41d69bfb4.log"
+}

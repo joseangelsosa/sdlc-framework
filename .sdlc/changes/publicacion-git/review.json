@@ -1,0 +1,16 @@
+{
+  "candidate": "a9f1d0db3cf9e52255860e4e7487b2b6d15a952288d6f184b81960e15f3258ee",
+  "reviewer": "sesión principal",
+  "findings": [
+    {
+      "description": "El push del tag podía resolver una referencia local movida concurrentemente. Se envía el SHA aprobado y se comprueba la referencia local después del envío.",
+      "blocking": true,
+      "resolved": true
+    }
+  ],
+  "evidence": [
+    "tools/sdlc/publication.py",
+    "tools/sdlc/tests/test_publication.py",
+    "checks/b22517ef-35ba-4190-afc0-8408b16c8dab.json"
+  ]
+}

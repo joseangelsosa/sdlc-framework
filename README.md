@@ -46,3 +46,7 @@ Inspecciona los efectos y registra la decisión humana con `python3 tools/sdlc/s
 La plantilla `templates/codex/hooks.json` permanece inactiva. Sus manejadores locales ofrecen contexto en SessionStart y un aviso de ejecuciones pendientes en Stop, con un máximo de una continuación. Para habilitarla en un proyecto se requiere revisar los comandos, ubicar la configuración en la raíz correspondiente y autorizar la confianza en Codex. Las pruebas sintéticas no acreditan activación ni cobertura en cada cliente. No se habilitan hooks automáticamente.
 
 En modo `shared`, configura `responsibilities` en `.sdlc/project.json` con las claves `scope`, `milestone` y `acceptance`. Cada valor identifica a la persona responsable. Una persona puede asumir varias decisiones y el proyecto admite hasta tres responsables.
+
+## Publicación Git opcional
+
+Después del cierre, invoca `$sdlc-publicar` mediante una petición explícita. Consulta [configuración y procedimiento](docs/publicacion-git.md). El cierre nunca ejecuta publicaciones automáticamente.

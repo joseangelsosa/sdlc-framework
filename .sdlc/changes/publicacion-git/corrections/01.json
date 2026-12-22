@@ -1,0 +1,7 @@
+{
+  "change": "publicacion-git",
+  "number": 1,
+  "reason": "Revisión: el origen del push del tag debe ser el SHA aprobado para evitar cambios concurrentes de la referencia local.",
+  "candidate": "53e1951c04eaa7cefac193355295ec86cf16d74569a73ddd12664704a57c025d",
+  "date": "2026-12-22T13:10:32.755111+00:00"
+}
