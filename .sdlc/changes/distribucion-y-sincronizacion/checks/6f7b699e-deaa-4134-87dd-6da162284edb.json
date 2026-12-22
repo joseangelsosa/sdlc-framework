@@ -1,0 +1,21 @@
+{
+  "change": "distribucion-y-sincronizacion",
+  "check": "unit",
+  "argv": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tools/sdlc/tests",
+    "-v"
+  ],
+  "date": "2026-12-22T13:42:21.893365+00:00",
+  "duration_seconds": 14.798,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "dc5fb207fa31a5a67fbee2bfd32e0dd42cfd16111888185951323b05ce123613",
+  "candidate_after": "dc5fb207fa31a5a67fbee2bfd32e0dd42cfd16111888185951323b05ce123613",
+  "local_log": ".sdlc/local/6f7b699e-deaa-4134-87dd-6da162284edb.log"
+}

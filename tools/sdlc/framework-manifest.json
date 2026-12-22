@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "files": [
+    ".agents/skills/sdlc-cerrar/SKILL.md",
+    ".agents/skills/sdlc-definir/SKILL.md",
+    ".agents/skills/sdlc-implementar/SKILL.md",
+    ".agents/skills/sdlc-planificar/SKILL.md",
+    ".agents/skills/sdlc-publicar/SKILL.md",
+    ".agents/skills/sdlc-revisar/SKILL.md",
+    ".agents/skills/sdlc/SKILL.md",
+    ".agents/skills/sync/SKILL.md",
+    ".codex/agents/sdlc-qa.toml",
+    ".codex/agents/sdlc-revisor.toml",
+    "templates/codex/hooks.json",
+    "tools/sdlc/framework-manifest.json",
+    "tools/sdlc/hook.py",
+    "tools/sdlc/publication.py",
+    "tools/sdlc/publication_github.py",
+    "tools/sdlc/publication_semver.py",
+    "tools/sdlc/sdlc.py",
+    "tools/sdlc/sync.py"
+  ]
+}

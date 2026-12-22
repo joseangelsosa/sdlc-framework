@@ -1,0 +1,15 @@
+{
+  "candidate": "97bf49adc8bee91d1fe83f218122ef487a5eee3014aedbbe7d8ac71e11897ac6",
+  "findings": [
+    {
+      "description": "La recuperación inicial conservaba las copias solo en memoria. Se añadió un diario temporal recuperable y una prueba de fallo de restauración.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "La prueba de recuperación comparaba rutas temporales sin resolver en macOS. Se normalizó la ruta y la prueba pasó.",
+      "blocking": true,
+      "resolved": true
+    }
+  ]
+}

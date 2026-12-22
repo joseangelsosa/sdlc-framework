@@ -1,0 +1,10 @@
+{
+  "result": "passed",
+  "baseline": "2128e3f094f83a18975448aeae84801a025ce04e",
+  "adopted_files": 9,
+  "updated_files": 10,
+  "verified_files": 18,
+  "preserved_files": 67,
+  "target": "v1.1.0 (tag sint\u00e9tico temporal)",
+  "original_modified": false
+}

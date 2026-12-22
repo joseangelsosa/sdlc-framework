@@ -50,3 +50,7 @@ En modo `shared`, configura `responsibilities` en `.sdlc/project.json` con las c
 ## Publicación Git opcional
 
 Después del cierre, invoca `$sdlc-publicar` mediante una petición explícita. Consulta [configuración y procedimiento](docs/publicacion-git.md). El cierre nunca ejecuta publicaciones automáticamente.
+
+## Distribución y sincronización
+
+Consulta [incorporación, adopción y uso de sync](docs/sync.md). La skill solicita autorización antes de aplicar cambios y mantiene un registro del origen instalado.

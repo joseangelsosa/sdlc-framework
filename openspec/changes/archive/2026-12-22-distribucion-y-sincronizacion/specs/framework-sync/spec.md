@@ -1,0 +1,123 @@
+# Spec Delta
+
+## Purpose
+
+Permitir que los proyectos incorporen y mantengan componentes del framework con origen verificable y preservación de su contenido propio.
+
+## ADDED Requirements
+
+### Requirement: Inicialización distribuible
+
+El framework SHALL permitir inicializar un proyecto con los componentes declarados distribuibles, incluida la skill sync, y registrar su origen exacto.
+
+#### Scenario: Proyecto nuevo
+
+- **WHEN** se autoriza inicializar un proyecto sin componentes previos
+- **THEN** se incorporan las skills, agentes, herramientas y plantillas permitidos y se registra repositorio, versión y commit
+
+#### Scenario: Disponibilidad inicial de sync
+
+- **WHEN** un proyecto todavía no dispone de la skill
+- **THEN** se proporciona un procedimiento de incorporación inicial que permite invocar sync desde Codex
+
+### Requirement: Adopción de instalaciones anteriores
+
+El framework SHALL identificar componentes existentes y contrastarlos con un commit de origen, incluso sin tag estable. SHALL conservar diferencias locales y registrar el origen solo cuando sea verificable.
+
+#### Scenario: Copia anterior sin tag
+
+- **WHEN** los componentes coinciden con el commit de origen indicado y este está disponible
+- **THEN** se registra ese commit sin atribuirle una versión estable inexistente
+
+#### Scenario: Origen incierto
+
+- **WHEN** no se puede acreditar el origen o existen diferencias locales
+- **THEN** se informa de las diferencias y se solicita resolverlas antes de registrar una adopción completa
+
+### Requirement: Descubrimiento remoto
+
+El framework SHALL identificar la mayor versión estable publicada mediante tags del repositorio Git de origen y resolverla a un commit exacto.
+
+#### Scenario: Tags mezclados
+
+- **WHEN** el remoto contiene versiones estables, prereleases y etiquetas ajenas
+- **THEN** se selecciona la mayor versión estable según orden numérico
+
+#### Scenario: Consulta fallida
+
+- **WHEN** el remoto no está disponible o el tag no resuelve a un commit
+- **THEN** se informa del error sin modificar la instalación
+
+### Requirement: Instalación actualizada
+
+El framework SHALL finalizar sin escrituras ni comparación completa de archivos cuando coincidan versión y commit registrados con los publicados.
+
+#### Scenario: Coincidencia exacta
+
+- **WHEN** el registro local coincide con el tag estable y su commit
+- **THEN** se informa que el proyecto está actualizado sin modificar archivos
+
+### Requirement: Plan y autorización
+
+El framework SHALL presentar las novedades, los cambios y los conflictos antes de actualizar y SHALL exigir autorización expresa del plan concreto.
+
+#### Scenario: Sin autorización
+
+- **WHEN** existe una versión nueva y la persona no autoriza el plan
+- **THEN** no se modifican archivos
+
+#### Scenario: Plan obsoleto
+
+- **WHEN** cambia el estado relevante tras presentar el plan
+- **THEN** se detiene la aplicación y se presenta un plan actualizado
+
+### Requirement: Protección de cambios locales
+
+El framework SHALL detectar modificaciones locales y colisiones en rutas gestionadas antes de actualizar. SHALL preservar el contenido local hasta una resolución explícita.
+
+#### Scenario: Archivo gestionado modificado
+
+- **WHEN** una actualización afecta un archivo distinto de su origen registrado
+- **THEN** se informa del conflicto y no se sobrescribe el archivo sin resolución explícita
+
+#### Scenario: Ruta ocupada
+
+- **WHEN** un nuevo componente coincide con un archivo local no gestionado
+- **THEN** se informa de la colisión y se conserva el archivo
+
+### Requirement: Preservación del proyecto
+
+El framework SHALL limitar las escrituras a rutas distribuibles autorizadas y al registro de instalación. SHALL preservar código, AGENTS.md, configuraciones, dependencias, OpenSpec y evidencias del proyecto.
+
+#### Scenario: Actualización con datos propios
+
+- **WHEN** el proyecto contiene código, especificaciones y registros históricos
+- **THEN** sus contenidos permanecen intactos tras sincronizar
+
+#### Scenario: Acciones externas
+
+- **WHEN** se inicializa o sincroniza
+- **THEN** no se activan hooks, instalan dependencias ni crean commits o publicaciones
+
+### Requirement: Verificación de instalación
+
+El framework SHALL verificar los componentes aplicados antes de registrar la nueva versión y SHALL informar de fallos sin declarar una instalación completa.
+
+#### Scenario: Actualización correcta
+
+- **WHEN** los componentes gestionados coinciden con el origen aprobado
+- **THEN** se registra el repositorio, la versión, el commit y las huellas verificadas
+
+#### Scenario: Fallo durante la aplicación
+
+- **WHEN** una escritura o verificación falla
+- **THEN** se conserva información suficiente para recuperar el estado y no se registra la nueva versión como instalada
+
+### Requirement: Validación sobre proyectos existentes
+
+El cambio SHALL demostrar el comportamiento sobre una copia aislada del estado de un proyecto existente.
+
+#### Scenario: Adopción y sincronización de una instalación existente
+
+- **WHEN** se inspecciona el proyecto y se reproduce su estado en una copia aislada
+- **THEN** se verifica la adopción del origen anterior y la sincronización con preservación de sus archivos propios

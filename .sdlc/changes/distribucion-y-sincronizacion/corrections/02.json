@@ -1,0 +1,7 @@
+{
+  "change": "distribucion-y-sincronizacion",
+  "number": 2,
+  "reason": "Corregir la simulación de fallo de restauración en macOS, donde la ruta temporal se resuelve a /private/var",
+  "candidate": "158f12a82681c0483e949a614c419a9abef121d110ad11c84633b966dfd14e52",
+  "date": "2026-12-22T13:50:36.135221+00:00"
+}
