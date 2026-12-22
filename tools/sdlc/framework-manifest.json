@@ -18,6 +18,7 @@
     "tools/sdlc/publication_github.py",
     "tools/sdlc/publication_semver.py",
     "tools/sdlc/sdlc.py",
-    "tools/sdlc/sync.py"
+    "tools/sdlc/sync.py",
+    "tools/sdlc/unittest_adapter.py"
   ]
 }

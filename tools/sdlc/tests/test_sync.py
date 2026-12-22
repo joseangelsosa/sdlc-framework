@@ -113,6 +113,20 @@ class SyncTests(unittest.TestCase):
         self.assertEqual((self.project / self.component).read_text(), "two")
         self.assertEqual(self.plan()["action"], "current")
 
+    def test_update_distributes_test_adapter(self):
+        self.apply(self.plan())
+        adapter = "tools/sdlc/unittest_adapter.py"
+        self.write(self.repo, adapter, "adapter")
+        self.write(self.repo, sync.MANIFEST, json.dumps({
+            "schema_version": 1,
+            "files": sorted({self.component, self.extra, sync.MANIFEST, adapter} | self.required)
+        }))
+        self.commit("fix: distribute adapter")
+        self.run_git("tag", "v1.0.1")
+        self.apply(self.plan())
+        self.assertEqual((self.project / adapter).read_text(), "adapter")
+        self.assertIn(adapter, sync.read_lock(self.project)["files"])
+
     def test_adopt_legacy_without_tag(self):
         self.run_git("rm", sync.MANIFEST)
         old = self.commit("legacy")

@@ -12,6 +12,8 @@ description: Genera código y pruebas para el hito autorizado de un cambio OpenS
 5. Analiza los fallos atribuibles al cambio y corrígelos dentro del alcance. Consulta `.sdlc/project.json` para el presupuesto de corrección, con dos ciclos por defecto compartidos con la revisión posterior. Registra los ciclos consumidos en el resumen del cambio. Detente si se agota o si el fallo requiere cambiar requisitos.
 6. Marca las tareas completadas en OpenSpec cuando exista evidencia. Presenta el diff, los resultados y los pendientes para revisión.
 
+En comprobaciones de suites, verifica los resultados estructurados y las omisiones. Un código cero sin pruebas efectivas o con omisiones obligatorias no acredita el hito. Registra cualquier excepción opcional con su justificación en la configuración del proyecto.
+
 Detén las operaciones fuera de alcance o sin permisos. Conserva los resultados de ejecuciones interrumpidas y comprueba sus efectos antes de repetirlas. Commit, push y despliegue requieren una instrucción específica.
 
 Actualiza `.sdlc/changes/<id>/resumen.md` con los ciclos consumidos y las referencias a las comprobaciones y la candidata.

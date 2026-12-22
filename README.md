@@ -37,6 +37,12 @@ La revisión de Codex registra `.sdlc/changes/ID/review.json` con `candidate` y 
 
 La utilidad devuelve código 1 ante condiciones pendientes y 2 ante registros inválidos. Los registros locales presuponen un entorno de confianza.
 
+## Ejecución efectiva de pruebas
+
+Las invocaciones directas de `python3 -m unittest` se reconocen automáticamente en `checks[].argv`. La utilidad registra resultados por identificador y cantidades de pruebas descubiertas, ejecutadas, superadas, fallidas, omitidas y no ejecutadas. El gate exige al menos una prueba superada y bloquea fallos, omisiones obligatorias y evidencia incompleta. Repite las suites con registros anteriores a FW-02.
+
+Todas las pruebas son obligatorias por defecto. Para permitir una omisión concreta, añade a la comprobación una propiedad `optional_tests` con identificadores completos de unittest y justificaciones, por ejemplo `{"paquete.test_mod.Caso.test_servicio": "Servicio externo opcional"}`. La política queda registrada con el resultado y cualquier cambio invalida la evidencia anterior. Se puede declarar `"type": "unittest"` para una invocación directa reconocida o `"type": "generic"` para un comando genérico. Otros tipos requieren un adaptador disponible. Los comandos genéricos conservan la evaluación por código de salida. Los lanzadores indirectos requieren una invocación directa para usar el adaptador actual.
+
 ## Recuperación y hooks opcionales
 
 `python3 tools/sdlc/sdlc.py resume --change ID` recupera el resumen, las referencias a comprobaciones, los ciclos y las ejecuciones pendientes. Devuelve código 1 si hay efectos por conciliar. Una comprobación interrumpida o con plazo agotado conserva su marcador en `.sdlc/changes/ID/pending/`.

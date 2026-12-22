@@ -1,0 +1,7 @@
+{
+  "change": "fw-02",
+  "number": 1,
+  "reason": "Ajustar prueba de suite vacía al código de salida variable entre versiones de Python",
+  "candidate": "35685e2100c26463159f6d69ed5d326eacff37e3adc69e80f102e5fc346e4bfc",
+  "date": "2026-12-22T14:09:55.366659+00:00"
+}

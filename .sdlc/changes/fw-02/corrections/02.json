@@ -1,0 +1,7 @@
+{
+  "change": "fw-02",
+  "number": 2,
+  "reason": "Clasificar como evidencia insuficiente una suite que termina sin informe aunque devuelva código distinto de cero",
+  "candidate": "9e68f5679da6f1cdcbb843e032391352c3fd1211785ed24d1fd11e99f88dc754",
+  "date": "2026-12-22T14:10:58.123176+00:00"
+}

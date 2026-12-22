@@ -9,9 +9,104 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tempfile
 import time
 from datetime import datetime, timezone
 from uuid import UUID, uuid4
+
+
+def unittest_command(argv):
+    """Devuelve las opciones de Python y los argumentos de unittest si son directos."""
+    if not re.fullmatch(r"python(?:\d+(?:\.\d+)*)?(?:\.exe)?", Path(argv[0]).name, re.I):
+        return None
+    index = 1
+    while index < len(argv):
+        arg = argv[index]
+        if arg == "-m":
+            if index + 1 < len(argv) and argv[index + 1] == "unittest":
+                return argv[1:index], argv[index + 2:]
+            return None
+        if arg in {"-W", "-X"}:
+            index += 2
+        elif (arg in {"-B", "-E", "-I", "-O", "-OO", "-P", "-S", "-s", "-u", "-v", "-q"}
+              or arg.startswith(("-W", "-X"))):
+            index += 1
+        else:
+            return None
+    return None
+
+
+def check_type(check):
+    direct = unittest_command(check["argv"])
+    kind = check.get("type", "unittest" if direct is not None else "generic")
+    if kind not in {"generic", "unittest"}:
+        raise ValueError("Tipo de comprobación sin adaptador disponible.")
+    if (kind == "unittest") != (direct is not None):
+        raise ValueError("El tipo no coincide con una invocación directa de unittest.")
+    return kind
+
+
+def optional_tests(check):
+    policy = check.get("optional_tests", {})
+    if (not isinstance(policy, dict) or any(
+            not isinstance(name, str) or not name.strip() or not isinstance(reason, str)
+            or not reason.strip() for name, reason in policy.items())):
+        raise ValueError("Cada prueba opcional requiere un identificador y una justificación.")
+    if policy and check_type(check) != "unittest":
+        raise ValueError("Las excepciones requieren una suite de pruebas.")
+    return policy
+
+
+def evaluate_tests(report, policy):
+    """Valida el informe y calcula resultados sin confiar en un indicador de éxito."""
+    if (not isinstance(report, dict) or report.get("version") != 1
+            or report.get("runner") != "unittest" or report.get("complete") is not True
+            or type(report.get("tests_run")) is not int or report["tests_run"] < 0
+            or not isinstance(report.get("tests"), list)
+            or not isinstance(report.get("issues"), list)):
+        return "insufficient_evidence", None
+    counts = dict.fromkeys(("discovered", "executed", "passed", "failed", "skipped",
+                            "not_run", "expected_failure", "unexpected_success"), 0)
+    names = set()
+    started = 0
+    omissions = []
+    for test in report["tests"]:
+        if not isinstance(test, dict):
+            return "insufficient_evidence", None
+        name, state, began = test.get("id"), test.get("state"), test.get("started")
+        if (not isinstance(name, str) or not name or name in names or type(began) is not bool
+                or not isinstance(state, str)
+                or state not in counts or state in {"discovered", "executed"}
+                or (state == "not_run") == began):
+            return "insufficient_evidence", None
+        names.add(name)
+        started += int(began)
+        counts["discovered"] += 1
+        counts[state] += 1
+        if state not in {"skipped", "not_run"}:
+            counts["executed"] += 1
+        elif name not in policy:
+            omissions.append(name)
+    if started != report["tests_run"]:
+        return "insufficient_evidence", None
+    evidence = {"report": report, "counts": counts, "optional_tests": policy}
+    if report["issues"]:
+        return "insufficient_evidence", evidence
+    if counts["failed"] or counts["unexpected_success"] or counts["expected_failure"]:
+        return "failed", evidence
+    if not counts["passed"] or omissions:
+        return "failed", evidence
+    return "passed", evidence
+
+
+def valid_test_evidence(record, check):
+    if check_type(check) == "generic":
+        return record.get("type", "generic") == "generic"
+    evidence = record.get("test_results")
+    if record.get("type") != "unittest" or not isinstance(evidence, dict):
+        return False
+    verdict, expected = evaluate_tests(evidence.get("report"), optional_tests(check))
+    return verdict == "passed" and evidence == expected
 
 
 def project_root():
@@ -42,6 +137,8 @@ def config(root):
             raise ValueError("Los argumentos deben ser una lista de textos no vacíos.")
         if type(timeout) is not int or timeout < 1:
             raise ValueError("El plazo debe ser un entero positivo.")
+        check_type(check)
+        optional_tests(check)
         seen.add(name)
     if type(data.get("max_correction_cycles", 2)) is not int or not 0 <= data.get("max_correction_cycles", 2) <= 2:
         raise ValueError("El presupuesto debe estar entre cero y dos ciclos.")
@@ -88,6 +185,31 @@ def pending_runs(root, change):
     return sorted(directory.glob("*.json"))
 
 
+def execute_check(root, check):
+    kind = check_type(check)
+    report = None
+    with tempfile.TemporaryDirectory(prefix="sdlc-check-") as temporary:
+        argv = check["argv"]
+        if kind == "unittest":
+            flags, arguments = unittest_command(argv)
+            report_path = Path(temporary) / "report.json"
+            adapter = Path(__file__).resolve().with_name("unittest_adapter.py")
+            argv = [argv[0], *flags, str(adapter), str(report_path), *arguments]
+        result = subprocess.run(argv, cwd=root, capture_output=True, timeout=check["timeout_seconds"])
+        if kind == "unittest" and report_path.is_file():
+            try:
+                report = json.loads(report_path.read_text(encoding="utf-8"))
+            except (ValueError, OSError):
+                pass
+    evidence = None
+    outcome = "passed" if result.returncode == 0 else "failed"
+    if kind == "unittest":
+        verdict, evidence = evaluate_tests(report, optional_tests(check))
+        if outcome == "passed" or verdict == "insufficient_evidence":
+            outcome = verdict
+    return result.returncode, result.stdout, result.stderr, outcome, evidence
+
+
 def run_check(root, change, name):
     if pending_runs(root, change):
         raise ValueError("Hay ejecuciones sin conciliar. Revisa sus efectos antes de repetir.")
@@ -106,12 +228,9 @@ def run_check(root, change, name):
         stream.write("\n")
     started = time.monotonic()
     timed_out = False
+    evidence = None
     try:
-        result = subprocess.run(
-            check["argv"], cwd=root, capture_output=True, timeout=check["timeout_seconds"]
-        )
-        code, output, error = result.returncode, result.stdout, result.stderr
-        outcome = "passed" if code == 0 else "failed"
+        code, output, error, outcome, evidence = execute_check(root, check)
     except subprocess.TimeoutExpired as exc:
         timed_out = True
         code, output, error = None, exc.stdout or b"", exc.stderr or b""
@@ -131,8 +250,11 @@ def run_check(root, change, name):
         "change": change, "check": name, "argv": check["argv"],
         "date": datetime.now(timezone.utc).isoformat(), "duration_seconds": duration,
         "exit_code": code, "result": outcome, "candidate": before,
-        "candidate_after": after, "local_log": str(log.relative_to(root))
+        "candidate_after": after, "local_log": str(log.relative_to(root)),
+        "type": check_type(check)
     }
+    if check_type(check) == "unittest":
+        record["test_results"] = evidence
     directory = root / ".sdlc/changes" / change / "checks"
     directory.mkdir(parents=True, exist_ok=True)
     (directory / (run_id + ".json")).write_text(
@@ -260,7 +382,7 @@ def review_gate(root, change, accepted_only=False, decision=None, expected=None)
         record = latest.get(check["id"])
         if (not record or record.get("result") != "passed" or record.get("exit_code") != 0
                 or record.get("candidate") != current or record.get("candidate_after") != current
-                or record.get("argv") != check["argv"]):
+                or record.get("argv") != check["argv"] or not valid_test_evidence(record, check)):
             reasons.append("Comprobación pendiente o desactualizada: " + check["id"])
 
     review_path = base / "review.json"
