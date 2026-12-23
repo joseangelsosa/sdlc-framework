@@ -1,0 +1,23 @@
+{
+  "refinement": "dfcd6a91cc0974f218b032d40f4675b041a1fef59a0005bd808dfa71ce268235",
+  "scenarios": {
+    "framework-sync::Adaptaciones propias del proyecto::Adaptación local duradera": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_sync.SyncTests.test_update_distributes_customization_guidance_and_preserves_local_rules"
+        }
+      ]
+    },
+    "framework-sync::Adaptaciones propias del proyecto::Instrucciones distribuidas": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_sync.SyncTests.test_update_distributes_customization_guidance_and_preserves_local_rules"
+        }
+      ]
+    }
+  }
+}

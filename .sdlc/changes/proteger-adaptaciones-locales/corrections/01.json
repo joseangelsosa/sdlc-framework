@@ -1,0 +1,7 @@
+{
+  "change": "proteger-adaptaciones-locales",
+  "number": 1,
+  "reason": "Retirar el ejemplo concreto para conservar una instrucción general e independiente de los proyectos consumidores.",
+  "candidate": "40434afaa27a900f9a1582404bfb3bbcdb46ad1ec7218964bd331838a621a23f",
+  "date": "2026-12-23T16:59:25.935697+00:00"
+}

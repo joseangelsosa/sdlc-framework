@@ -1,0 +1,13 @@
+{
+  "huella": "dfcd6a91cc0974f218b032d40f4675b041a1fef59a0005bd808dfa71ce268235",
+  "revisor": "Sesión principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "La propuesta precisa tres skills distribuibles y documentación; la petición no exige cambios en la utilidad sync.",
+    "reglas": "El diseño identifica el manifiesto y registro como fuente de rutas gestionadas y deriva las personalizaciones a archivos propios.",
+    "escenarios": "Los dos escenarios enlazan la entrega de instrucciones con la persistencia de AGENTS.md y una skill propia.",
+    "excepciones": "Se distingue el mantenimiento en origen y el conflicto de una edición local, preservando la exigencia de resolución explícita.",
+    "coherencia": "La ficha, el diseño, los requisitos del delta y las cuatro tareas corresponden a la petición y al contrato vigente de sincronización."
+  }
+}

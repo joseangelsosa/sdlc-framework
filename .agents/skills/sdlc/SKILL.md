@@ -5,6 +5,8 @@ description: Dirige un cambio de software desde una necesidad hasta su cierre us
 
 # Entrada al ciclo SDLC
 
+En los proyectos consumidores del framework, mantén las personalizaciones fuera de los componentes gestionados por sync, incluidos los archivos de las skills SDLC. Consulta `tools/sdlc/framework-manifest.json` y el registro `.sdlc/framework.lock.json` para identificar esos archivos. No los edites para adaptar el flujo a un proyecto concreto. Las modificaciones locales pueden provocar conflictos y perderse al sustituir el componente durante una actualización. Registra las reglas propias en el `AGENTS.md` del proyecto o en una skill propia con nombre distinto y archivos ajenos al inventario gestionado. Las mejoras generales del framework deben realizarse en su repositorio de origen para distribuirlas mediante sync.
+
 1. Lee AGENTS.md, la petición, las especificaciones vigentes y los cambios activos de OpenSpec. Identifica el cambio pertinente; si hay varios candidatos pertinentes, pide elegir. Un cambio ajeno no se convierte en el actual por ser el único activo.
 2. Usa sdlc-definir para analizar la necesidad y resolver dudas de negocio. Usa sdlc-planificar para generar los artefactos OpenSpec. Realiza una segunda lectura funcional de los artefactos antes de construir, según esa skill.
 3. Si quedan dudas funcionales, pregunta antes de implementar. Incorpora las respuestas, actualiza los artefactos y repite la revisión. Si no quedan dudas, registra la revisión y continúa al hito sin solicitar aprobación de la ficha ni del plan.

@@ -127,6 +127,39 @@ class SyncTests(unittest.TestCase):
         self.assertEqual((self.project / adapter).read_text(), "adapter")
         self.assertIn(adapter, sync.read_lock(self.project)["files"])
 
+    def test_update_distributes_customization_guidance_and_preserves_local_rules(self):
+        self.apply(self.plan())
+        local_rules = ["AGENTS.md", ".agents/skills/reglas-proyecto/SKILL.md"]
+        for name in local_rules:
+            self.write(self.project, name, "Reglas propias del proyecto.")
+
+        framework = Path(__file__).resolve().parents[3]
+        manifest = json.loads((framework / sync.MANIFEST).read_text())
+        distributed = {}
+        for skill in ("sdlc", "sdlc-implementar", "sync"):
+            name = f".agents/skills/{skill}/SKILL.md"
+            self.assertIn(name, manifest["files"])
+            content = (framework / name).read_text()
+            self.assertIn("fuera de los componentes gestionados por sync", content)
+            self.assertIn("perderse", content)
+            self.assertIn("`AGENTS.md`", content)
+            self.assertIn("skill propia con nombre distinto", content)
+            self.assertIn("repositorio de origen", content)
+            distributed[name] = content
+            self.write(self.repo, name, content)
+
+        files = sorted({self.extra, sync.MANIFEST, *self.required, *distributed})
+        self.write(self.repo, sync.MANIFEST, json.dumps({"schema_version": 1, "files": files}))
+        self.commit("feat: distribute customization guidance")
+        self.run_git("tag", "v1.1.0")
+        self.apply(self.plan())
+
+        for name, content in distributed.items():
+            self.assertEqual((self.project / name).read_text(), content)
+        for name in local_rules:
+            self.assertEqual((self.project / name).read_text(), "Reglas propias del proyecto.")
+            self.assertNotIn(name, sync.read_lock(self.project)["files"])
+
     def test_adopt_legacy_without_tag(self):
         self.run_git("rm", sync.MANIFEST)
         old = self.commit("legacy")

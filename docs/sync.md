@@ -30,6 +30,10 @@ Cuando la utilidad todavía no existe en el proyecto, ejecútala desde la copia 
 
 Solo se gestionan rutas del manifiesto permitidas por la utilidad. El código de aplicación, AGENTS.md, las configuraciones propias, OpenSpec y los registros históricos quedan fuera de la sincronización. Las plantillas de hooks permanecen inactivas. No se instalan dependencias ni se crean commits, tags o publicaciones.
 
+En un proyecto consumidor, mantén las adaptaciones particulares fuera de los componentes gestionados por sync, incluidas las skills SDLC. Consulta `tools/sdlc/framework-manifest.json` y `.sdlc/framework.lock.json` para identificar las rutas gestionadas. Las modificaciones locales pueden provocar conflictos y perderse al sustituir el componente durante una actualización.
+
+Registra las reglas propias en el `AGENTS.md` del proyecto o en una skill propia con nombre distinto y archivos ajenos al inventario gestionado. Las mejoras generales del framework deben incorporarse al repositorio de origen para distribuirse en futuras versiones.
+
 ## Recuperación
 
 La aplicación prepara copias temporales de los archivos afectados. Si falla la restauración, la utilidad informa de la ubicación de las copias y conserva un `journal.json` con las rutas originales. Revisa el contenido y concilia los archivos antes de repetir la operación. Las copias pueden contener modificaciones locales y deben custodiarse y eliminarse cuando termine la recuperación.

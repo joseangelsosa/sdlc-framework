@@ -1,0 +1,6 @@
+{
+  "candidate": "f1acc17cffcfc1287f1e6c287bc25932f46a82b700fb62194e3a77bf40471109",
+  "findings": [],
+  "qa_coverage": "e0f35706289eb3b97d2c0a7804359e1f8a8e1c13af4c223fec5090acb77c381c",
+  "qa_notes": "La revisión de las tres skills confirma la regla general, su ámbito limitado a consumidores y la advertencia de conflictos o pérdida. Se mantiene la resolución explícita de conflictos. Se ha retirado el ejemplo específico de las skills, documentación y datos sintéticos. La prueba aislada actualiza desde un tag anterior, compara los archivos distribuidos con las skills reales del repositorio y comprueba la conservación de AGENTS.md y la skill propia fuera del registro gestionado. Se verifica el contenido distribuido, sin probar una sesión real de Codex en un proyecto externo."
+}

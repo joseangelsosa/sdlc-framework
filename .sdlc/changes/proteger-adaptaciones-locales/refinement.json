@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Evitar que las adaptaciones particulares de proyectos consumidores se pierdan al actualizar el framework.",
+    "alcance": "Instrucciones en skills distribuidas de SDLC, implementación y sync, documentación y pruebas locales.",
+    "actores": "Codex en proyectos consumidores, responsables de esos proyectos y del repositorio de origen.",
+    "reglas": "Mantener personalizaciones en AGENTS.md, skills propias con nombres distintos u otros archivos fuera del inventario gestionado. Proponer mejoras generales en origen. Recordar la regla al sincronizar.",
+    "datos": "Manifiesto y registro de instalación; rutas de archivos gestionados y propios.",
+    "excepciones": "En el repositorio de origen se mantienen las skills del framework. Las ediciones locales a archivos gestionados pueden causar conflictos o perderse al resolverlos; sync mantiene sus garantías.",
+    "escenarios": "Entrega de las instrucciones distribuidas y conservación de adaptaciones locales tras actualizar.",
+    "fuentes": "Petición de la persona, especificación framework-sync, manifiesto y documentación de sync."
+  },
+  "preguntas": []
+}
