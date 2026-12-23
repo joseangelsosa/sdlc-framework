@@ -1,0 +1,38 @@
+{
+  "version": 3,
+  "ficha": {
+    "objetivo": "Hacer visible la recomendación en cada opción seleccionable.",
+    "alcance": "Actualizar refinamiento, utilidad, skills, documentación y pruebas locales. Sin publicación ni hooks.",
+    "actores": "Codex presenta opciones y la persona decide.",
+    "reglas": "La opción recomendada aparece primero y termina en (recomendado). Sin fundamento no se marca ninguna. Se admite respuesta libre.",
+    "datos": "Opciones visibles, recomendación, justificación y respuesta literal.",
+    "excepciones": "Una respuesta libre abre otra ronda si cambia el alcance.",
+    "escenarios": "Selector y conversación muestran la etiqueta. Sin fundamento no hay etiqueta.",
+    "fuentes": "Petición y validación de la persona responsable."
+  },
+  "preguntas": [
+    {
+      "id": "validacion-alcance",
+      "tipo": "validacion",
+      "ronda": 1,
+      "pregunta": "¿Validas este alcance para corregir y probar las opciones visibles del refinamiento?",
+      "motivo": "Confirmar el alcance presentado de la corrección.",
+      "critica": true,
+      "opciones": [
+        "Aplicar la etiqueta a cada opción recomendada y probarla (recomendado)",
+        "Limitar el cambio a las instrucciones de la skill"
+      ],
+      "recomendacion": "Aplicar la etiqueta a cada opción recomendada y probarla (recomendado)",
+      "justificacion": "La etiqueta y las pruebas permiten comprobar los textos visibles.",
+      "presentacion": "Conversación, request_user_input_async call_c841913bfeb94095bdc46597e36cc2f7, alcance resumido.",
+      "contenido": "576f8d0569ff5ea5e6ee7c1c026e0d0e43c21c2867c7ee06e77bd87503577b73",
+      "respuesta": "Aplicar la etiqueta a cada opción recomendada y probarla (recomendado)",
+      "estado": "aprobada"
+    }
+  ],
+  "aprobacion": {
+    "huella": "07a8735a8e44d88ffcb2dfe9b59424e685dfd89b8042d99b3bfafebdf0b71395",
+    "responsable": "Responsable del proyecto",
+    "decision": "Aplicar la etiqueta a cada opción recomendada y probarla (recomendado)"
+  }
+}

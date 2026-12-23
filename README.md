@@ -25,13 +25,13 @@ Los hooks permanecen desactivados. La utilidad registra comprobaciones y huellas
 
 ## Refinamiento funcional
 
-La skill de definición analiza objetivos, actores, reglas, datos y excepciones pertinentes. Consulta primero las fuentes del proyecto. Para las decisiones de producto pendientes propone opciones con una recomendación justificada cuando hay fundamento. Cada pregunta admite texto libre. Las respuestas actualizan la ficha y pueden abrir otra ronda. La persona responsable valida la ficha y los requisitos antes de implementar.
+La skill de definición analiza objetivos, actores, reglas, datos y excepciones pertinentes. Consulta primero las fuentes del proyecto. Para las decisiones de producto pendientes propone opciones con una recomendación justificada cuando hay fundamento. Cada pregunta admite texto libre. La opción recomendada aparece primero y termina en ` (recomendado)` tanto en el selector como en la conversación. Las respuestas actualizan la ficha y pueden abrir otra ronda. La persona responsable valida la ficha y los requisitos antes de implementar.
 
-El registro vive en `.sdlc/changes/ID/refinement.json`. El formato 2 exige presentar la ficha y registrar su validación. Este ejemplo muestra una pregunta de negocio pendiente.
+El registro vive en `.sdlc/changes/ID/refinement.json`. El formato 3 exige presentar la ficha y registrar su validación. Este ejemplo muestra una pregunta de negocio pendiente.
 
 ```json
 {
-  "version": 2,
+  "version": 3,
   "ficha": {
     "objetivo": "Permitir consultar pedidos propios",
     "alcance": "Consulta de pedidos existentes",
@@ -48,13 +48,15 @@ El registro vive en `.sdlc/changes/ID/refinement.json`. El formato 2 exige prese
     "pregunta": "¿Qué orden se usa?",
     "motivo": "Determina qué pedidos aparecen primero",
     "critica": true,
-    "opciones": ["Más recientes primero", "Más antiguos primero"],
-    "recomendacion": "Más recientes primero",
+    "opciones": ["Más recientes primero (recomendado)", "Más antiguos primero"],
+    "recomendacion": "Más recientes primero (recomendado)",
     "justificacion": "Facilita consultar actividad reciente",
     "respuesta": null
   }]
 }
 ```
+
+Para preparar los textos visibles, ejecuta `python3 tools/sdlc/sdlc.py format-options --option "Más antiguos primero" --option "Más recientes primero" --recommended "Más recientes primero"` y usa su lista `opciones` en el selector. Omite `--recommended` si falta fundamento. Los registros de formato 2 siguen siendo legibles; actualízalos al formato 3 antes de registrar una nueva aprobación.
 
 Usa `null` para una respuesta pendiente o una recomendación sin fundamento. En este último caso explica qué información falta en `justificacion`. Una respuesta libre se guarda como texto. Si no hay dudas de negocio, sigue siendo obligatoria la pregunta de validación de la ficha.
 

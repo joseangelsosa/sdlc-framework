@@ -38,15 +38,15 @@ El framework SHALL elaborar una ficha funcional con objetivos, actores, reglas, 
 - **THEN** el framework registra su fuente y evita preguntar por ella
 
 ### Requirement: Respuestas propuestas
-El framework SHALL ofrecer opciones con una recomendación fundamentada cuando exista base para proponerla y permitir una respuesta libre en cada pregunta.
+El framework SHALL ofrecer opciones con una recomendación fundamentada cuando exista base para proponerla y permitir una respuesta libre en cada pregunta. La opción recomendada SHALL aparecer primero y terminar en ` (recomendado)` en el texto seleccionable del selector y en la conversación.
 
 #### Scenario: Decisión de producto
-- **WHEN** queda una decisión que corresponde a la persona
-- **THEN** el framework presenta opciones, su recomendación y motivo cuando hay fundamento, y admite una respuesta diferente
+- **WHEN** queda una decisión que corresponde a la persona y existe fundamento
+- **THEN** la opción visible recomendada termina en ` (recomendado)`, se explica el motivo y se admite una respuesta diferente
 
 #### Scenario: Sin fundamento suficiente
 - **WHEN** no hay base para recomendar una opción
-- **THEN** el framework explica la información que falta y solicita la decisión sin inventar una recomendación
+- **THEN** el framework explica la información que falta y presenta opciones sin marcar ninguna como recomendada
 
 ### Requirement: Rondas de refinamiento
 El framework SHALL incorporar las respuestas a la ficha, registrar las decisiones y revisar las dudas que surjan antes de solicitar aprobación.

@@ -1,0 +1,23 @@
+{
+  "refinement": "07a8735a8e44d88ffcb2dfe9b59424e685dfd89b8042d99b3bfafebdf0b71395",
+  "scenarios": {
+    "spec-workflow::Respuestas propuestas::Decisión de producto": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_refinement.RefinementTests.test_visible_recommendation_is_first_and_idempotent"
+        }
+      ]
+    },
+    "spec-workflow::Respuestas propuestas::Sin fundamento suficiente": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_refinement.RefinementTests.test_visible_recommendation_is_first_and_idempotent"
+        }
+      ]
+    }
+  }
+}

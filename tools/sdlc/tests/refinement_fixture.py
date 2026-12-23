@@ -17,7 +17,7 @@ def create_refinement(root):
     path = root / ".sdlc/changes/example/refinement.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     fields = ("objetivo", "alcance", "actores", "reglas", "datos", "excepciones", "escenarios", "fuentes")
-    path.write_text(json.dumps({"version": 2, "ficha": {k: "Ejemplo" for k in fields},
+    path.write_text(json.dumps({"version": 3, "ficha": {k: "Ejemplo" for k in fields},
                                 "preguntas": []}), encoding="utf-8")
     approve_refinement(root, "Aprobación simulada", "Responsable")
 
@@ -28,7 +28,7 @@ def approve_refinement(root, decision, owner):
     presentation = sdlc.refinement(root, "example")["presentation_fingerprint"]
     data["preguntas"].append({"id": "validacion-" + str(len(data["preguntas"]) + 1), "tipo": "validacion",
         "ronda": 1, "pregunta": "¿Validas la ficha?", "motivo": "Confirmar alcance", "critica": True,
-        "opciones": ["Aprobar", "Corregir"], "recomendacion": "Aprobar", "justificacion": "Ficha revisada",
+        "opciones": ["Aprobar (recomendado)", "Corregir"], "recomendacion": "Aprobar (recomendado)", "justificacion": "Ficha revisada",
         "respuesta": decision, "presentacion": "Conversación simulada", "contenido": presentation,
         "estado": "aprobada"})
     path.write_text(json.dumps(data))

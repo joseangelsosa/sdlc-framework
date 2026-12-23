@@ -1,0 +1,6 @@
+{
+  "candidate": "6b35c2321e8ffb545780212f09846242ad179895f75fe89b8d9562b716130d8b",
+  "findings": [],
+  "qa_coverage": "4733e0fde58bffbddb032e239082e541fb47c0573d61c4bf80d30ee42f080cff",
+  "qa_notes": "Se contrastaron los escenarios con el formateador y las instrucciones de definición y planificación. La prueba cubre etiqueta, orden, idempotencia y ausencia de recomendación. La presentación del selector depende de Codex; la respuesta de alcance recibida mostró la etiqueta en una opción real."
+}

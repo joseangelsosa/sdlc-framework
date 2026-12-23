@@ -183,6 +183,27 @@ def candidate(root):
     return digest.hexdigest()
 
 
+def format_options(options, recommendation=None):
+    """Prepara los textos visibles que se envían al selector y al registro."""
+    suffix = " (recomendado)"
+    if not isinstance(options, list) or not options or any(
+            not isinstance(o, str) or not o.strip() for o in options):
+        raise ValueError("Opciones inválidas.")
+    if recommendation is not None and recommendation not in options:
+        raise ValueError("La recomendación debe ser una opción.")
+    if len(set(options)) != len(options):
+        raise ValueError("Opciones repetidas.")
+    if any(o.endswith(suffix) and o != recommendation for o in options):
+        raise ValueError("Hay una etiqueta sin recomendación correspondiente.")
+    if recommendation is None:
+        return options[:], None
+    label = recommendation if recommendation.endswith(suffix) else recommendation + suffix
+    result = [label] + [o for o in options if o != recommendation]
+    if len(set(result)) != len(result):
+        raise ValueError("Opciones visibles repetidas.")
+    return result, label
+
+
 def refinement(root, change, approval=None, fingerprint=None, owner=None):
     """Comprueba la ficha y vincula la decisión humana a su contenido y a los requisitos."""
     path = root / ".sdlc/changes" / change / "refinement.json"
@@ -192,10 +213,10 @@ def refinement(root, change, approval=None, fingerprint=None, owner=None):
     if not path.is_file():
         return {"result": "blocked", "fingerprint": None, "reasons": ["Falta la ficha funcional."]}
     data = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(data, dict) or data.get("version") not in (1, 2):
+    if not isinstance(data, dict) or data.get("version") not in (1, 2, 3):
         raise ValueError("Formato de refinamiento inválido.")
-    if data["version"] != 2:
-        reasons.append("Actualiza la ficha al formato 2 y presenta la validación funcional.")
+    if data["version"] == 1:
+        reasons.append("Actualiza la ficha y presenta la validación funcional.")
     ficha, questions = data.get("ficha"), data.get("preguntas")
     fields = ("objetivo", "alcance", "actores", "reglas", "datos", "excepciones", "escenarios", "fuentes")
     if not isinstance(ficha, dict) or any(not isinstance(ficha.get(k), str) or not ficha[k].strip() for k in fields):
@@ -222,6 +243,13 @@ def refinement(root, change, approval=None, fingerprint=None, owner=None):
             reasons.append("Pregunta incompleta o inválida.")
             continue
         ids.add(key)
+        if data["version"] == 3:
+            try:
+                visible, label = format_options(options, recommendation)
+                if visible != options or label != recommendation:
+                    reasons.append("La recomendación visible debe aparecer primero y llevar (recomendado): " + key)
+            except ValueError as exc:
+                reasons.append(str(exc) + " " + key)
         if q.get("tipo") == "validacion":
             validations.append(q)
         if q["critica"] and answer is None and q.get("tipo") != "validacion":
@@ -249,6 +277,8 @@ def refinement(root, change, approval=None, fingerprint=None, owner=None):
     settings = config(root)
     responsible = settings.get("responsibilities", {}).get("scope") if settings.get("responsibility_mode") == "shared" else None
     if approval is not None:
+        if data["version"] != 3:
+            reasons.append("Actualiza al formato 3 antes de registrar una nueva aprobación.")
         if not approval.strip() or not owner or not owner.strip() or fingerprint != current:
             reasons.append("La aprobación requiere responsable, decisión y huella vigente.")
         elif responsible and owner != responsible:
@@ -607,6 +637,9 @@ def review_gate(root, change, accepted_only=False, decision=None, expected=None)
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    options = commands.add_parser("format-options")
+    options.add_argument("--option", action="append", required=True)
+    options.add_argument("--recommended")
     for name in ("status", "validate", "check", "cycles", "gate", "resume", "reconcile", "refinement"):
         command = commands.add_parser(name)
         command.add_argument("--change", required=True)
@@ -627,6 +660,14 @@ def main():
             mode.add_argument("--require-accepted", action="store_true")
             command.add_argument("--candidate", help="Huella exacta presentada a la persona")
     args = parser.parse_args()
+    if args.command == "format-options":
+        try:
+            visible, label = format_options(args.option, args.recommended)
+            print(json.dumps({"opciones": visible, "recomendacion": label}, ensure_ascii=False))
+            return 0
+        except ValueError as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
     if args.command == "gate" and ((args.accept is None) != (args.candidate is None)):
         parser.error("--accept y --candidate deben usarse juntos.")
     if args.command == "refinement" and any((args.approve, args.fingerprint, args.owner)) and not all((args.approve, args.fingerprint, args.owner)):

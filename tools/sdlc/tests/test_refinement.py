@@ -44,7 +44,7 @@ class RefinementTests(unittest.TestCase):
 
     def test_critical_and_free_answers(self):
         question = {"id": "q1", "ronda": 1, "pregunta": "¿Qué ocurre?", "motivo": "Afecta al flujo",
-                    "critica": True, "opciones": ["A", "B"], "recomendacion": "A",
+                    "critica": True, "opciones": ["A (recomendado)", "B"], "recomendacion": "A (recomendado)",
                     "justificacion": "Menor riesgo", "respuesta": None}
         self.update(preguntas=[question])
         result = self.state()
@@ -103,6 +103,35 @@ class RefinementTests(unittest.TestCase):
                                 cwd=self.root, capture_output=True, text=True)
         self.assertEqual(result.returncode, 1)
         self.assertIn("Falta la ficha", result.stdout)
+
+    def test_visible_recommendation_is_first_and_idempotent(self):
+        options, recommendation = sdlc.format_options(["Antiguos", "Recientes"], "Recientes")
+        self.assertEqual(options, ["Recientes (recomendado)", "Antiguos"])
+        self.assertEqual(recommendation, options[0])
+        self.assertEqual(sdlc.format_options(options, recommendation), (options, recommendation))
+        self.assertEqual(sdlc.format_options(["A", "B"]), (["A", "B"], None))
+        with self.assertRaises(ValueError):
+            sdlc.format_options(["A (recomendado)", "B"])
+        with self.assertRaises(ValueError):
+            sdlc.format_options(["A", "B"], "C")
+
+    def test_visible_label_required_for_new_format(self):
+        data = json.loads(self.path.read_text())
+        data["preguntas"][-1].update(opciones=["Aprobar", "Corregir"], recomendacion="Aprobar")
+        self.path.write_text(json.dumps(data))
+        self.assertTrue(any("recomendación visible" in reason for reason in self.state()["reasons"]))
+        data["preguntas"][-1].update(opciones=["Corregir", "Aprobar (recomendado)"],
+                                     recomendacion="Aprobar (recomendado)")
+        self.path.write_text(json.dumps(data))
+        self.assertTrue(any("recomendación visible" in reason for reason in self.state()["reasons"]))
+
+    def test_legacy_record_readable_but_new_approval_requires_upgrade(self):
+        data = json.loads(self.path.read_text())
+        data["version"] = 2
+        self.path.write_text(json.dumps(data))
+        state = self.state()
+        result = sdlc.refinement(self.root, "example", "Aprobación simulada", state["fingerprint"], "Responsable")
+        self.assertTrue(any("formato 3" in reason for reason in result["reasons"]))
 
 
 if __name__ == "__main__":

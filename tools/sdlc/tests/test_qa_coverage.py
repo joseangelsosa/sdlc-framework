@@ -30,7 +30,7 @@ class CoverageTests(unittest.TestCase):
         (self.root / "openspec/changes/example/tasks.md").write_text("- [x] 1.1 Tarea\n")
         data = json.loads((self.base / "refinement.json").read_text())
         data["preguntas"] = [{"id": "regla", "ronda": 1, "pregunta": "¿Permitir?", "motivo": "Acceso",
-                              "critica": True, "opciones": ["Sí", "No"], "recomendacion": "No",
+                              "critica": True, "opciones": ["No (recomendado)", "Sí"], "recomendacion": "No (recomendado)",
                               "justificacion": "Protege acceso", "respuesta": "No"}]
         (self.base / "refinement.json").write_text(json.dumps(data))
         approve_refinement(self.root, "Sí", "Responsable")
