@@ -1,0 +1,38 @@
+{
+  "version": 2,
+  "ficha": {
+    "objetivo": "Hacer visible y obligatorio el refinamiento antes de construir.",
+    "alcance": "Actualizar skills, utilidad, pruebas y documentación. La publicación y los hooks quedan fuera del hito.",
+    "actores": "Codex analiza y propone. La persona responsable valida o corrige la ficha.",
+    "reglas": "Presentar siempre la ficha con opciones para aprobar o corregir y respuesta libre. Preguntar por dudas reales con recomendaciones fundamentadas. Bloquear si falta validación vigente.",
+    "datos": "Conservar referencia a la presentación, respuesta literal, estado y huellas del contenido.",
+    "excepciones": "Una corrección abre otra ronda. Si no hay fundamento para una recomendación de negocio, pedir información.",
+    "escenarios": "Ficha sin dudas, decisiones pendientes, validación ausente y ficha corregida.",
+    "fuentes": "Petición de la persona responsable y comportamiento actual de spec-workflow."
+  },
+  "preguntas": [
+    {
+      "id": "validacion-ficha",
+      "tipo": "validacion",
+      "ronda": 1,
+      "pregunta": "¿Validas esta ficha?",
+      "motivo": "Confirmar el alcance funcional antes de completar el cambio.",
+      "critica": true,
+      "opciones": [
+        "Aprobar la ficha propuesta (recomendado)",
+        "Corregir la ficha"
+      ],
+      "recomendacion": "Aprobar la ficha propuesta (recomendado)",
+      "justificacion": "La ficha recoge la validación obligatoria y las preguntas sobre dudas reales.",
+      "presentacion": "Conversación, validación de la ficha mediante request_user_input_async call_b8ddedc337f2483ca11835a5fc74865a.",
+      "contenido": "d96baa86a4f320bbeba70f017fbf93c73e0d7f44b7dd8f0f4a0b090200efb99b",
+      "respuesta": "Aprobar la ficha propuesta (recomendado)",
+      "estado": "aprobada"
+    }
+  ],
+  "aprobacion": {
+    "huella": "d21c19941421095914bdbb1d156a6a26388cb598d48ae34c690f6e16cda3677e",
+    "responsable": "Responsable del proyecto",
+    "decision": "Aprobar la ficha propuesta (recomendado)"
+  }
+}

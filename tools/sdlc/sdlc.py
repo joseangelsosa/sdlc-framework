@@ -192,8 +192,10 @@ def refinement(root, change, approval=None, fingerprint=None, owner=None):
     if not path.is_file():
         return {"result": "blocked", "fingerprint": None, "reasons": ["Falta la ficha funcional."]}
     data = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(data, dict) or data.get("version") != 1:
+    if not isinstance(data, dict) or data.get("version") not in (1, 2):
         raise ValueError("Formato de refinamiento inválido.")
+    if data["version"] != 2:
+        reasons.append("Actualiza la ficha al formato 2 y presenta la validación funcional.")
     ficha, questions = data.get("ficha"), data.get("preguntas")
     fields = ("objetivo", "alcance", "actores", "reglas", "datos", "excepciones", "escenarios", "fuentes")
     if not isinstance(ficha, dict) or any(not isinstance(ficha.get(k), str) or not ficha[k].strip() for k in fields):
@@ -202,6 +204,7 @@ def refinement(root, change, approval=None, fingerprint=None, owner=None):
         reasons.append("Falta la lista de preguntas.")
         questions = []
     ids = set()
+    validations = []
     for q in questions:
         if not isinstance(q, dict):
             reasons.append("Pregunta inválida.")
@@ -219,12 +222,28 @@ def refinement(root, change, approval=None, fingerprint=None, owner=None):
             reasons.append("Pregunta incompleta o inválida.")
             continue
         ids.add(key)
-        if q["critica"] and answer is None:
+        if q.get("tipo") == "validacion":
+            validations.append(q)
+        if q["critica"] and answer is None and q.get("tipo") != "validacion":
             reasons.append("Decisión crítica pendiente: " + key)
     if not files:
         reasons.append("Faltan requisitos OpenSpec del cambio.")
-    content = {"version": 1, "ficha": ficha, "preguntas": data.get("preguntas"),
-               "requisitos": {p.relative_to(specs).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in files}}
+    requirements = {p.relative_to(specs).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
+    presented = {"ficha": ficha, "preguntas": [q for q in questions if isinstance(q, dict) and q.get("tipo") != "validacion"],
+                 "requisitos": requirements}
+    presentation_hash = hashlib.sha256(json.dumps(presented, ensure_ascii=False, sort_keys=True,
+                                                  separators=(",", ":")).encode()).hexdigest()
+    if not validations:
+        reasons.append("Falta la presentación y validación humana de la ficha.")
+    else:
+        validation = validations[-1]
+        options = validation.get("opciones", [])
+        if (len(set(options)) < 2 or validation.get("recomendacion") not in options
+                or not isinstance(validation.get("presentacion"), str) or not validation["presentacion"].strip()
+                or validation.get("contenido") != presentation_hash or not validation.get("respuesta")
+                or validation.get("estado") != "aprobada"):
+            reasons.append("La validación requiere opciones, presentación y respuesta de la versión vigente.")
+    content = {"version": data["version"], "ficha": ficha, "preguntas": data.get("preguntas"), "requisitos": requirements}
     current = hashlib.sha256(json.dumps(content, ensure_ascii=False, sort_keys=True,
                                          separators=(",", ":")).encode()).hexdigest()
     settings = config(root)
@@ -234,15 +253,19 @@ def refinement(root, change, approval=None, fingerprint=None, owner=None):
             reasons.append("La aprobación requiere responsable, decisión y huella vigente.")
         elif responsible and owner != responsible:
             reasons.append("La aprobación corresponde al responsable de alcance.")
+        elif validations and approval.strip() != str(validations[-1].get("respuesta", "")).strip():
+            reasons.append("Registra la respuesta humana de la última validación.")
         if not reasons:
             data["aprobacion"] = {"huella": current, "responsable": owner.strip(), "decision": approval.strip()}
             path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     entry = data.get("aprobacion")
     if (not isinstance(entry, dict) or entry.get("huella") != current
             or any(not isinstance(entry.get(k), str) or not entry[k].strip() for k in ("responsable", "decision"))
+            or (validations and entry.get("decision", "").strip() != str(validations[-1].get("respuesta", "")).strip())
             or (responsible and entry.get("responsable") != responsible)):
         reasons.append("Falta la aprobación humana de la versión vigente.")
-    return {"result": "blocked" if reasons else "ready", "fingerprint": current, "reasons": reasons}
+    return {"result": "blocked" if reasons else "ready", "fingerprint": current,
+            "presentation_fingerprint": presentation_hash, "reasons": reasons}
 
 
 def functional_scenarios(root, change):
@@ -289,7 +312,7 @@ def qa_coverage(root, change, functional, latest, settings, current, review):
         reasons.append("Escenario QA desconocido: " + key)
     record = json.loads((base / "refinement.json").read_text(encoding="utf-8")) if functional["result"] == "ready" else {}
     questions = {q["id"]: q for q in record.get("preguntas", [])}
-    critical = {key for key, q in questions.items() if q["critica"]}
+    critical = {key for key, q in questions.items() if q["critica"] and q.get("tipo") != "validacion"}
     covered = set()
     checks = {check["id"]: check for check in settings["checks"]}
     for key in sorted(expected & set(actual)):

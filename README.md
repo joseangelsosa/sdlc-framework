@@ -27,11 +27,11 @@ Los hooks permanecen desactivados. La utilidad registra comprobaciones y huellas
 
 La skill de definición analiza objetivos, actores, reglas, datos y excepciones pertinentes. Consulta primero las fuentes del proyecto. Para las decisiones de producto pendientes propone opciones con una recomendación justificada cuando hay fundamento. Cada pregunta admite texto libre. Las respuestas actualizan la ficha y pueden abrir otra ronda. La persona responsable valida la ficha y los requisitos antes de implementar.
 
-El registro vive en `.sdlc/changes/ID/refinement.json`. Este ejemplo muestra una pregunta todavía pendiente.
+El registro vive en `.sdlc/changes/ID/refinement.json`. El formato 2 exige presentar la ficha y registrar su validación. Este ejemplo muestra una pregunta de negocio pendiente.
 
 ```json
 {
-  "version": 1,
+  "version": 2,
   "ficha": {
     "objetivo": "Permitir consultar pedidos propios",
     "alcance": "Consulta de pedidos existentes",
@@ -56,9 +56,11 @@ El registro vive en `.sdlc/changes/ID/refinement.json`. Este ejemplo muestra una
 }
 ```
 
-Usa `null` para una respuesta pendiente o una recomendación sin fundamento. En este último caso explica qué información falta en `justificacion`. Una respuesta libre se guarda como texto. Usa una lista vacía si no hay preguntas y explica en la ficha los aspectos que no correspondan.
+Usa `null` para una respuesta pendiente o una recomendación sin fundamento. En este último caso explica qué información falta en `justificacion`. Una respuesta libre se guarda como texto. Si no hay dudas de negocio, sigue siendo obligatoria la pregunta de validación de la ficha.
 
-Tras incorporar las respuestas, ejecuta `python3 tools/sdlc/sdlc.py refinement --change ID`. La salida incluye la huella y los motivos de bloqueo. Presenta la ficha y los requisitos a la persona responsable. Después de su aprobación, registra la decisión con `python3 tools/sdlc/sdlc.py refinement --change ID --approve "DECISIÓN" --fingerprint HUELLA --owner RESPONSABLE`. En modo compartido debe aprobar el responsable de `scope`.
+Tras incorporar las respuestas, ejecuta `python3 tools/sdlc/sdlc.py refinement --change ID`. La salida incluye `presentation_fingerprint` y los motivos de bloqueo. Presenta la ficha y los requisitos a la persona responsable con opciones para aprobar o corregir y respuesta libre. Registra una pregunta con `tipo` igual a `validacion`, opciones, recomendación y justificación. Guarda en `presentacion` la referencia al mensaje mostrado, en `contenido` la huella `presentation_fingerprint`, en `respuesta` la expresión humana y en `estado` el resultado `aprobada` o `corregida`. Si hay correcciones, incorpora los cambios y presenta otra validación.
+
+Con la última validación aprobada, consulta de nuevo `fingerprint` y registra la misma expresión con `python3 tools/sdlc/sdlc.py refinement --change ID --approve "DECISIÓN" --fingerprint HUELLA --owner RESPONSABLE`. En modo compartido debe aprobar el responsable de `scope`.
 
 Si cambia la ficha, una respuesta o un requisito OpenSpec, revisa el contenido y registra una nueva aprobación. La comprobación también se ejecuta al cerrar la revisión con `gate`. Los cambios activos anteriores a este formato necesitan completar la ficha antes de implementar o aceptar. La utilidad comprueba la estructura y la vigencia del registro. La revisión de las reglas de negocio corresponde a Codex y a la persona responsable.
 

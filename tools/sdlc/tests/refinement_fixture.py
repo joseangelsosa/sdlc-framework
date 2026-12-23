@@ -17,10 +17,23 @@ def create_refinement(root):
     path = root / ".sdlc/changes/example/refinement.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     fields = ("objetivo", "alcance", "actores", "reglas", "datos", "excepciones", "escenarios", "fuentes")
-    path.write_text(json.dumps({"version": 1, "ficha": {k: "Ejemplo" for k in fields},
+    path.write_text(json.dumps({"version": 2, "ficha": {k: "Ejemplo" for k in fields},
                                 "preguntas": []}), encoding="utf-8")
+    approve_refinement(root, "Aprobación simulada", "Responsable")
+
+
+def approve_refinement(root, decision, owner):
+    path = root / ".sdlc/changes/example/refinement.json"
+    data = json.loads(path.read_text())
+    presentation = sdlc.refinement(root, "example")["presentation_fingerprint"]
+    data["preguntas"].append({"id": "validacion-" + str(len(data["preguntas"]) + 1), "tipo": "validacion",
+        "ronda": 1, "pregunta": "¿Validas la ficha?", "motivo": "Confirmar alcance", "critica": True,
+        "opciones": ["Aprobar", "Corregir"], "recomendacion": "Aprobar", "justificacion": "Ficha revisada",
+        "respuesta": decision, "presentacion": "Conversación simulada", "contenido": presentation,
+        "estado": "aprobada"})
+    path.write_text(json.dumps(data))
     fingerprint = sdlc.refinement(root, "example")["fingerprint"]
-    sdlc.refinement(root, "example", "Aprobación simulada", fingerprint, "Responsable")
+    return sdlc.refinement(root, "example", decision, fingerprint, owner)
 
 
 def coverage_review(root, candidate):

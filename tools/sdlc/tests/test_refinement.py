@@ -5,7 +5,7 @@ import sys
 import tempfile
 import unittest
 
-from refinement_fixture import create_refinement, sdlc
+from refinement_fixture import approve_refinement, create_refinement, sdlc
 
 
 class RefinementTests(unittest.TestCase):
@@ -35,7 +35,7 @@ class RefinementTests(unittest.TestCase):
         self.spec.write_text("Requisito cambiado")
         result = self.state()
         self.assertEqual(result["result"], "blocked")
-        approved = sdlc.refinement(self.root, "example", "Continúa", result["fingerprint"], "Responsable")
+        approved = approve_refinement(self.root, "Continúa", "Responsable")
         self.assertEqual(approved["result"], "ready")
         ficha = json.loads(self.path.read_text())["ficha"]
         ficha["reglas"] = "Nueva regla"
@@ -53,7 +53,7 @@ class RefinementTests(unittest.TestCase):
         question["respuesta"] = "Una tercera opción"
         self.update(preguntas=[question])
         result = self.state()
-        self.assertEqual(sdlc.refinement(self.root, "example", "Sí", result["fingerprint"], "R")["result"], "ready")
+        self.assertEqual(approve_refinement(self.root, "Sí", "R")["result"], "ready")
 
     def test_invalid_records_and_shared_owner(self):
         self.update(ficha={})
@@ -64,8 +64,37 @@ class RefinementTests(unittest.TestCase):
         self.config.write_text(json.dumps(settings))
         result = self.state()
         self.assertEqual(result["result"], "blocked")
+        approve_refinement(self.root, "Sí", "Luis")
+        result = self.state()
         self.assertEqual(sdlc.refinement(self.root, "example", "Sí", result["fingerprint"], "Luis")["result"], "blocked")
         self.assertEqual(sdlc.refinement(self.root, "example", "Sí", result["fingerprint"], "Ana")["result"], "ready")
+
+    def test_validation_requires_presentation_and_current_content(self):
+        self.update(preguntas=[])
+        result = self.state()
+        self.assertIn("Falta la presentación y validación humana de la ficha.", result["reasons"])
+        self.assertEqual(sdlc.refinement(self.root, "example", "Sí", result["fingerprint"], "R")["result"], "blocked")
+        self.assertEqual(approve_refinement(self.root, "Sí", "R")["result"], "ready")
+        self.spec.write_text("Cambió el requisito")
+        self.assertTrue(any("versión vigente" in r for r in self.state()["reasons"]))
+
+    def test_rejects_unapproved_or_mismatched_response(self):
+        data = json.loads(self.path.read_text())
+        data["preguntas"][-1]["estado"] = "corregida"
+        self.update(preguntas=data["preguntas"])
+        result = self.state()
+        self.assertEqual(sdlc.refinement(self.root, "example", "Sí", result["fingerprint"], "R")["result"], "blocked")
+        self.assertEqual(approve_refinement(self.root, "Sí", "R")["result"], "ready")
+        result = self.state()
+        self.assertEqual(sdlc.refinement(self.root, "example", "Otra respuesta", result["fingerprint"], "R")["result"], "blocked")
+
+    def test_corrected_ficha_requires_new_presentation(self):
+        data = json.loads(self.path.read_text())
+        data["preguntas"][-1].update(estado="corregida", respuesta="Corrige el alcance")
+        data["ficha"]["alcance"] = "Alcance corregido"
+        self.path.write_text(json.dumps(data))
+        self.assertEqual(self.state()["result"], "blocked")
+        self.assertEqual(approve_refinement(self.root, "Adelante", "R")["result"], "ready")
 
     def test_missing_record_and_cli(self):
         self.path.unlink()

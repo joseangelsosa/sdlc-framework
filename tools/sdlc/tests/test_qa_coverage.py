@@ -8,7 +8,7 @@ import sys
 import tempfile
 import unittest
 
-from refinement_fixture import create_refinement, coverage_review, sdlc
+from refinement_fixture import approve_refinement, create_refinement, coverage_review, sdlc
 
 
 class CoverageTests(unittest.TestCase):
@@ -33,8 +33,7 @@ class CoverageTests(unittest.TestCase):
                               "critica": True, "opciones": ["Sí", "No"], "recomendacion": "No",
                               "justificacion": "Protege acceso", "respuesta": "No"}]
         (self.base / "refinement.json").write_text(json.dumps(data))
-        fingerprint = sdlc.refinement(self.root, "example")["fingerprint"]
-        sdlc.refinement(self.root, "example", "Sí", fingerprint, "Responsable")
+        approve_refinement(self.root, "Sí", "Responsable")
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(sdlc.run_check(self.root, "example", "unit"), 0)
         coverage_review(self.root, sdlc.candidate(self.root))

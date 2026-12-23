@@ -5,7 +5,7 @@ description: Dirige un cambio de software desde una necesidad hasta su cierre us
 
 # Entrada al ciclo SDLC
 
-En definición, recoge la ficha funcional y conduce rondas de preguntas con recomendaciones justificadas y respuesta libre. En planificación, presenta ficha y requisitos para aprobación. Comprueba su vigencia con `refinement --change ID` antes de implementar.
+En cada cambio presenta la ficha funcional y solicita validación explícita. Conduce las rondas necesarias con recomendaciones y respuesta libre. Registra la presentación y la respuesta real. Comprueba su vigencia con `refinement --change ID` antes de implementar. Si falta validación, vuelve a definición.
 
 1. Lee AGENTS.md y las instrucciones del proyecto. Identifica la petición y consulta las especificaciones vigentes y los cambios activos de OpenSpec. Usa la raíz del proyecto solicitado.
 2. Si el usuario identifica un cambio, comprueba que corresponde a la petición. Si hay varios candidatos pertinentes, presenta sus nombres y pide elegir. Un cambio ajeno no se convierte en el cambio actual por ser el único activo.

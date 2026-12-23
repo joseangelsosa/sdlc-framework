@@ -1,0 +1,21 @@
+{
+  "refinement": "d21c19941421095914bdbb1d156a6a26388cb598d48ae34c690f6e16cda3677e",
+  "scenarios": {
+    "spec-workflow::Presentación funcional obligatoria::Petición aparentemente completa": {
+      "decisions": [],
+      "tests": [{"check": "unit", "id": "test_refinement.RefinementTests.test_validation_requires_presentation_and_current_content"}]
+    },
+    "spec-workflow::Presentación funcional obligatoria::Dudas de negocio": {
+      "decisions": [],
+      "tests": [{"check": "unit", "id": "test_refinement.RefinementTests.test_critical_and_free_answers"}]
+    },
+    "spec-workflow::Evidencia de interacción funcional::Validación ausente": {
+      "decisions": [],
+      "tests": [{"check": "unit", "id": "test_refinement.RefinementTests.test_validation_requires_presentation_and_current_content"}]
+    },
+    "spec-workflow::Evidencia de interacción funcional::Corrección de la ficha": {
+      "decisions": [],
+      "tests": [{"check": "unit", "id": "test_refinement.RefinementTests.test_corrected_ficha_requires_new_presentation"}]
+    }
+  }
+}
