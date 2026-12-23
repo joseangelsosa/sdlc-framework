@@ -5,6 +5,8 @@ description: Genera código y pruebas para el hito autorizado de un cambio OpenS
 
 # Implementar el hito
 
+Antes de modificar código ejecuta `python3 tools/sdlc/sdlc.py refinement --change ID`. Si informa decisiones críticas pendientes o falta aprobación vigente, vuelve a definición o planificación según corresponda. Una respuesta nueva requiere actualizar la ficha y validar los requisitos afectados.
+
 1. Identifica el cambio, el hito y el alcance autorizado. Consulta sus requisitos, tareas y estado OpenSpec. Si la persona indicó continuar desde el hito presentado, registra esa decisión y procede.
 2. Lee el código y las convenciones del proyecto. Relaciona cada tarea con sus requisitos y escenarios. Conserva los cambios ajenos.
 3. Implementa el comportamiento necesario en los archivos pertinentes. Añade o actualiza pruebas que cubran los escenarios y los casos de error relevantes.

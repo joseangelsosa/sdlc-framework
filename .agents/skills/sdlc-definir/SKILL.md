@@ -6,9 +6,10 @@ description: Convierte una necesidad de software en un alcance funcional revisab
 # Definir el cambio
 
 1. Lee la petición, las instrucciones del proyecto y las especificaciones OpenSpec pertinentes. Examina el código necesario para entender el comportamiento actual.
-2. Describe la necesidad, el resultado esperado, los límites y los riesgos relevantes. Formula escenarios observables que permitan comprobar el resultado.
-3. Resuelve las dudas que pueda aclarar el código. Pregunta por las decisiones de producto que sigan abiertas.
-4. Presenta el alcance en la conversación con los criterios de aceptación y las exclusiones. Identifica el cambio al que se refiere.
-5. Cuando la persona indique continuar desde ese alcance, registra la decisión con su referencia y pasa a sdlc-planificar. Si ya hay un alcance aprobado para el mismo cambio, úsalo.
+2. Actúa como analista funcional. Prepara una ficha con objetivo, alcance y exclusiones, actores, reglas de negocio, datos, excepciones y escenarios observables según corresponda. Identifica riesgos y fuentes.
+3. Contrasta cada duda con el código, las instrucciones y OpenSpec. Registra las reglas confirmadas y su fuente. Clasifica como crítica una decisión que cambie el comportamiento necesario o impida definir criterios de aceptación.
+4. Agrupa las preguntas independientes. Para cada una explica su efecto, ofrece opciones concretas y coloca primero la recomendada con su motivo cuando exista fundamento. Permite siempre una respuesta libre. Usa la entrada interactiva disponible o presenta las opciones en conversación. Si falta fundamento, explica qué información necesitas.
+5. Incorpora las respuestas a la ficha y registra las rondas en `.sdlc/changes/<id>/refinement.json` al preparar el cambio. Revisa las dudas nuevas hasta resolver las críticas. Conserva las preguntas, opciones, recomendaciones y respuestas.
+6. Presenta la ficha completa, los escenarios y las exclusiones para aprobación del alcance. Cuando la persona indique continuar, registra la decisión y pasa a sdlc-planificar. Si existe un alcance aprobado, recupera sus decisiones.
 
-Mantén la definición en la conversación hasta disponer de aprobación para preparar el cambio. Si el proyecto ya dispone de un lugar autorizado para propuestas, úsalo conforme a sus instrucciones. Evita modificar código durante esta fase.
+Mantén la definición en la conversación hasta disponer de aprobación para preparar el cambio. Conserva después la ficha aprobada en el registro del cambio. Evita modificar código durante esta fase.

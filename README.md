@@ -23,6 +23,45 @@ En un proyecto de destino, configura .sdlc/project.json con los comandos reales 
 
 Los hooks permanecen desactivados. La utilidad registra comprobaciones y huellas de candidata. Las decisiones de alcance y aceptación se conservan en el resumen del cambio y se verifican durante el procedimiento.
 
+## Refinamiento funcional
+
+La skill de definición analiza objetivos, actores, reglas, datos y excepciones pertinentes. Consulta primero las fuentes del proyecto. Para las decisiones de producto pendientes propone opciones con una recomendación justificada cuando hay fundamento. Cada pregunta admite texto libre. Las respuestas actualizan la ficha y pueden abrir otra ronda. La persona responsable valida la ficha y los requisitos antes de implementar.
+
+El registro vive en `.sdlc/changes/ID/refinement.json`. Este ejemplo muestra una pregunta todavía pendiente.
+
+```json
+{
+  "version": 1,
+  "ficha": {
+    "objetivo": "Permitir consultar pedidos propios",
+    "alcance": "Consulta de pedidos existentes",
+    "actores": "Cliente autenticado",
+    "reglas": "Solo se muestran pedidos del cliente",
+    "datos": "Identificador, fecha y estado",
+    "excepciones": "Sin pedidos se muestra una lista vacía",
+    "escenarios": "Un cliente consulta sus pedidos y no ve los ajenos",
+    "fuentes": "Requisitos del cambio y conversación con la persona responsable"
+  },
+  "preguntas": [{
+    "id": "orden",
+    "ronda": 1,
+    "pregunta": "¿Qué orden se usa?",
+    "motivo": "Determina qué pedidos aparecen primero",
+    "critica": true,
+    "opciones": ["Más recientes primero", "Más antiguos primero"],
+    "recomendacion": "Más recientes primero",
+    "justificacion": "Facilita consultar actividad reciente",
+    "respuesta": null
+  }]
+}
+```
+
+Usa `null` para una respuesta pendiente o una recomendación sin fundamento. En este último caso explica qué información falta en `justificacion`. Una respuesta libre se guarda como texto. Usa una lista vacía si no hay preguntas y explica en la ficha los aspectos que no correspondan.
+
+Tras incorporar las respuestas, ejecuta `python3 tools/sdlc/sdlc.py refinement --change ID`. La salida incluye la huella y los motivos de bloqueo. Presenta la ficha y los requisitos a la persona responsable. Después de su aprobación, registra la decisión con `python3 tools/sdlc/sdlc.py refinement --change ID --approve "DECISIÓN" --fingerprint HUELLA --owner RESPONSABLE`. En modo compartido debe aprobar el responsable de `scope`.
+
+Si cambia la ficha, una respuesta o un requisito OpenSpec, revisa el contenido y registra una nueva aprobación. La comprobación también se ejecuta al cerrar la revisión con `gate`. Los cambios activos anteriores a este formato necesitan completar la ficha antes de implementar o aceptar. La utilidad comprueba la estructura y la vigencia del registro. La revisión de las reglas de negocio corresponde a Codex y a la persona responsable.
+
 ## Correcciones compartidas
 
 Desde la raíz, `python3 tools/sdlc/sdlc.py cycles --change ID` consulta el presupuesto. Antes de corregir un fallo atribuible, reserva un ciclo con `--reason "motivo"`. El comando registra el motivo y la candidata en `.sdlc/changes/ID/corrections/`. Devuelve código 1 si se agotó el presupuesto y código 2 ante un registro inválido. La implementación y la revisión comparten estos registros. La utilidad no modifica el código del proyecto.

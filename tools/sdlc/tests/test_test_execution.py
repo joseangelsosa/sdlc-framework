@@ -8,6 +8,7 @@ import unittest
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS))
 import sdlc
+from refinement_fixture import create_refinement
 
 
 class TestExecutionTests(unittest.TestCase):
@@ -27,6 +28,8 @@ class TestExecutionTests(unittest.TestCase):
         check = {"id": "unit", "argv": self.argv, "timeout_seconds": 10, **fields}
         (self.root / ".sdlc/project.json").write_text(json.dumps({
             "schema_version": 1, "checks": [check]}))
+        if not (self.base / "refinement.json").exists():
+            create_refinement(self.root)
 
     def suite(self, content):
         (self.root / "test_sample.py").write_text(content)

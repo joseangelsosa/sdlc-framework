@@ -180,6 +180,68 @@ def candidate(root):
     return digest.hexdigest()
 
 
+def refinement(root, change, approval=None, fingerprint=None, owner=None):
+    """Comprueba la ficha y vincula la decisión humana a su contenido y a los requisitos."""
+    path = root / ".sdlc/changes" / change / "refinement.json"
+    specs = root / "openspec/changes" / change / "specs"
+    files = sorted(specs.rglob("*.md"))
+    reasons = []
+    if not path.is_file():
+        return {"result": "blocked", "fingerprint": None, "reasons": ["Falta la ficha funcional."]}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or data.get("version") != 1:
+        raise ValueError("Formato de refinamiento inválido.")
+    ficha, questions = data.get("ficha"), data.get("preguntas")
+    fields = ("objetivo", "alcance", "actores", "reglas", "datos", "excepciones", "escenarios", "fuentes")
+    if not isinstance(ficha, dict) or any(not isinstance(ficha.get(k), str) or not ficha[k].strip() for k in fields):
+        reasons.append("La ficha funcional está incompleta.")
+    if not isinstance(questions, list):
+        reasons.append("Falta la lista de preguntas.")
+        questions = []
+    ids = set()
+    for q in questions:
+        if not isinstance(q, dict):
+            reasons.append("Pregunta inválida.")
+            continue
+        key = q.get("id")
+        options, recommendation, answer = q.get("opciones"), q.get("recomendacion"), q.get("respuesta")
+        if (not isinstance(key, str) or not key.strip() or key in ids
+                or not {"recomendacion", "respuesta"}.issubset(q)
+                or any(not isinstance(q.get(k), str) or not q[k].strip() for k in ("pregunta", "motivo", "justificacion"))
+                or type(q.get("ronda")) is not int or q["ronda"] < 1
+                or type(q.get("critica")) is not bool or not isinstance(options, list)
+                or any(not isinstance(o, str) or not o.strip() for o in options)
+                or (recommendation is not None and (not isinstance(recommendation, str) or recommendation not in options))
+                or (answer is not None and (not isinstance(answer, str) or not answer.strip()))):
+            reasons.append("Pregunta incompleta o inválida.")
+            continue
+        ids.add(key)
+        if q["critica"] and answer is None:
+            reasons.append("Decisión crítica pendiente: " + key)
+    if not files:
+        reasons.append("Faltan requisitos OpenSpec del cambio.")
+    content = {"version": 1, "ficha": ficha, "preguntas": data.get("preguntas"),
+               "requisitos": {p.relative_to(specs).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in files}}
+    current = hashlib.sha256(json.dumps(content, ensure_ascii=False, sort_keys=True,
+                                         separators=(",", ":")).encode()).hexdigest()
+    settings = config(root)
+    responsible = settings.get("responsibilities", {}).get("scope") if settings.get("responsibility_mode") == "shared" else None
+    if approval is not None:
+        if not approval.strip() or not owner or not owner.strip() or fingerprint != current:
+            reasons.append("La aprobación requiere responsable, decisión y huella vigente.")
+        elif responsible and owner != responsible:
+            reasons.append("La aprobación corresponde al responsable de alcance.")
+        if not reasons:
+            data["aprobacion"] = {"huella": current, "responsable": owner.strip(), "decision": approval.strip()}
+            path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    entry = data.get("aprobacion")
+    if (not isinstance(entry, dict) or entry.get("huella") != current
+            or any(not isinstance(entry.get(k), str) or not entry[k].strip() for k in ("responsable", "decision"))
+            or (responsible and entry.get("responsable") != responsible)):
+        reasons.append("Falta la aprobación humana de la versión vigente.")
+    return {"result": "blocked" if reasons else "ready", "fingerprint": current, "reasons": reasons}
+
+
 def pending_runs(root, change):
     directory = root / ".sdlc/changes" / change / "pending"
     return sorted(directory.glob("*.json"))
@@ -361,6 +423,9 @@ def review_gate(root, change, accepted_only=False, decision=None, expected=None)
     current = candidate(root)
     base = root / ".sdlc/changes" / change
     reasons = []
+    functional = refinement(root, change)
+    if functional["result"] != "ready":
+        reasons.extend(functional["reasons"])
     if pending_runs(root, change):
         reasons.append("Hay ejecuciones sin conciliar.")
     tasks = (root / "openspec/changes" / change / "tasks.md").read_text(encoding="utf-8")
@@ -432,7 +497,7 @@ def review_gate(root, change, accepted_only=False, decision=None, expected=None)
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("status", "validate", "check", "cycles", "gate", "resume", "reconcile"):
+    for name in ("status", "validate", "check", "cycles", "gate", "resume", "reconcile", "refinement"):
         command = commands.add_parser(name)
         command.add_argument("--change", required=True)
         if name == "check":
@@ -442,6 +507,10 @@ def main():
         if name == "reconcile":
             command.add_argument("--run", required=True)
             command.add_argument("--note", required=True, help="Decisión humana tras inspeccionar los efectos")
+        if name == "refinement":
+            command.add_argument("--approve", help="Expresión humana de aprobación funcional")
+            command.add_argument("--fingerprint", help="Huella de la ficha y requisitos presentados")
+            command.add_argument("--owner", help="Responsable de alcance")
         if name == "gate":
             mode = command.add_mutually_exclusive_group()
             mode.add_argument("--accept", help="Registra la expresión humana de aceptación")
@@ -450,6 +519,8 @@ def main():
     args = parser.parse_args()
     if args.command == "gate" and ((args.accept is None) != (args.candidate is None)):
         parser.error("--accept y --candidate deben usarse juntos.")
+    if args.command == "refinement" and any((args.approve, args.fingerprint, args.owner)) and not all((args.approve, args.fingerprint, args.owner)):
+        parser.error("--approve, --fingerprint y --owner deben usarse juntos.")
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", args.change):
         parser.error("El identificador del cambio debe usar letras minúsculas, números o guiones.")
     try:
@@ -464,6 +535,10 @@ def main():
             return resume_change(root, args.change)
         if args.command == "reconcile":
             return reconcile_run(root, args.change, args.run, args.note)
+        if args.command == "refinement":
+            result = refinement(root, args.change, args.approve, args.fingerprint, args.owner)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0 if result["result"] == "ready" else 1
         if args.command == "gate":
             return review_gate(root, args.change, args.require_accepted, args.accept, args.candidate)
         operation = ["openspec", "status", "--change", args.change, "--json"]

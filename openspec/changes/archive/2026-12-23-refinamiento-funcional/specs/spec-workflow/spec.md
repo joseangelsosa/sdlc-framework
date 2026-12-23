@@ -1,0 +1,45 @@
+## ADDED Requirements
+
+### Requirement: Análisis funcional
+El framework SHALL elaborar una ficha funcional con objetivos, actores, reglas, datos, excepciones y criterios observables según corresponda al cambio.
+
+#### Scenario: Petición incompleta
+- **WHEN** la petición omite reglas necesarias y el código y OpenSpec no las aclaran
+- **THEN** el framework identifica las dudas y su efecto sobre los escenarios
+
+#### Scenario: Regla existente
+- **WHEN** una regla se puede confirmar en las especificaciones o el código
+- **THEN** el framework registra su fuente y evita preguntar por ella
+
+### Requirement: Respuestas propuestas
+El framework SHALL ofrecer opciones con una recomendación fundamentada cuando exista base para proponerla y permitir una respuesta libre en cada pregunta.
+
+#### Scenario: Decisión de producto
+- **WHEN** queda una decisión que corresponde a la persona
+- **THEN** el framework presenta opciones, su recomendación y motivo cuando hay fundamento, y admite una respuesta diferente
+
+#### Scenario: Sin fundamento suficiente
+- **WHEN** no hay base para recomendar una opción
+- **THEN** el framework explica la información que falta y solicita la decisión sin inventar una recomendación
+
+### Requirement: Rondas de refinamiento
+El framework SHALL incorporar las respuestas a la ficha, registrar las decisiones y revisar las dudas que surjan antes de solicitar aprobación.
+
+#### Scenario: Respuesta libre
+- **WHEN** la persona aporta una regla diferente de las opciones
+- **THEN** el framework actualiza los escenarios afectados y plantea las dudas nuevas que sean relevantes
+
+### Requirement: Aprobación funcional vigente
+El framework SHALL impedir la implementación mientras haya decisiones críticas pendientes o falte la aprobación humana de la ficha y los requisitos vigentes.
+
+#### Scenario: Decisión crítica pendiente
+- **WHEN** se intenta implementar con una decisión crítica abierta
+- **THEN** el framework identifica el bloqueo y solicita resolverlo
+
+#### Scenario: Requisitos modificados
+- **WHEN** cambian la ficha o los requisitos después de la aprobación
+- **THEN** el framework solicita validar la versión actual antes de implementar
+
+#### Scenario: Versión aprobada
+- **WHEN** la persona aprueba la versión vigente y no quedan decisiones críticas abiertas
+- **THEN** el framework permite avanzar al hito autorizado y conserva la decisión

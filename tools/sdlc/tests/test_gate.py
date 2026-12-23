@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from refinement_fixture import create_refinement
 
 
 TOOL = Path(__file__).resolve().parents[1] / "sdlc.py"
@@ -28,6 +29,7 @@ class GateTests(unittest.TestCase):
                         "timeout_seconds": 5}],
         }))
         self.base = self.root / ".sdlc/changes/example"
+        create_refinement(self.root)
         self.check()
         self.current = self.candidate()
         self.review([])

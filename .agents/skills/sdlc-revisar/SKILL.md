@@ -5,6 +5,8 @@ description: Revisa una candidata contra los requisitos OpenSpec y los resultado
 
 # Revisar el cambio
 
+Contrasta la ficha funcional y las decisiones con los escenarios implementados. El gate comprueba que la aprobación funcional siga vigente.
+
 1. Identifica el cambio, el hito y la versión candidata. Lee los requisitos, el diff y los resultados de comprobación.
 2. Revisa la implementación por corrección, regresiones y riesgos técnicos. Deriva escenarios funcionales de los requisitos y contrástalos con la evidencia disponible.
 3. Distingue pruebas escritas, ejecutadas y superadas. Cita archivos, escenarios y resultados. Registra los límites de la revisión.

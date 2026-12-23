@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "ficha": {
+    "objetivo": "Reducir decisiones implícitas durante la generación de código mediante análisis funcional y validación humana.",
+    "alcance": "Actualizar skills, comprobación local y documentación. Mantener hooks desactivados y excluir publicación y despliegue.",
+    "actores": "Codex realiza el análisis y propone opciones. La persona responsable valida las decisiones y la ficha.",
+    "reglas": "Consultar fuentes antes de preguntar, ofrecer recomendaciones fundamentadas y respuesta libre, repetir rondas y bloquear decisiones críticas abiertas.",
+    "datos": "Conservar ficha, preguntas, opciones, respuestas y aprobación vinculada a los requisitos por cambio.",
+    "excepciones": "Sin fundamento suficiente se solicita información. Si cambian ficha o requisitos se requiere nueva aprobación.",
+    "escenarios": "Petición incompleta, regla existente, respuesta libre, decisión crítica pendiente y aprobación desactualizada según los requisitos de spec-workflow.",
+    "fuentes": "Conversación de definición, spec-workflow vigente y plan OpenSpec de refinamiento-funcional."
+  },
+  "preguntas": [],
+  "aprobacion": {
+    "huella": "7146917224755b95590d62281f28631bf9da04d2202f6f96b5c91fd09dcd5347",
+    "responsable": "Responsable del proyecto",
+    "decision": "sí, adelante"
+  }
+}
