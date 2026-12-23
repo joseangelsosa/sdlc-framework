@@ -1,0 +1,33 @@
+{
+  "source": "Salida de Codex y del inspector compartida por la persona",
+  "threads": [
+    {
+      "thread": "01a2a2b6-aa90-7712-b566-2ab945ab95db",
+      "parent": "01a2a2b6-545f-7173-ba57-519721240473",
+      "role": "sdlc-qa",
+      "contexts": [
+        {"model": "gpt-6-luna", "effort": "high", "turn_id": "01a2a2b6-72ab-7503-8451-d0ffe7b49174"},
+        {"model": "gpt-6.2-sol", "effort": "high", "turn_id": "01a2a2b6-aab4-7752-93d7-5d345e468a5b"}
+      ]
+    },
+    {
+      "thread": "01a2a2b6-bc48-7de2-9a91-ea1afe3743c7",
+      "parent": "01a2a2b6-545f-7173-ba57-519721240473",
+      "role": "sdlc-revisor",
+      "contexts": [
+        {"model": "gpt-6-luna", "effort": "high", "turn_id": "01a2a2b6-72ab-7503-8451-d0ffe7b49174"},
+        {"model": "gpt-6.3-astra", "effort": "high", "turn_id": "01a2a2b6-bc6e-7c03-8a9e-bf3f1dec20df"}
+      ],
+      "note": "Se conserva el identificador de turno comunicado en la salida original."
+    },
+    {
+      "thread": "01a2a2b6-545f-7173-ba57-519721240473",
+      "parent": null,
+      "role": null,
+      "contexts": [
+        {"model": "gpt-6-luna", "effort": "high", "turn_id": "01a2a2b6-72ab-7503-8451-d0ffe7b49174"}
+      ]
+    }
+  ],
+  "assessment": "Los contextos posteriores de QA y revisión coinciden con los modelos de la demo. La salida no incluye un modelo servido por el proveedor."
+}

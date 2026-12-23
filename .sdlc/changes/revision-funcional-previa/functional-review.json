@@ -1,0 +1,13 @@
+{
+  "huella": "86f683a4aa66aecb4caabb2f0664ed647fc01592cc6d8646717b7aac7db08375",
+  "revisor": "Sesión Codex, segunda lectura funcional",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "La propuesta incorpora preguntas seleccionables en Codex y respuestas personalizadas.",
+    "reglas": "Los requisitos exigen selector, recomendación fundamentada y texto libre; una decisión pendiente bloquea la construcción.",
+    "escenarios": "Los deltas cubren selección, respuesta personalizada y ausencia del selector, además de la revisión funcional previa.",
+    "excepciones": "Sin selector se comunica el bloqueo de la decisión con opciones. Las preguntas abiertas sin opciones admiten texto libre.",
+    "coherencia": "Los artefactos y las skills indican el uso de la herramienta disponible en Codex y la incorporación de respuestas antes de continuar."
+  }
+}

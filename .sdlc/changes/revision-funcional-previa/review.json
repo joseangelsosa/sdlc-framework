@@ -1,0 +1,6 @@
+{
+  "candidate": "d6d40002b89ec92d090afbbfb2231f129124ef5b21fdee9205f837b39f2b4eb9",
+  "findings": [],
+  "qa_coverage": "c00ba3836e5d19611b405584b7dc60e66d60c975689f7c3ce807411bdf5b9ad5",
+  "qa_notes": "Revisados los escenarios de revisión y selección. Las pruebas verifican bloqueo, vigencia e instrucciones de uso del selector, texto libre y aviso de bloqueo. La interfaz real de Codex requiere que la sesión exponga la herramienta y no se ha probado mediante una pregunta real. Se conserva la cobertura tras revisar el alcance de la política de modelos y repetir las comprobaciones sobre la candidata conjunta."
+}

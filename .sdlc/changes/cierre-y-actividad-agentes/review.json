@@ -1,0 +1,6 @@
+{
+  "candidate": "d6d40002b89ec92d090afbbfb2231f129124ef5b21fdee9205f837b39f2b4eb9",
+  "findings": [],
+  "qa_coverage": "1fc2ef3834ff730577d8a6b5b3cb6dc71f36cb75cc6dc375cf4ca9607f63d5d8",
+  "qa_notes": "Las pruebas comprueban ejecución, reutilización, fallos y conciliación, además del registro de inicio y fin y la diferencia de modelo. La evidencia del modelo procede de metadatos suministrados por la sesión y requiere contraste con el entorno. Se conserva la cobertura tras revisar el alcance de la política de modelos y repetir las comprobaciones sobre la candidata conjunta."
+}

@@ -1,3 +1,5 @@
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
 name = "sdlc-revisor"
 description = "Revisa la implementación de un cambio contra sus requisitos y riesgos técnicos."
 developer_instructions = """

@@ -23,52 +23,23 @@ En un proyecto de destino, configura .sdlc/project.json con los comandos reales 
 
 Los hooks permanecen desactivados. La utilidad registra comprobaciones y huellas de candidata. Las decisiones de alcance y aceptación se conservan en el resumen del cambio y se verifican durante el procedimiento.
 
-## Refinamiento funcional
+## Refinamiento y revisión funcional
 
-La skill de definición analiza objetivos, actores, reglas, datos y excepciones pertinentes. Consulta primero las fuentes del proyecto. Para las decisiones de producto pendientes propone opciones con una recomendación justificada cuando hay fundamento. Cada pregunta admite texto libre. La opción recomendada aparece primero y termina en ` (recomendado)` tanto en el selector como en la conversación. Las respuestas actualizan la ficha y pueden abrir otra ronda. La persona responsable valida la ficha y los requisitos antes de implementar.
+La definición consulta la petición, el código y OpenSpec para identificar reglas y dudas. Pregunta por las decisiones funcionales que las fuentes no resuelven. Agrupa las preguntas, ofrece recomendaciones fundamentadas cuando proceda y admite respuestas libres.
 
-El registro vive en `.sdlc/changes/ID/refinement.json`. El formato 3 exige presentar la ficha y registrar su validación. Este ejemplo muestra una pregunta de negocio pendiente.
+En Codex, las skills usan la herramienta de entrada interactiva disponible para mostrar opciones seleccionables. La recomendación aparece primero con ` (recomendado)` y su motivo. La persona puede escribir una respuesta personalizada desde el selector. Si Codex no ofrece la herramienta, el flujo informa del bloqueo y espera a disponer de ella para resolver la decisión pendiente.
 
-```json
-{
-  "version": 3,
-  "ficha": {
-    "objetivo": "Permitir consultar pedidos propios",
-    "alcance": "Consulta de pedidos existentes",
-    "actores": "Cliente autenticado",
-    "reglas": "Solo se muestran pedidos del cliente",
-    "datos": "Identificador, fecha y estado",
-    "excepciones": "Sin pedidos se muestra una lista vacía",
-    "escenarios": "Un cliente consulta sus pedidos y no ve los ajenos",
-    "fuentes": "Requisitos del cambio y conversación con la persona responsable"
-  },
-  "preguntas": [{
-    "id": "orden",
-    "ronda": 1,
-    "pregunta": "¿Qué orden se usa?",
-    "motivo": "Determina qué pedidos aparecen primero",
-    "critica": true,
-    "opciones": ["Más recientes primero (recomendado)", "Más antiguos primero"],
-    "recomendacion": "Más recientes primero (recomendado)",
-    "justificacion": "Facilita consultar actividad reciente",
-    "respuesta": null
-  }]
-}
-```
+La planificación genera proposal, design, specs y tasks. Después realiza una segunda lectura de esos artefactos frente a la petición y la ficha: alcance, reglas, escenarios, excepciones y coherencia. Si encuentra dudas, pregunta antes de construir, incorpora las respuestas y repite la revisión. Si no quedan dudas, continúa sin pedir aprobación de la ficha o del plan.
 
-Para preparar los textos visibles, ejecuta `python3 tools/sdlc/sdlc.py format-options --option "Más antiguos primero" --option "Más recientes primero" --recommended "Más recientes primero"` y usa su lista `opciones` en el selector. Omite `--recommended` si falta fundamento. Los registros de formato 2 siguen siendo legibles; actualízalos al formato 3 antes de registrar una nueva aprobación.
+Guarda la ficha y las preguntas en `.sdlc/changes/ID/refinement.json` con `version: 4`. La ficha contiene textos para `objetivo`, `alcance`, `actores`, `reglas`, `datos`, `excepciones`, `escenarios` y `fuentes`. Cada pregunta conserva `id`, `ronda`, `pregunta`, `motivo`, `critica`, `opciones`, `recomendacion`, `justificacion` y `respuesta`. Usa null si falta la respuesta o no hay recomendación. La opción recomendada aparece primero y termina en ` (recomendado)`. Si hace falta texto libre, las opciones pueden quedar vacías.
 
-Usa `null` para una respuesta pendiente o una recomendación sin fundamento. En este último caso explica qué información falta en `justificacion`. Una respuesta libre se guarda como texto. Si no hay dudas de negocio, sigue siendo obligatoria la pregunta de validación de la ficha.
+Ejecuta `python3 tools/sdlc/sdlc.py refinement --change ID --require-review`. La salida incluye `review_fingerprint` aun cuando falte la revisión. Guarda `.sdlc/changes/ID/functional-review.json` con `huella` igual a esa huella, `revisor` identificando la sesión responsable, `resultado` igual a `sin_dudas` o `con_dudas`, `dudas` con los identificadores pendientes y `evidencias` con textos que describan la revisión de `alcance`, `reglas`, `escenarios`, `excepciones` y `coherencia`.
 
-Tras incorporar las respuestas, ejecuta `python3 tools/sdlc/sdlc.py refinement --change ID`. La salida incluye `presentation_fingerprint` y los motivos de bloqueo. Presenta la ficha y los requisitos a la persona responsable con opciones para aprobar o corregir y respuesta libre. Registra una pregunta con `tipo` igual a `validacion`, opciones, recomendación y justificación. Guarda en `presentacion` la referencia al mensaje mostrado, en `contenido` la huella `presentation_fingerprint`, en `respuesta` la expresión humana y en `estado` el resultado `aprobada` o `corregida`. Si hay correcciones, incorpora los cambios y presenta otra validación.
-
-Con la última validación aprobada, consulta de nuevo `fingerprint` y registra la misma expresión con `python3 tools/sdlc/sdlc.py refinement --change ID --approve "DECISIÓN" --fingerprint HUELLA --owner RESPONSABLE`. En modo compartido debe aprobar el responsable de `scope`.
-
-Si cambia la ficha, una respuesta o un requisito OpenSpec, revisa el contenido y registra una nueva aprobación. La comprobación también se ejecuta al cerrar la revisión con `gate`. Los cambios activos anteriores a este formato necesitan completar la ficha antes de implementar o aceptar. La utilidad comprueba la estructura y la vigencia del registro. La revisión de las reglas de negocio corresponde a Codex y a la persona responsable.
+La comprobación bloquea si faltan evidencias, quedan respuestas pendientes o cambia el contenido revisado. Marcar tareas terminadas conserva la huella; cambiar su texto requiere revisar de nuevo. La utilidad comprueba la consistencia del registro; la lectura semántica corresponde a la sesión. Los formatos anteriores siguen disponibles para consultar registros históricos; antes de construir, migra al formato 4 y realiza la revisión.
 
 ## Cobertura funcional de QA
 
-QA consulta la ficha aprobada, las decisiones y los escenarios OpenSpec. Contrasta las aserciones de las pruebas con las reglas, incluidos los casos negativos y las excepciones. La sesión responsable guarda la matriz en `.sdlc/changes/ID/qa-coverage.json` y registra la revisión en `review.json`.
+QA consulta la ficha revisada, las decisiones y los escenarios OpenSpec. Contrasta las aserciones de las pruebas con las reglas, incluidos los casos negativos y las excepciones. La sesión responsable guarda la matriz en `.sdlc/changes/ID/qa-coverage.json` y registra la revisión en `review.json`.
 
 La matriz usa la huella de `refinement --change ID` y claves con la capacidad, el requisito y el escenario separados por `::`. Cada referencia identifica la comprobación configurada y el identificador de una prueba superada.
 
@@ -94,11 +65,29 @@ Desde la raíz, `python3 tools/sdlc/sdlc.py cycles --change ID` consulta el pres
 
 ## Revisión y aceptación
 
+Antes de presentar o cerrar una candidata, `python3 tools/sdlc/sdlc.py ensure-checks --change ID` ejecuta las comprobaciones configuradas sin evidencia vigente. Reutiliza resultados válidos de la misma candidata. Un fallo o una ejecución sin conciliar bloquea el avance. Las suites se registran en `checks/` y conservan sus resultados por prueba cuando existe un adaptador compatible.
+
 La revisión de Codex registra `.sdlc/changes/ID/review.json` con `candidate` y una lista `findings`. Cada hallazgo incluye `description`, `blocking` y `resolved`. La revisión semántica y la decisión humana corresponden a Codex y a la persona responsable.
 
 - `python3 tools/sdlc/sdlc.py gate --change ID` comprueba tareas, resultados y hallazgos de la candidata actual.
 - Tras la aceptación expresa, `gate --change ID --accept "continúa" --candidate HUELLA` registra la decisión usando la misma utilidad.
 - `gate --change ID --require-accepted` comprueba la aceptación antes de archivar con OpenSpec.
+
+## Actividad de agentes en Codex
+
+## Política de modelos
+
+La política versionada en `tools/sdlc/model-policy.json` permite GPT-6.2 Sol y GPT-6 Luna. El proyecto configura Sol para la sesión principal y `sdlc-revisor`, y Luna para `sdlc-qa`, con esfuerzo medio. La política excluye Astra por coste. QA se reserva para comprobaciones de alcance definido. Para una revisión compleja, utiliza el perfil de revisión con Sol.
+
+Ejecuta `python3 tools/sdlc/sdlc.py agents --change ID --check-policy` para contrastar la política con `.codex/config.toml` y los perfiles. Las skills deben comprobarla antes de invocar agentes. El registro rechaza solicitudes de modelos distintos a la asignación. Si el entorno aporta un modelo efectivo fuera de la política, el registro lo señala. Codex puede aplicar ajustes externos al proyecto. Una configuración válida no demuestra el modelo servido.
+
+La revisión se programa cada 90 días desde `reviewed_on`. El comando informa cuando vence el plazo. Para actualizar la política, revisa el catálogo disponible en Codex, la capacidad necesaria y los [precios oficiales](https://developers.openai.com/api/docs/pricing/). Actualiza la política, la configuración y los perfiles juntos, ejecuta las comprobaciones y registra la decisión. No se cambian modelos automáticamente.
+
+`python3 tools/sdlc/sdlc.py agents --change ID` muestra los perfiles del proyecto y sus modelos y esfuerzos configurados. Los perfiles incluidos heredan la configuración de Codex mientras no se indique `model` o `model_reasoning_effort` en sus archivos TOML. La lectura de perfiles requiere Python 3.11 o posterior.
+
+La sesión principal anuncia cada invocación en la conversación y registra su inicio con `worklog --change ID --event start --agent NOMBRE --phase FASE`. Añade `--runtime-id` y `--requested-model` cuando estén disponibles. El comando devuelve un identificador `run`. Al terminar usa `worklog --change ID --event end --run RUN --status completed` o los estados `failed` y `cancelled`. Consulta el historial con `worklog --change ID`.
+
+El registro conserva el modelo efectivo solo cuando el entorno aporta evidencia identificable mediante `--effective-model`, `--runtime-id` y `--evidence`. La comparación señala coincidencias y diferencias con el perfil o la solicitud. Sin evidencia indica `unverified`. El registro depende de que la sesión anote las invocaciones y los metadatos disponibles.
 
 La utilidad devuelve código 1 ante condiciones pendientes y 2 ante registros inválidos. Los registros locales presuponen un entorno de confianza.
 

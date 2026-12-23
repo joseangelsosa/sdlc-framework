@@ -1,0 +1,7 @@
+{
+  "change": "revision-funcional-previa",
+  "number": 1,
+  "reason": "Corregir configuración incompleta de la fixture del formato histórico detectada por la suite",
+  "candidate": "8ff1c75220a1f404feac37dd6e8dcc17ee9c5e2c8ceb4695146103196d8b40b8",
+  "date": "2026-12-23T11:07:46.969681+00:00"
+}

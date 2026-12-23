@@ -1,0 +1,41 @@
+{
+  "refinement": "be660d7b2097d2e572807a5875bf014d8ddd8ff4a911416b1c709d1542c2b0c4",
+  "scenarios": {
+    "model-policy::Evidencia del modelo::Modelo efectivo desconocido": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_close_activity.CloseActivityTests.test_profile_and_observed_model"
+        }
+      ]
+    },
+    "model-policy::Revisión de la política::Revisión periódica": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_close_activity.CloseActivityTests.test_model_policy_checks_profiles_and_blocks_unapproved_requests"
+        }
+      ]
+    },
+    "model-policy::Selección de modelos::Configuración permitida": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_close_activity.CloseActivityTests.test_project_model_policy_matches_codex_configuration"
+        }
+      ]
+    },
+    "model-policy::Selección de modelos::Modelo no permitido": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_close_activity.CloseActivityTests.test_model_policy_checks_profiles_and_blocks_unapproved_requests"
+        }
+      ]
+    }
+  }
+}

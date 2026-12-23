@@ -1,0 +1,7 @@
+{
+  "change": "cierre-y-actividad-agentes",
+  "number": 1,
+  "reason": "Corregir validación del identificador heredado al finalizar y preparación del directorio pendiente en la prueba",
+  "candidate": "38c151e5deec63ac589d8e3bce8aa727be255e530e5fd23e3840095b6553fdeb",
+  "date": "2026-12-23T11:26:23.065657+00:00"
+}

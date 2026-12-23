@@ -2,7 +2,9 @@
 """Comprobaciones locales para un cambio OpenSpec."""
 
 import argparse
+import contextlib
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -204,7 +206,7 @@ def format_options(options, recommendation=None):
     return result, label
 
 
-def refinement(root, change, approval=None, fingerprint=None, owner=None):
+def refinement(root, change, approval=None, fingerprint=None, owner=None, require_review=False):
     """Comprueba la ficha y vincula la decisión humana a su contenido y a los requisitos."""
     path = root / ".sdlc/changes" / change / "refinement.json"
     specs = root / "openspec/changes" / change / "specs"
@@ -213,8 +215,10 @@ def refinement(root, change, approval=None, fingerprint=None, owner=None):
     if not path.is_file():
         return {"result": "blocked", "fingerprint": None, "reasons": ["Falta la ficha funcional."]}
     data = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(data, dict) or data.get("version") not in (1, 2, 3):
+    if not isinstance(data, dict) or data.get("version") not in (1, 2, 3, 4):
         raise ValueError("Formato de refinamiento inválido.")
+    if require_review and data["version"] != 4:
+        reasons.append("Migra el cambio al formato 4 y realiza la revisión funcional previa.")
     if data["version"] == 1:
         reasons.append("Actualiza la ficha y presenta la validación funcional.")
     ficha, questions = data.get("ficha"), data.get("preguntas")
@@ -243,7 +247,7 @@ def refinement(root, change, approval=None, fingerprint=None, owner=None):
             reasons.append("Pregunta incompleta o inválida.")
             continue
         ids.add(key)
-        if data["version"] == 3:
+        if data["version"] >= 3 and not (data["version"] == 4 and options == [] and recommendation is None):
             try:
                 visible, label = format_options(options, recommendation)
                 if visible != options or label != recommendation:
@@ -252,7 +256,7 @@ def refinement(root, change, approval=None, fingerprint=None, owner=None):
                 reasons.append(str(exc) + " " + key)
         if q.get("tipo") == "validacion":
             validations.append(q)
-        if q["critica"] and answer is None and q.get("tipo") != "validacion":
+        if (q["critica"] or data["version"] == 4) and answer is None and q.get("tipo") != "validacion":
             reasons.append("Decisión crítica pendiente: " + key)
     if not files:
         reasons.append("Faltan requisitos OpenSpec del cambio.")
@@ -261,6 +265,39 @@ def refinement(root, change, approval=None, fingerprint=None, owner=None):
                  "requisitos": requirements}
     presentation_hash = hashlib.sha256(json.dumps(presented, ensure_ascii=False, sort_keys=True,
                                                   separators=(",", ":")).encode()).hexdigest()
+    if data["version"] == 4:
+        # La revisión cubre todos los artefactos preparados antes de construir.
+        # Marcar tareas terminadas no cambia su contenido funcional.
+        change_dir = specs.parent
+        artifacts = {}
+        for name in ("proposal.md", "design.md", "tasks.md"):
+            artifact = change_dir / name
+            if not artifact.is_file():
+                reasons.append("Falta el artefacto OpenSpec: " + name)
+                continue
+            content = artifact.read_text(encoding="utf-8")
+            if name == "tasks.md":
+                content = re.sub(r"^(\s*[-*]\s+\[)[ xX](\])", r"\1 \2", content, flags=re.MULTILINE)
+            artifacts[name] = hashlib.sha256(content.encode()).hexdigest()
+        review_content = {"presented": presented, "artifacts": artifacts}
+        review_hash = hashlib.sha256(json.dumps(review_content, ensure_ascii=False, sort_keys=True,
+                                                 separators=(",", ":")).encode()).hexdigest()
+        review_path = root / ".sdlc/changes" / change / "functional-review.json"
+        review = json.loads(review_path.read_text(encoding="utf-8")) if review_path.is_file() else {}
+        dimensions = ("alcance", "reglas", "escenarios", "excepciones", "coherencia")
+        if (not isinstance(review, dict) or review.get("huella") != review_hash
+                or not isinstance(review.get("revisor"), str) or not review["revisor"].strip()
+                or review.get("resultado") != "sin_dudas" or review.get("dudas") != []
+                or not isinstance(review.get("evidencias"), dict)
+                or any(not isinstance(review["evidencias"].get(k), str)
+                       or not review["evidencias"][k].strip() for k in dimensions)):
+            reasons.append("Falta una revisión funcional vigente sin dudas de los artefactos OpenSpec.")
+        if validations or approval is not None:
+            reasons.append("El formato 4 usa revisión funcional y respuestas solo para dudas de negocio.")
+        current = review_hash
+        return {"result": "blocked" if reasons else "ready", "fingerprint": current,
+                "presentation_fingerprint": presentation_hash, "review_fingerprint": review_hash,
+                "reasons": reasons}
     if not validations:
         reasons.append("Falta la presentación y validación humana de la ficha.")
     else:
@@ -465,6 +502,53 @@ def run_check(root, change, name):
     return 0 if outcome == "passed" else 1
 
 
+def latest_checks(root, change):
+    latest = {}
+    for path in sorted((root / ".sdlc/changes" / change / "checks").glob("*.json")):
+        record = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(record, dict) or record.get("change") != change:
+            raise ValueError("Registro de comprobación inválido.")
+        name, date = record.get("check"), record.get("date")
+        if not isinstance(name, str) or not isinstance(date, str):
+            raise ValueError("Registro de comprobación incompleto.")
+        if name not in latest or date >= latest[name]["date"]:
+            latest[name] = record
+    return latest
+
+
+def check_is_current(record, check, current):
+    return bool(record and record.get("result") == "passed" and record.get("exit_code") == 0
+                and record.get("candidate") == current and record.get("candidate_after") == current
+                and record.get("argv") == check["argv"] and valid_test_evidence(record, check))
+
+
+def ensure_checks(root, change):
+    """Ejecuta las comprobaciones sin evidencia válida para la candidata actual."""
+    if pending_runs(root, change):
+        raise ValueError("Hay ejecuciones sin conciliar. Revisa sus efectos antes de repetir.")
+    settings, current = config(root), candidate(root)
+    latest = latest_checks(root, change)
+    results = []
+    for check in settings["checks"]:
+        record = latest.get(check["id"])
+        if check_is_current(record, check, current):
+            results.append({"check": check["id"], "result": "vigente"})
+            continue
+        if record and record.get("candidate") == current and record.get("argv") == check["argv"] and record.get("result") != "passed":
+            results.append({"check": check["id"], "result": "fallo_previo"})
+            break
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = run_check(root, change, check["id"])
+        results.append({"check": check["id"], "result": "ejecutada" if code == 0 else "fallida"})
+        if code != 0:
+            break
+    ready = len(results) == len(settings["checks"]) and all(
+        item["result"] in {"vigente", "ejecutada"} for item in results) and candidate(root) == current
+    print(json.dumps({"change": change, "candidate": current, "result": "ready" if ready else "blocked",
+                      "checks": results}, ensure_ascii=False, indent=2))
+    return 0 if ready else 1
+
+
 def resume_change(root, change):
     base = root / ".sdlc/changes" / change
     summary = base / "resumen.md"
@@ -570,21 +654,10 @@ def review_gate(root, change, accepted_only=False, decision=None, expected=None)
     if not marks or any(mark.strip().lower() != "x" for mark in marks):
         reasons.append("Hay tareas pendientes o no hay tareas verificables.")
 
-    latest = {}
-    for path in sorted((base / "checks").glob("*.json")):
-        record = json.loads(path.read_text(encoding="utf-8"))
-        if not isinstance(record, dict) or record.get("change") != change:
-            raise ValueError("Registro de comprobación inválido.")
-        name, date = record.get("check"), record.get("date")
-        if not isinstance(name, str) or not isinstance(date, str):
-            raise ValueError("Registro de comprobación incompleto.")
-        if name not in latest or date >= latest[name]["date"]:
-            latest[name] = record
+    latest = latest_checks(root, change)
     for check in settings["checks"]:
         record = latest.get(check["id"])
-        if (not record or record.get("result") != "passed" or record.get("exit_code") != 0
-                or record.get("candidate") != current or record.get("candidate_after") != current
-                or record.get("argv") != check["argv"] or not valid_test_evidence(record, check)):
+        if not check_is_current(record, check, current):
             reasons.append("Comprobación pendiente o desactualizada: " + check["id"])
 
     review_path = base / "review.json"
@@ -640,17 +713,30 @@ def main():
     options = commands.add_parser("format-options")
     options.add_argument("--option", action="append", required=True)
     options.add_argument("--recommended")
-    for name in ("status", "validate", "check", "cycles", "gate", "resume", "reconcile", "refinement"):
+    for name in ("status", "validate", "check", "ensure-checks", "agents", "worklog", "cycles", "gate", "resume", "reconcile", "refinement"):
         command = commands.add_parser(name)
         command.add_argument("--change", required=True)
         if name == "check":
             command.add_argument("--check", required=True)
+        if name == "agents":
+            command.add_argument("--check-policy", action="store_true", help="Comprueba la política y los perfiles del proyecto")
+        if name == "worklog":
+            command.add_argument("--event", choices=("list", "start", "end"), default="list")
+            command.add_argument("--agent")
+            command.add_argument("--phase")
+            command.add_argument("--run")
+            command.add_argument("--runtime-id")
+            command.add_argument("--requested-model")
+            command.add_argument("--effective-model")
+            command.add_argument("--evidence")
+            command.add_argument("--status", choices=("completed", "failed", "cancelled"))
         if name == "cycles":
             command.add_argument("--reason", help="Reserva un ciclo antes de corregir e indica el motivo")
         if name == "reconcile":
             command.add_argument("--run", required=True)
             command.add_argument("--note", required=True, help="Decisión humana tras inspeccionar los efectos")
         if name == "refinement":
+            command.add_argument("--require-review", action="store_true", help="Exige revisión funcional previa en formato 4")
             command.add_argument("--approve", help="Expresión humana de aprobación funcional")
             command.add_argument("--fingerprint", help="Huella de la ficha y requisitos presentados")
             command.add_argument("--owner", help="Responsable de alcance")
@@ -680,6 +766,19 @@ def main():
             raise ValueError("El cambio OpenSpec activo no existe.")
         if args.command == "check":
             return run_check(root, args.change, args.check)
+        if args.command == "ensure-checks":
+            return ensure_checks(root, args.change)
+        if args.command in {"agents", "worklog"}:
+            import activity
+            if args.command == "agents":
+                result = {"profiles": activity.profiles(root), "note": "El modelo efectivo requiere evidencia del entorno."}
+                result["policy"] = activity.policy_report(root)
+            else:
+                result = activity.record_event(root, args.change, args.event, args.agent, args.phase, args.run,
+                                               args.runtime_id, args.requested_model, args.effective_model,
+                                               args.evidence, args.status)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 1 if args.command == "agents" and args.check_policy and result["policy"]["result"] != "ready" else 0
         if args.command == "cycles":
             return correction_budget(root, args.change, args.reason)
         if args.command == "resume":
@@ -687,7 +786,7 @@ def main():
         if args.command == "reconcile":
             return reconcile_run(root, args.change, args.run, args.note)
         if args.command == "refinement":
-            result = refinement(root, args.change, args.approve, args.fingerprint, args.owner)
+            result = refinement(root, args.change, args.approve, args.fingerprint, args.owner, args.require_review)
             print(json.dumps(result, ensure_ascii=False, indent=2))
             return 0 if result["result"] == "ready" else 1
         if args.command == "gate":

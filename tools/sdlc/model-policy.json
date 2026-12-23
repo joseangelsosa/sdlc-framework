@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "reviewed_on": "2026-12-23",
+  "review_interval_days": 90,
+  "allowed_models": ["gpt-6.2-sol", "gpt-6-luna"],
+  "blocked_families": ["astra"],
+  "default_model": "gpt-6.2-sol",
+  "roles": {
+    "sdlc-qa": "gpt-6-luna",
+    "sdlc-revisor": "gpt-6.2-sol"
+  }
+}

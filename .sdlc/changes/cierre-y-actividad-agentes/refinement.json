@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Ejecutar comprobaciones pendientes al cerrar y hacer visible la actividad de agentes.",
+    "alcance": "Skills de cierre y revisión, comprobaciones configuradas, perfiles y registro local de invocaciones.",
+    "actores": "Sesión principal de Codex, agentes especializados cuando se invoquen y persona responsable.",
+    "reglas": "Ejecutar comprobaciones sin preguntar si falta evidencia vigente. Comunicar inicio y fin y registrar el modelo efectivo solo con evidencia del entorno.",
+    "datos": "Candidata, resultados, perfil, modelo solicitado, modelo observado e identificador de invocación.",
+    "excepciones": "Fallos y ejecuciones sin conciliar bloquean el cierre. Sin metadatos del entorno el modelo efectivo queda sin verificar.",
+    "escenarios": "Comprobaciones ausentes, vigentes y fallidas; inicio, fin y diferencia de modelos.",
+    "fuentes": "Petición de la persona, skills de cierre y revisión, perfiles Codex y especificaciones de comprobación."
+  },
+  "preguntas": []
+}

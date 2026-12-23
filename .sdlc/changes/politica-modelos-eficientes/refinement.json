@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Limitar los modelos del framework a Sol y Luna y revisar la decisión periódicamente.",
+    "alcance": "Configuración Codex, perfiles, política versionada, comprobación y documentación.",
+    "actores": "Sesión principal, QA, revisor y responsable del framework.",
+    "reglas": "Sol para sesión principal y revisión. Luna para QA. Astra no está permitido. La política se revisa cada 90 días.",
+    "datos": "Identificadores de modelos, asignaciones, fecha de revisión y evidencia de actividad.",
+    "excepciones": "Las modificaciones externas de Codex pueden alterar la selección. Sin evidencia del proveedor el modelo efectivo queda sin verificar.",
+    "escenarios": "Configuración válida, solicitud no permitida, revisión vencida y modelo efectivo desconocido.",
+    "fuentes": "Petición de la persona, catálogo local de Codex y documentación oficial de modelos."
+  },
+  "preguntas": []
+}

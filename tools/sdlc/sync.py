@@ -23,6 +23,7 @@ HASH = re.compile(r"[0-9a-f]{64}\Z")
 ALLOWED = re.compile(
     r"(?:\.agents/skills/(?:sdlc(?:-[a-z0-9-]+)?|sync)/SKILL\.md"
     r"|\.codex/agents/sdlc-[a-z0-9-]+\.toml"
+    r"|\.codex/config\.toml|tools/sdlc/model-policy\.json"
     r"|tools/sdlc/[a-z][a-z0-9_]*\.py"
     r"|tools/sdlc/framework-manifest\.json|templates/codex/hooks\.json)\Z"
 )

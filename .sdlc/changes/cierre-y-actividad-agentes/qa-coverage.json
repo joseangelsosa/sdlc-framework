@@ -1,0 +1,68 @@
+{
+  "refinement": "940374b3325b80a8cf5eff0a93d4d79c63c28963dba521f49684a4095eeb5b1e",
+  "scenarios": {
+    "continuity::Actividad de agentes::Fin de agente": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_close_activity.CloseActivityTests.test_profile_and_observed_model"
+        }
+      ]
+    },
+    "continuity::Actividad de agentes::Inicio de agente": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_close_activity.CloseActivityTests.test_profile_and_observed_model"
+        }
+      ]
+    },
+    "continuity::Actividad de agentes::Modelo diferente": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_close_activity.CloseActivityTests.test_profile_and_observed_model"
+        }
+      ]
+    },
+    "continuity::Actividad de agentes::Modelo efectivo desconocido": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_close_activity.CloseActivityTests.test_profile_and_observed_model"
+        }
+      ]
+    },
+    "test-execution::Ejecución automática antes del cierre::Comprobación fallida o pendiente de conciliar": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_close_activity.CloseActivityTests.test_failure_and_pending_block"
+        }
+      ]
+    },
+    "test-execution::Ejecución automática antes del cierre::Evidencia ausente o antigua": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_close_activity.CloseActivityTests.test_runs_missing_and_stale_checks_once"
+        }
+      ]
+    },
+    "test-execution::Ejecución automática antes del cierre::Evidencia vigente": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_close_activity.CloseActivityTests.test_runs_missing_and_stale_checks_once"
+        }
+      ]
+    }
+  }
+}

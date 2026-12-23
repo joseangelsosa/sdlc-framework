@@ -1,0 +1,13 @@
+{
+  "huella": "be660d7b2097d2e572807a5875bf014d8ddd8ff4a911416b1c709d1542c2b0c4",
+  "revisor": "Sesión Codex, revisión funcional",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "La política se distribuye con el framework y se aplica a los perfiles y la configuración del proyecto.",
+    "reglas": "Sol y Luna son los únicos modelos permitidos. Las asignaciones se comprueban antes de registrar solicitudes.",
+    "escenarios": "Se cubren la configuración válida, modelos no permitidos, revisión periódica y modelo desconocido.",
+    "excepciones": "Los cambios externos de Codex y la ausencia de telemetría limitan la garantía del modelo servido.",
+    "coherencia": "Propuesta, diseño, tareas y política mantienen las mismas asignaciones y plazo de revisión."
+  }
+}

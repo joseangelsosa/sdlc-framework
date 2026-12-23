@@ -1,0 +1,6 @@
+{
+  "candidate": "d6d40002b89ec92d090afbbfb2231f129124ef5b21fdee9205f837b39f2b4eb9",
+  "findings": [],
+  "qa_coverage": "281b4d892ccd40ba77a8eb9158fa56a7c91755092b5b67f84d72e9f3d8118732",
+  "qa_notes": "Las pruebas contrastan perfiles con política, rechazan solicitudes no permitidas y comprueban revisión vencida. El registro conserva sin verificar el modelo efectivo sin evidencia."
+}

@@ -1,0 +1,131 @@
+{
+  "refinement": "86f683a4aa66aecb4caabb2f0664ed647fc01592cc6d8646717b7aac7db08375",
+  "scenarios": {
+    "spec-workflow::Alcance aprobado::Continuación inequívoca": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_functional_review.FunctionalReviewTests.test_reviewer_instructions_cover_questions_and_continuation"
+        }
+      ]
+    },
+    "spec-workflow::Aprobación funcional vigente::Decisión crítica pendiente": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_functional_review.FunctionalReviewTests.test_unanswered_question_blocks_even_with_review"
+        }
+      ]
+    },
+    "spec-workflow::Aprobación funcional vigente::Requisitos modificados": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_functional_review.FunctionalReviewTests.test_changed_ficha_and_specs_require_new_review"
+        }
+      ]
+    },
+    "spec-workflow::Aprobación funcional vigente::Versión aprobada": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_functional_review.FunctionalReviewTests.test_review_required_and_invalidated_by_artifact_changes"
+        }
+      ]
+    },
+    "spec-workflow::Evidencia de interacción funcional::Corrección de la ficha": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_functional_review.FunctionalReviewTests.test_changed_ficha_and_specs_require_new_review"
+        }
+      ]
+    },
+    "spec-workflow::Evidencia de interacción funcional::Validación ausente": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_functional_review.FunctionalReviewTests.test_review_with_doubts_or_missing_evidence_blocks"
+        }
+      ]
+    },
+    "spec-workflow::Preguntas interactivas en Codex::Respuesta personalizada": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_functional_review.FunctionalReviewTests.test_codex_questions_use_selector_with_custom_input"
+        }
+      ]
+    },
+    "spec-workflow::Preguntas interactivas en Codex::Selección de una opción": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_functional_review.FunctionalReviewTests.test_codex_questions_use_selector_with_custom_input"
+        }
+      ]
+    },
+    "spec-workflow::Preguntas interactivas en Codex::Selector no disponible": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_functional_review.FunctionalReviewTests.test_codex_questions_use_selector_with_custom_input"
+        }
+      ]
+    },
+    "spec-workflow::Presentación funcional obligatoria::Dudas de negocio": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_functional_review.FunctionalReviewTests.test_reviewer_instructions_cover_questions_and_continuation"
+        }
+      ]
+    },
+    "spec-workflow::Presentación funcional obligatoria::Petición aparentemente completa": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_functional_review.FunctionalReviewTests.test_review_required_and_invalidated_by_artifact_changes"
+        }
+      ]
+    },
+    "spec-workflow::Respuestas propuestas::Decisión de producto": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_functional_review.FunctionalReviewTests.test_codex_questions_use_selector_with_custom_input"
+        }
+      ]
+    },
+    "spec-workflow::Respuestas propuestas::Sin fundamento suficiente": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_functional_review.FunctionalReviewTests.test_codex_questions_use_selector_with_custom_input"
+        }
+      ]
+    },
+    "spec-workflow::Rondas de refinamiento::Respuesta libre": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_functional_review.FunctionalReviewTests.test_unanswered_question_blocks_even_with_review"
+        }
+      ]
+    }
+  }
+}

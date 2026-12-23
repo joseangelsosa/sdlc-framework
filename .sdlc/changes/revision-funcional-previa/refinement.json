@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Revisar funcionalmente OpenSpec antes de construir.",
+    "alcance": "Entrada, definición, planificación, implementación, registro de revisión y comprobación de vigencia. Presentación de preguntas mediante el selector de Codex.",
+    "actores": "Sesión Codex que revisa y persona que resuelve dudas funcionales.",
+    "reglas": "Si no hay dudas, construir sin preguntas. Si hay dudas, preguntar e incorporar las respuestas antes de construir. Las opciones se seleccionan en Codex y admiten texto libre personalizado.",
+    "datos": "Ficha, preguntas, artefactos OpenSpec, evidencias y huella de revisión.",
+    "excepciones": "Una revisión ausente, antigua o con dudas bloquea el avance.",
+    "escenarios": "Revisión sin dudas, pregunta pendiente, cambio de artefactos y corrección de la ficha.",
+    "fuentes": "Petición de la persona y especificación spec-workflow vigente. Petición posterior sobre opciones seleccionables."
+  },
+  "preguntas": []
+}

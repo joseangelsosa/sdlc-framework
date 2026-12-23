@@ -1,0 +1,26 @@
+{
+  "method": "collaboration.spawn_agent",
+  "data": "synthetic",
+  "invocations": [
+    {
+      "agent_type": "sdlc-qa",
+      "returned_id": "/root/qa_sintetico",
+      "requested_model": "gpt-6.2-sol",
+      "effective_model": null,
+      "status": "completed",
+      "input": "Precios 12, 8 y 5, cantidad 2 por línea, descuento cero.",
+      "result": "Total 50, descuento 0."
+    },
+    {
+      "agent_type": "sdlc-revisor",
+      "returned_id": "/root/revision_sintetica",
+      "requested_model": "gpt-6.3-astra",
+      "effective_model": null,
+      "status": "completed",
+      "input": "Máximo inclusivo de 3 plazas. Casos 0, 3 y 4.",
+      "result": "0 ambiguo por falta de mínimo, 3 válido, 4 inválido."
+    }
+  ],
+  "evidence": "La herramienta devolvió los identificadores y los resultados de ambos agentes. No expuso el modelo efectivo ni confirmó la carga de perfiles TOML del proyecto.",
+  "worklog": "Los eventos se registraron después de recibir las respuestas. Sus fechas indican el registro, no el inicio real."
+}

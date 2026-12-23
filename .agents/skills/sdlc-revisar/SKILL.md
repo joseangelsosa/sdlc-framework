@@ -5,11 +5,11 @@ description: Revisa una candidata contra los requisitos OpenSpec y los resultado
 
 # Revisar el cambio
 
-Contrasta la ficha funcional y las decisiones con los escenarios implementados. El gate comprueba que la aprobación funcional siga vigente.
+Contrasta la ficha funcional y las decisiones con los escenarios implementados. El gate comprueba que la revisión funcional previa siga vigente.
 
 Usa el procedimiento de `sdlc-qa` para revisar la matriz de cobertura. Registra en `qa-coverage.json` las referencias de cada escenario y decisión crítica, y en `review.json` la huella de la matriz y las notas de revisión de la ficha. Comprueba que las aserciones cubran las reglas y excepciones. Si faltan escenarios o pruebas, registra un hallazgo bloqueante.
 
-1. Identifica el cambio, el hito y la versión candidata. Lee los requisitos, el diff y los resultados de comprobación.
+1. Identifica el cambio, el hito y la versión candidata. Ejecuta python3 tools/sdlc/sdlc.py ensure-checks --change ID para completar sin preguntar las comprobaciones configuradas que falten o estén antiguas. Si falla, revisa los resultados y resuelve el bloqueo antes de presentar la candidata. Lee los requisitos, el diff y los resultados.
 2. Revisa la implementación por corrección, regresiones y riesgos técnicos. Deriva escenarios funcionales de los requisitos y contrástalos con la evidencia disponible.
 3. Distingue pruebas escritas, ejecutadas y superadas. Cita archivos, escenarios y resultados. Registra los límites de la revisión.
 4. Presenta hallazgos por prioridad. Si hay defectos bloqueantes corregibles dentro del alcance, vuelve a la implementación mientras quede presupuesto compartido.
