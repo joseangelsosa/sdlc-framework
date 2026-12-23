@@ -5,6 +5,8 @@ description: Prepara un cambio OpenSpec a partir de un alcance aprobado y organi
 
 # Planificar el cambio
 
+Incluye tareas de prueba para los escenarios de la ficha y las decisiones críticas. Identifica los casos positivos, negativos y excepciones pertinentes para que QA pueda revisar su cobertura.
+
 Conserva la ficha y las preguntas de sdlc-definir en `.sdlc/changes/<id>/refinement.json`. Contrasta los requisitos del plan con la ficha. Ejecuta `python3 tools/sdlc/sdlc.py refinement --change ID` para obtener su huella. Presenta ficha, requisitos y hito juntos para aprobación. Tras la decisión humana, registra la expresión, el responsable y la huella con `refinement --change ID --approve "DECISIÓN" --fingerprint HUELLA --owner RESPONSABLE`. Si cambian la ficha o los requisitos, vuelve a presentar lo afectado.
 
 1. Identifica el alcance aprobado y el cambio OpenSpec correspondiente. Consulta las especificaciones vigentes y el estado del cambio. Conserva los cambios ajenos.

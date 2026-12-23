@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "ficha": {
+    "objetivo": "Asegurar que QA utilice el refinamiento aprobado para diseñar y revisar pruebas.",
+    "alcance": "Actualizar perfiles, skills, gate y documentación. Mantener QA en modo de revisión y excluir publicación.",
+    "actores": "Implementación escribe pruebas, QA revisa y la persona responsable acepta.",
+    "reglas": "Relacionar escenarios y decisiones críticas con pruebas superadas y bloquear cobertura incompleta o desactualizada.",
+    "datos": "Matriz de escenarios, decisiones y referencias de pruebas, vinculada a la revisión y al refinamiento.",
+    "excepciones": "Pruebas omitidas, genéricas o de otra candidata no acreditan escenarios.",
+    "escenarios": "Regla aprobada, excepción funcional, prueba ausente y matriz modificada según los requisitos OpenSpec.",
+    "fuentes": "Conversación de revisión, alcance autorizado y requisitos de cobertura funcional QA."
+  },
+  "preguntas": [],
+  "aprobacion": {
+    "huella": "0be45f19f12a81ce3af212d6b36c794b647d4b6ec602317102a4e053a5465766",
+    "responsable": "Responsable del proyecto",
+    "decision": "adelante"
+  }
+}

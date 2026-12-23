@@ -1,0 +1,29 @@
+{
+  "refinement": "0be45f19f12a81ce3af212d6b36c794b647d4b6ec602317102a4e053a5465766",
+  "scenarios": {
+    "review-and-close::Revisión de cobertura funcional::Cobertura incompleta": {
+      "decisions": [],
+      "tests": [{"check": "unit", "id": "test_qa_coverage.CoverageTests.test_missing_scenario_or_decision"}]
+    },
+    "review-and-close::Revisión de cobertura funcional::Matriz modificada": {
+      "decisions": [],
+      "tests": [{"check": "unit", "id": "test_qa_coverage.CoverageTests.test_stale_matrix_and_refinement"}]
+    },
+    "test-execution::Cobertura del refinamiento::Excepción funcional": {
+      "decisions": [],
+      "tests": [{"check": "unit", "id": "test_qa_coverage.QAInstructionsTests.test_profile_reads_refinement_and_exceptions"}]
+    },
+    "test-execution::Cobertura del refinamiento::Regla funcional aprobada": {
+      "decisions": [],
+      "tests": [{"check": "unit", "id": "test_qa_coverage.CoverageTests.test_missing_scenario_or_decision"}]
+    },
+    "test-execution::Evidencia de escenarios::Prueba ausente u omitida": {
+      "decisions": [],
+      "tests": [{"check": "unit", "id": "test_qa_coverage.CoverageTests.test_unexecuted_test"}]
+    },
+    "test-execution::Evidencia de escenarios::Prueba superada": {
+      "decisions": [],
+      "tests": [{"check": "unit", "id": "test_qa_coverage.CoverageTests.test_complete"}]
+    }
+  }
+}

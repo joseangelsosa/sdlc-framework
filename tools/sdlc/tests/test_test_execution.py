@@ -8,7 +8,7 @@ import unittest
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS))
 import sdlc
-from refinement_fixture import create_refinement
+from refinement_fixture import create_refinement, coverage_review
 
 
 class TestExecutionTests(unittest.TestCase):
@@ -45,7 +45,8 @@ class TestExecutionTests(unittest.TestCase):
         return result.returncode, json.loads(result.stdout)
 
     def review(self, candidate):
-        (self.base / "review.json").write_text(json.dumps({"candidate": candidate, "findings": []}))
+        (self.base / "review.json").write_text(json.dumps({"candidate": candidate, "findings": [],
+                                                           **coverage_review(self.root, candidate)}))
 
     def test_pass_and_gate(self):
         self.configure()
@@ -134,7 +135,7 @@ class TestExecutionTests(unittest.TestCase):
         self.assertEqual(record["type"], "generic")
         self.assertNotIn("test_results", record)
         self.review(record["candidate"])
-        self.assertEqual(self.cli("gate").returncode, 0)
+        self.assertEqual(self.cli("gate").returncode, 1)  # Sin pruebas estructuradas para QA.
         self.configure(type="unittest")
         self.assertEqual(self.cli("check", "--check", "unit").returncode, 2)
         self.argv = [sys.executable, "-m", "unittest"]

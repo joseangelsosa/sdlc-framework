@@ -5,7 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from refinement_fixture import create_refinement
+from refinement_fixture import create_refinement, coverage_review
 
 
 TOOL = Path(__file__).resolve().parents[1] / "sdlc.py"
@@ -23,9 +23,10 @@ class GateTests(unittest.TestCase):
         (self.root / ".sdlc").mkdir()
         (self.root / ".gitignore").write_text(".sdlc/local/\n")
         (self.root / "app.py").write_text("value = 1\n")
+        (self.root / "test_example.py").write_text("import unittest\nclass Case(unittest.TestCase):\n def test_ok(self): pass\n")
         (self.root / ".sdlc/project.json").write_text(json.dumps({
             "schema_version": 1,
-            "checks": [{"id": "unit", "argv": [sys.executable, "-B", "-c", "assert True"],
+            "checks": [{"id": "unit", "argv": [sys.executable, "-B", "-m", "unittest", "discover", "-s", "."],
                         "timeout_seconds": 5}],
         }))
         self.base = self.root / ".sdlc/changes/example"
@@ -48,7 +49,7 @@ class GateTests(unittest.TestCase):
     def review(self, findings):
         self.base.mkdir(parents=True, exist_ok=True)
         (self.base / "review.json").write_text(json.dumps({
-            "candidate": self.candidate(), "findings": findings,
+            "candidate": self.candidate(), "findings": findings, **coverage_review(self.root, self.candidate()),
         }))
 
     def test_green_with_blocker_is_not_acceptable(self):

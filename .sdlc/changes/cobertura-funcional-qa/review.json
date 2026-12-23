@@ -1,0 +1,6 @@
+{
+  "candidate": "6656fcedd94df8e0ecbc5c56af68ba8d5de87e6eeae5f9b3dac48bf9c060153d",
+  "findings": [],
+  "qa_coverage": "1896fdd284f9d34c44209b1107363aee84182ab1533d1b3b5026041e27b9f267",
+  "qa_notes": "Se contrastaron la ficha y los seis escenarios con las aserciones y las instrucciones QA. La ficha no contiene decisiones críticas abiertas ni excepciones adicionales. Las pruebas cubren referencias ausentes, omisiones, vigencia y revisión de la matriz. La prueba del perfil verifica las instrucciones para analizar excepciones, cuya aplicación requiere revisión semántica."
+}

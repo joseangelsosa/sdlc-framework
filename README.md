@@ -62,6 +62,28 @@ Tras incorporar las respuestas, ejecuta `python3 tools/sdlc/sdlc.py refinement -
 
 Si cambia la ficha, una respuesta o un requisito OpenSpec, revisa el contenido y registra una nueva aprobación. La comprobación también se ejecuta al cerrar la revisión con `gate`. Los cambios activos anteriores a este formato necesitan completar la ficha antes de implementar o aceptar. La utilidad comprueba la estructura y la vigencia del registro. La revisión de las reglas de negocio corresponde a Codex y a la persona responsable.
 
+## Cobertura funcional de QA
+
+QA consulta la ficha aprobada, las decisiones y los escenarios OpenSpec. Contrasta las aserciones de las pruebas con las reglas, incluidos los casos negativos y las excepciones. La sesión responsable guarda la matriz en `.sdlc/changes/ID/qa-coverage.json` y registra la revisión en `review.json`.
+
+La matriz usa la huella de `refinement --change ID` y claves con la capacidad, el requisito y el escenario separados por `::`. Cada referencia identifica la comprobación configurada y el identificador de una prueba superada.
+
+```json
+{
+  "refinement": "HUELLA_DE_REFINAMIENTO",
+  "scenarios": {
+    "pedidos::Consulta propia::Pedido ajeno": {
+      "decisions": ["acceso"],
+      "tests": [{"check": "unit", "id": "test_pedidos.Caso.test_pedido_ajeno"}]
+    }
+  }
+}
+```
+
+Incluye todos los escenarios añadidos o modificados y vincula cada decisión crítica con al menos un escenario. Si no hay decisiones críticas, usa una lista vacía. En `review.json` conserva `candidate` y `findings`, añade `qa_coverage` con el SHA-256 de los bytes de la matriz y `qa_notes` con la revisión de la ficha, las excepciones y las aserciones. La huella se obtiene con `python3 -c 'import hashlib, pathlib; print(hashlib.sha256(pathlib.Path(".sdlc/changes/ID/qa-coverage.json").read_bytes()).hexdigest())'` tras sustituir `ID`.
+
+Ejecuta `python3 tools/sdlc/sdlc.py gate --change ID`. El gate bloquea referencias omitidas, inexistentes o desactualizadas. Los comandos genéricos conservan su resultado técnico y no acreditan escenarios sin resultados por prueba. Si cambian la ficha, la matriz o las pruebas, actualiza la revisión y ejecuta las comprobaciones necesarias. La correspondencia entre las aserciones y la regla requiere juicio de QA.
+
 ## Correcciones compartidas
 
 Desde la raíz, `python3 tools/sdlc/sdlc.py cycles --change ID` consulta el presupuesto. Antes de corregir un fallo atribuible, reserva un ciclo con `--reason "motivo"`. El comando registra el motivo y la candidata en `.sdlc/changes/ID/corrections/`. Devuelve código 1 si se agotó el presupuesto y código 2 ante un registro inválido. La implementación y la revisión comparten estos registros. La utilidad no modifica el código del proyecto.
@@ -80,7 +102,9 @@ La utilidad devuelve código 1 ante condiciones pendientes y 2 ante registros in
 
 Las invocaciones directas de `python3 -m unittest` se reconocen automáticamente en `checks[].argv`. La utilidad registra resultados por identificador y cantidades de pruebas descubiertas, ejecutadas, superadas, fallidas, omitidas y no ejecutadas. El gate exige al menos una prueba superada y bloquea fallos, omisiones obligatorias y evidencia incompleta. Repite las suites con registros anteriores a FW-02.
 
-Todas las pruebas son obligatorias por defecto. Para permitir una omisión concreta, añade a la comprobación una propiedad `optional_tests` con identificadores completos de unittest y justificaciones, por ejemplo `{"paquete.test_mod.Caso.test_servicio": "Servicio externo opcional"}`. La política queda registrada con el resultado y cualquier cambio invalida la evidencia anterior. Se puede declarar `"type": "unittest"` para una invocación directa reconocida o `"type": "generic"` para un comando genérico. Otros tipos requieren un adaptador disponible. Los comandos genéricos conservan la evaluación por código de salida. Los lanzadores indirectos requieren una invocación directa para usar el adaptador actual.
+Todas las pruebas son obligatorias por defecto. Para permitir una omisión concreta, añade a la comprobación una propiedad `optional_tests` con identificadores y justificaciones, por ejemplo `{"paquete.test_mod.Caso.test_servicio": "Servicio externo opcional"}`. La política queda registrada con el resultado y cualquier cambio invalida la evidencia anterior. Se puede declarar `"type": "unittest"` para una invocación directa reconocida o `"type": "generic"` para un comando genérico. Los comandos genéricos conservan la evaluación por código de salida.
+
+Para otros ejecutores configura `"type": "structured"`. El comando recibe la ruta `SDLC_TEST_REPORT` en su entorno y debe escribir allí un informe JSON con `version` igual a 1, `runner` con el nombre del ejecutor, `complete` booleano, `tests_run` con la cantidad iniciada, `issues` como lista y `tests` con objetos `id`, `started` y `state`. Los estados admitidos son `passed`, `failed`, `skipped`, `not_run`, `expected_failure` y `unexpected_success`. El gate valida el informe y exige pruebas superadas para acreditar escenarios.
 
 ## Recuperación y hooks opcionales
 
