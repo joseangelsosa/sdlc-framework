@@ -19,6 +19,8 @@ Una persona asume todas las responsabilidades por defecto. Respeta las asignacio
 
 Antes del primer mensaje funcional, ejecuta `python3 -B tools/sdlc/sdlc.py phase-identity --phase definición`. El comando funciona sin un cambio OpenSpec. Publica el agente, la fase y el modelo configurado. Si el proveedor acredita el modelo efectivo para esta ejecución, comunícalo con su evidencia. En caso contrario, indica que el modelo efectivo está sin verificar. Si el comando no está disponible, anuncia el agente y el estado de verificación con los datos que tengas.
 
+Al iniciar una especificación nueva, consulta los límites de uso con la herramienta de Codex disponible para la cuenta de la sesión, como `get_usage_limits`. En el primer mensaje funcional, indica el porcentaje restante de «5 h» y «semanal». Usa el bloque general de Codex (`rateLimitsByLimitId.codex` o su formato anterior en `rateLimits`) y distingue las ventanas de 300 y 10080 minutos. Si la herramienta devuelve porcentaje consumido, calcula 100 menos ese valor y acota el resultado entre 0 y 100. Si una ventana carece de dato válido o la herramienta no está disponible, indica «no disponible» para la ventana correspondiente y continúa. Comunica los porcentajes en el hilo y evita guardar datos de cuenta en el proyecto. Omite este aviso al retomar una especificación existente.
+
 Repite el aviso al cambiar de fase y comunica su resultado al terminar. Identifica al agente activo en las actualizaciones de progreso. Cuando exista el cambio OpenSpec, registra el inicio y fin de las fases realizadas por la sesión principal mediante `worklog` con el nombre `principal`. Si empezó antes de existir el cambio, registra el inicio al tener el identificador y trata la fecha como fecha de registro.
 
 ## Preguntas en Codex
@@ -30,6 +32,8 @@ Envía opciones mutuamente excluyentes según el esquema de la herramienta, norm
 ## Política de modelos
 
 Consulta tools/sdlc/model-policy.json. Antes de delegar ejecuta python3 tools/sdlc/sdlc.py agents --change ID --check-policy. Usa las asignaciones del proyecto y contrástalas con los perfiles y el modelo principal configurado en .codex/config.toml. Las recomendaciones del catálogo son alternativas para la configuración inicial y el sync. No solicites modelos fuera de la política. Si Codex informa de una configuración distinta, comunica la diferencia y corrígela antes de delegar. La configuración de la sesión puede haber sido sobrescrita por el cliente. Comprueba el modelo de contexto cuando esté disponible y registra el modelo efectivo solo con evidencia del proveedor.
+
+La sesión principal coordina las fases, dirige a los subagentes e implementa el hito. Su modelo recomendado es GPT-6 Luna. Usa `sdlc-revisor` para análisis habitual y revisión técnica, con GPT-6.1 Terra recomendado. Usa `sdlc-analista-funcional` cuando el análisis afecte a reglas de negocio, compatibilidad del contrato o criterios de aceptación críticos, y `sdlc-qa` para la cobertura de QA. Ambos recomiendan GPT-6.2 Sol. La sesión principal integra los resultados y conserva las decisiones de la persona. Si la sesión carece de un perfil, comunica la limitación e identifica correctamente qué modelo o perfil hace el trabajo que pueda asumir la sesión principal.
 
 ## Actividad de agentes
 

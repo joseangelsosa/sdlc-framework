@@ -10,6 +10,7 @@
     ".agents/skills/sdlc-revisar-funcional/SKILL.md",
     ".agents/skills/sdlc/SKILL.md",
     ".agents/skills/sync/SKILL.md",
+    ".codex/agents/sdlc-analista-funcional.toml",
     ".codex/agents/sdlc-qa.toml",
     ".codex/agents/sdlc-revisor.toml",
     ".codex/config.toml",

@@ -116,4 +116,12 @@ class CloseActivityTests(unittest.TestCase):
 
     def test_project_model_policy_matches_codex_configuration(self):
         root = Path(__file__).resolve().parents[3]
-        self.assertEqual(activity.policy_report(root)["result"], "ready")
+        policy = activity.policy_report(root)
+        self.assertEqual(policy["result"], "ready")
+        self.assertEqual(policy["assignments"], {
+            "principal": "gpt-6-luna",
+            "sdlc-analista-funcional": "gpt-6.2-sol",
+            "sdlc-qa": "gpt-6.2-sol",
+            "sdlc-revisor": "gpt-6.1-terra",
+        })
+        self.assertEqual(set(policy["policy"]["allowed_models"]), set(policy["assignments"].values()))

@@ -1,0 +1,7 @@
+{
+  "change": "reparto-modelos-luna-sol-terra",
+  "number": 1,
+  "reason": "La entrada directa por sdlc-definir debe consultar la cuota y enrutar el análisis inicial después de identificar el cambio.",
+  "candidate": "fb1112f0f4e336e884043726653fd96da8ab07d5c166b0669d460dd3d13aedc8",
+  "date": "2026-12-25T14:40:19.981790+00:00"
+}

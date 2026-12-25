@@ -7,7 +7,7 @@ description: Revisa una candidata contra los requisitos OpenSpec y los resultado
 
 Contrasta la ficha funcional y las decisiones con los escenarios implementados. El gate comprueba que la revisión funcional previa siga vigente.
 
-Usa el procedimiento de `sdlc-qa` para revisar la matriz de cobertura. Registra en `qa-coverage.json` las referencias de cada escenario y decisión crítica, y en `review.json` la huella de la matriz y las notas de revisión de la ficha. Comprueba que las aserciones cubran las reglas y excepciones. Si faltan escenarios o pruebas, registra un hallazgo bloqueante.
+Delega la revisión de la matriz de cobertura en `sdlc-qa` cuando el perfil esté disponible y coincida con la asignación del proyecto. Registra en `qa-coverage.json` las referencias de cada escenario y decisión crítica, y en `review.json` la huella de la matriz y las notas de revisión de la ficha. Comprueba que las aserciones cubran las reglas y excepciones. Si faltan escenarios o pruebas, registra un hallazgo bloqueante.
 
 1. Identifica el cambio, el hito y la versión candidata. Ejecuta python3 tools/sdlc/sdlc.py ensure-checks --change ID para completar sin preguntar las comprobaciones configuradas que falten o estén antiguas. Si falla, revisa los resultados y resuelve el bloqueo antes de presentar la candidata. Lee los requisitos, el diff y los resultados.
 2. Revisa la implementación por corrección, regresiones y riesgos técnicos. Deriva escenarios funcionales de los requisitos y contrástalos con la evidencia disponible.
@@ -17,7 +17,7 @@ Usa el procedimiento de `sdlc-qa` para revisar la matriz de cobertura. Registra 
 
 Para suites, revisa los resultados estructurados, las omisiones y sus justificaciones. Si falta evidencia efectiva vigente, repite la comprobación correspondiente antes de ofrecer la candidata.
 
-La sesión principal puede realizar esta revisión. Cuando el proyecto solicite una segunda lectura, delega en un agente especializado disponible y registra quién revisó. La revisión no modifica código.
+Usa `sdlc-revisor` para la revisión técnica delegada. Si el perfil requerido no está disponible, comunica la limitación y registra el agente que realiza la revisión conforme a la política de `sdlc`. La revisión no modifica código.
 
 Registra los hallazgos, la candidata y las referencias a resultados en `.sdlc/changes/<id>/resumen.md`. Conserva cualquier bloqueo pendiente.
 

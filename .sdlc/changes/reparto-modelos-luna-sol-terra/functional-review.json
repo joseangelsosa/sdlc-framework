@@ -1,0 +1,13 @@
+{
+  "huella": "fc1f26fa1c9f0e02b78f04fb4611ef8930a3c1bf7f1015321988d400e3cc1672",
+  "revisor": "sesión principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Luna dirige e implementa, Terra analiza y revisa habitualmente, y Sol cubre el análisis funcional crítico y QA. La cuota se limita al inicio de una especificación.",
+    "reglas": "La clasificación identifica qué trabajo justifica Sol y conserva asignaciones explícitas. Las ventanas se identifican por duración y se muestran como porcentaje restante.",
+    "escenarios": "Los deltas cubren las responsabilidades, la actualización de consumidores, los datos completos o ausentes y la reanudación. Las tareas verifican sus efectos en la guía y sync.",
+    "excepciones": "La ausencia de un perfil se comunica sin atribuir otro modelo. La falta de cuota no bloquea la definición y no se conserva información de cuenta.",
+    "coherencia": "El manifiesto distribuye la configuración, sync resuelve las asignaciones pendientes y la guía de entrada aplica el aviso sin depender de un cliente concreto."
+  }
+}

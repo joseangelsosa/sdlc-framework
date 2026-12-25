@@ -32,3 +32,17 @@ El framework SHALL distinguir el modelo configurado, el solicitado y el efectivo
 #### Scenario: Modelo efectivo desconocido
 - **WHEN** solo se conoce el modelo configurado o solicitado
 - **THEN** el registro mantiene el modelo efectivo sin verificar
+
+### Requirement: Reparto recomendado para coordinación y análisis
+
+El framework SHALL recomendar Luna para el principal, Terra para análisis habitual y revisión técnica y Sol para el análisis funcional crítico y QA.
+
+#### Scenario: Selección del perfil por responsabilidad
+
+- **WHEN** el principal coordina o implementa un hito, o necesita apoyo habitual de análisis, análisis funcional crítico o QA
+- **THEN** usa o selecciona el perfil de esa responsabilidad, sujeto a las asignaciones del proyecto y a la validación del modelo
+
+#### Scenario: Consumidor con asignaciones existentes
+
+- **WHEN** un proyecto actualiza con sync y ya tiene modelos permitidos configurados
+- **THEN** sync conserva esas elecciones y solicita la asignación del nuevo perfil si está pendiente

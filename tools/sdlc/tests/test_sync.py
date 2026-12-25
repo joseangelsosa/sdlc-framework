@@ -85,13 +85,30 @@ class SyncTests(unittest.TestCase):
             self.assertEqual(self.plan()["action"], "current")
         self.assertEqual(before, (self.project / sync.LOCK).stat().st_mtime_ns)
 
-    def publish_settings_release(self):
+    def publish_settings_release(self, version="v2.0.0", *, without_functional_analyst=False):
         framework = Path(__file__).resolve().parents[3]
         manifest = json.loads((framework / sync.MANIFEST).read_text())
         for name in manifest["files"]:
             self.write(self.repo, name, (framework / name).read_text())
+        if without_functional_analyst:
+            profile = ".codex/agents/sdlc-analista-funcional.toml"
+            manifest["files"].remove(profile)
+            (self.repo / profile).unlink()
+            self.write(self.repo, sync.MANIFEST, json.dumps(manifest))
+            policy_path = "tools/sdlc/model-policy.json"
+            policy = json.loads((self.repo / policy_path).read_text())
+            del policy["roles"]["sdlc-analista-funcional"]
+            policy["allowed_models"].remove("gpt-6.1-terra")
+            policy["default_model"] = "gpt-6.2-sol"
+            policy["roles"]["sdlc-qa"] = "gpt-6-luna"
+            policy["roles"]["sdlc-revisor"] = "gpt-6.2-sol"
+            self.write(self.repo, policy_path, json.dumps(policy))
+            for role, name in activity.model_paths(policy).items():
+                template = (self.repo / name).read_text()
+                old_model = activity.configured_models(policy)[role]
+                self.write(self.repo, name, template.replace(template.splitlines()[0], f'model = "{old_model}"', 1))
         self.commit("feat: release with project settings")
-        self.run_git("tag", "v2.0.0")
+        self.run_git("tag", version)
 
     def initial_answers(self):
         return {
@@ -101,6 +118,7 @@ class SyncTests(unittest.TestCase):
             "checks": [{"id": "unit", "argv": ["python3", "-m", "unittest"], "timeout_seconds": 30}],
             "publication": None,
             "models.principal": "gpt-6-luna",
+            "models.sdlc-analista-funcional": "gpt-6.2-sol",
             "models.sdlc-qa": "gpt-6.2-sol",
             "models.sdlc-revisor": "gpt-6.2-sol",
         }
@@ -116,7 +134,8 @@ class SyncTests(unittest.TestCase):
         answers = self.initial_answers()
         self.assertEqual(set(questions), set(answers))
         self.assertEqual(questions["max_correction_cycles"]["recommended"], 2)
-        self.assertEqual(questions["models.sdlc-qa"]["options"][0], "gpt-6-luna")
+        self.assertEqual(questions["models.sdlc-qa"]["options"][0], "gpt-6.2-sol")
+        self.assertEqual(questions["models.sdlc-revisor"]["options"][0], "gpt-6.1-terra")
         with self.assertRaisesRegex(ValueError, "decisiones de configuración pendientes"):
             sync.apply(self.project, self.source, None, "arbitrary")
         self.assertFalse((self.project / sync.PROJECT).exists())
@@ -169,7 +188,7 @@ class SyncTests(unittest.TestCase):
             self.apply_settings(plan, dict(answers, design_patterns=True))
         self.apply_settings(plan, answers)
         lock = sync.read_lock(self.project)
-        profile = ".codex/agents/sdlc-qa.toml"
+        profile = ".codex/agents/sdlc-revisor.toml"
         self.assertEqual(lock["source_model_files"][profile], sync.local_hash(self.repo, profile))
         self.assertEqual(lock["files"][profile], sync.local_hash(self.project, profile))
         self.assertNotIn(sync.PROJECT, lock["files"])
@@ -194,6 +213,30 @@ class SyncTests(unittest.TestCase):
         self.assertEqual(plan["action"], "configure")
         self.apply_settings(plan, revised)
         self.assertEqual(activity.profiles(self.project)["sdlc-qa"]["model"], "gpt-6-luna")
+
+    def test_upgrade_requests_only_new_analyst_and_preserves_existing_models(self):
+        self.publish_settings_release(without_functional_analyst=True)
+        original = self.initial_answers()
+        analyst = "models.sdlc-analista-funcional"
+        original.pop(analyst)
+        original["models.principal"] = "gpt-6.2-sol"
+        original["models.sdlc-qa"] = "gpt-6-luna"
+        self.apply_settings(self.plan(answers=original), original)
+
+        self.publish_settings_release("v2.1.0")
+        pending = self.plan()
+        self.assertNotIn("approval", pending)
+        questions = pending["configuration"]["questions"]
+        self.assertEqual([question["key"] for question in questions], [analyst])
+        self.assertEqual(questions[0]["recommended"], "gpt-6.2-sol")
+
+        answer = {analyst: "gpt-6.2-sol"}
+        self.apply_settings(self.plan(answers=answer), answer)
+        report = activity.policy_report(self.project)
+        self.assertEqual(report["result"], "ready")
+        expected = {key.removeprefix("models."): value for key, value in (original | answer).items()
+                    if key.startswith("models.")}
+        self.assertEqual(report["assignments"], expected)
 
     def test_migration_of_existing_project_and_incomplete_current_configuration(self):
         framework = Path(__file__).resolve().parents[3]

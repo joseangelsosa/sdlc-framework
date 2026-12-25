@@ -1,4 +1,4 @@
-model = "gpt-6-luna"
+model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
 name = "sdlc-qa"
 description = "Contrasta la ficha aprobada, los escenarios OpenSpec y las pruebas ejecutadas."

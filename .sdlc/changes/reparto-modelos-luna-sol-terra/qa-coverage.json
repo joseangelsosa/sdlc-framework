@@ -1,0 +1,54 @@
+{
+  "refinement": "fc1f26fa1c9f0e02b78f04fb4611ef8930a3c1bf7f1015321988d400e3cc1672",
+  "scenarios": {
+    "model-policy::Reparto recomendado para coordinación y análisis::Selección del perfil por responsabilidad": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_close_activity.CloseActivityTests.test_project_model_policy_matches_codex_configuration"
+        },
+        {
+          "check": "unit",
+          "id": "test_skills.SpecOpeningGuidanceTests.test_analysis_and_qa_guidance_select_the_specialist_roles"
+        }
+      ]
+    },
+    "model-policy::Reparto recomendado para coordinación y análisis::Consumidor con asignaciones existentes": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_sync.SyncTests.test_upgrade_requests_only_new_analyst_and_preserves_existing_models"
+        }
+      ]
+    },
+    "spec-workflow::Cuota restante al iniciar una especificación::Ventanas de cuota disponibles": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_skills.SpecOpeningGuidanceTests.test_reports_both_remaining_codex_windows_at_opening"
+        }
+      ]
+    },
+    "spec-workflow::Cuota restante al iniciar una especificación::Cuota parcial o no disponible": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_skills.SpecOpeningGuidanceTests.test_missing_quota_is_nonblocking_and_private"
+        }
+      ]
+    },
+    "spec-workflow::Cuota restante al iniciar una especificación::Reanudación de una especificación": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_skills.SpecOpeningGuidanceTests.test_resuming_does_not_repeat_opening_quota_notice"
+        }
+      ]
+    }
+  }
+}

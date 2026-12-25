@@ -1,0 +1,22 @@
+{
+  "candidate": "3cd9b330aa4ee37f92a9bdd72ebaa6ca2040867f5029866e5660da20c955fca7",
+  "findings": [
+    {
+      "description": "La invocación directa de definición omitía la consulta y el aviso inicial de cuota.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "La selección de perfiles de análisis debía alcanzar la definición inicial con un identificador de cambio activo antes de delegar.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "La prueba de personalización de sync trataba la nueva recomendación de QA como si fuera una elección distinta.",
+      "blocking": true,
+      "resolved": true
+    }
+  ],
+  "qa_coverage": "7895350d49cee7d44ceb27e418bf954b4857fa550637a751ac5e25e59a058c12",
+  "qa_notes": "QA contrastó los cinco escenarios con las pruebas de guía, política y actualización. La sesión principal confirmó las referencias contra las pruebas superadas de la candidata corregida. El aviso usa el dato real cuando el entorno lo expone. Las pruebas de guía no acreditan el proveedor ni el modelo efectivo en otros hilos."
+}

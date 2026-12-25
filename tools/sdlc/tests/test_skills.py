@@ -87,3 +87,35 @@ class MobileCaptureGuidanceTests(unittest.TestCase):
             "Las capturas complementan las comprobaciones configuradas y la aceptación humana de la candidata.",
             self.guidance,
         )
+
+
+class SpecOpeningGuidanceTests(unittest.TestCase):
+    def setUp(self):
+        self.entry = (ROOT / ".agents/skills/sdlc/SKILL.md").read_text()
+
+    def test_reports_both_remaining_codex_windows_at_opening(self):
+        self.assertIn("`get_usage_limits`", self.entry)
+        self.assertIn("En el primer mensaje funcional, indica el porcentaje restante", self.entry)
+        self.assertIn("ventanas de 300 y 10080 minutos", self.entry)
+        self.assertIn("calcula 100 menos ese valor", self.entry)
+        direct = (ROOT / ".agents/skills/sdlc-definir/SKILL.md").read_text()
+        self.assertIn("consulta y muestra el aviso de cuota en el primer mensaje funcional", direct)
+
+    def test_missing_quota_is_nonblocking_and_private(self):
+        self.assertIn("Si una ventana carece de dato válido o la herramienta no está disponible", self.entry)
+        self.assertIn("indica «no disponible» para la ventana correspondiente y continúa", self.entry)
+        self.assertIn("evita guardar datos de cuenta en el proyecto", self.entry)
+
+    def test_resuming_does_not_repeat_opening_quota_notice(self):
+        self.assertIn("Omite este aviso al retomar una especificación existente.", self.entry)
+
+    def test_analysis_and_qa_guidance_select_the_specialist_roles(self):
+        definition = (ROOT / ".agents/skills/sdlc-definir/SKILL.md").read_text()
+        functional = (ROOT / ".agents/skills/sdlc-revisar-funcional/SKILL.md").read_text()
+        review = (ROOT / ".agents/skills/sdlc-revisar/SKILL.md").read_text()
+        self.assertIn("La sesión principal coordina las fases, dirige a los subagentes e implementa", self.entry)
+        self.assertIn("usa `sdlc-revisor` para el análisis habitual y `sdlc-analista-funcional` para reglas de negocio", definition)
+        self.assertIn("crea primero el borrador OpenSpec para disponer de un identificador", definition)
+        self.assertIn("criterios de aceptación críticos en `sdlc-analista-funcional`", functional)
+        self.assertIn("Usa `sdlc-revisor` para el análisis habitual.", functional)
+        self.assertIn("revisión de la matriz de cobertura en `sdlc-qa`", review)

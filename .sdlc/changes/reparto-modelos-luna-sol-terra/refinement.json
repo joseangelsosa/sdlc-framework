@@ -1,0 +1,15 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Usar Luna para coordinación e implementación, Sol para análisis funcional crítico y QA, Terra para análisis habitual y revisión técnica, e informar de la cuota restante al inicio de cada especificación.",
+    "alcance": "Catálogo, perfiles Codex, sync, guía de selección y mensaje de apertura SDLC.",
+    "actores": "Persona responsable, principal, analista funcional, revisor técnico y QA.",
+    "reglas": "La elección se basa en la responsabilidad y las asignaciones del proyecto. La cuota se consulta al abrir un cambio nuevo para las ventanas de 5 horas y semanal.",
+    "datos": "Perfiles y slugs, asignaciones del proyecto, duración de cada ventana y porcentaje restante.",
+    "excepciones": "Perfil ausente, asignaciones existentes, dato de cuota ausente o inválido y reanudación de cambio.",
+    "escenarios": "Asignación por responsabilidad, actualización de un consumidor, cuota disponible y parcial, herramienta ausente y reanudación.",
+    "fuentes": "Peticiones de la persona, catálogo del entorno de Codex, política existente, respuesta de get_usage_limits.",
+    "versionado": "minor: amplía catálogo y perfiles y añade un aviso optativo según disponibilidad."
+  },
+  "preguntas": []
+}

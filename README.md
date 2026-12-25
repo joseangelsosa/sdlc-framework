@@ -87,7 +87,9 @@ La incorporación y `$sync` revisan las decisiones guardadas en `.sdlc/project.j
 
 ## Política de modelos
 
-La política versionada en `tools/sdlc/model-policy.json` permite GPT-6.2 Sol y GPT-6 Luna y excluye Astra. Recomienda Sol para la sesión principal y `sdlc-revisor`, y Luna para `sdlc-qa`. Cada proyecto puede hacer otras asignaciones dentro del catálogo permitido. Sync muestra la selección de cada perfil y el plazo de revisión de la política. Si cambias el modelo principal, abre un hilo nuevo para que Codex pueda cargar la selección.
+La política versionada en `tools/sdlc/model-policy.json` recomienda GPT-6 Luna para coordinar e implementar desde la sesión principal, GPT-6.1 Terra para análisis habitual y revisión técnica, y GPT-6.2 Sol para análisis funcional crítico y QA. Astra queda excluido. Sync conserva las elecciones válidas del proyecto y pide las asignaciones pendientes. Si cambias el modelo principal, abre un hilo nuevo para que Codex pueda cargar la selección.
+
+Al iniciar una especificación nueva, el mensaje de apertura indica la cuota restante de Codex en la ventana de 5 horas y la semanal. Si la sesión no puede consultar alguna ventana, la indica como no disponible y sigue con la definición.
 
 Ejecuta `python3 -B tools/sdlc/sdlc.py agents --change ID --check-policy` para contrastar las asignaciones del proyecto con los perfiles Codex. El registro comprueba que las solicitudes de modelo correspondan a la asignación del agente. Codex puede aplicar ajustes externos al proyecto. Estas utilidades requieren Python 3.11 o posterior.
 

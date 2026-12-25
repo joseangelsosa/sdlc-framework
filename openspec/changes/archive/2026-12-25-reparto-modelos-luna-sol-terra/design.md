@@ -1,0 +1,9 @@
+## Asignación por responsabilidad
+
+El principal usa `gpt-6-luna` para coordinar fases, dirigir a los subagentes e implementar. El perfil `sdlc-revisor` usa `gpt-6.1-terra` para análisis habitual y revisión técnica. El nuevo perfil `sdlc-analista-funcional` usa `gpt-6.2-sol` para decisiones que afectan a reglas de negocio, compatibilidad del contrato o criterios de aceptación críticos. `sdlc-qa` usa `gpt-6.2-sol` para la cobertura y aceptación técnica. La sesión principal integra los resultados y conserva las decisiones humanas. Al delegar se valida y registra el modelo mediante los mecanismos existentes. Si el perfil no está disponible en la sesión, se comunica la limitación; cualquier trabajo de la sesión principal se identifica con su modelo configurado y su estado de verificación.
+
+El catálogo y los perfiles se distribuyen por el manifiesto. En consumidores con preferencias guardadas, sync mantiene los modelos válidos y solicita solo las decisiones pendientes, incluido el perfil nuevo. Las recomendaciones nuevas se aplican al instalar o al elegir las asignaciones. Los cambios al modelo de sesión principal requieren un hilo nuevo.
+
+## Cuotas al iniciar una especificación
+
+La entrada SDLC pide consultar la herramienta de cuota de Codex disponible en el entorno. En el primer mensaje funcional de un cambio nuevo, muestra el porcentaje restante de las ventanas de 300 y 10080 minutos. Con datos de porcentaje consumido, calcula 100 menos ese valor y acota el resultado entre 0 y 100. Prioriza el bloque general de Codex cuando hay varios y no mezcla ventanas de otros modelos. Trata una ventana ausente, nula o inválida como no disponible, continúa la definición y evita guardar identificadores o datos de cuenta en el proyecto. El aviso corresponde a una nueva especificación y se omite al retomar una existente.
