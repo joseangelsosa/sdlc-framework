@@ -37,6 +37,12 @@ Ejecuta `python3 tools/sdlc/sdlc.py refinement --change ID --require-review`. La
 
 La comprobación bloquea si faltan evidencias, quedan respuestas pendientes o cambia el contenido revisado. Marcar tareas terminadas conserva la huella; cambiar su texto requiere revisar de nuevo. La utilidad comprueba la consistencia del registro; la lectura semántica corresponde a la sesión. Los formatos anteriores siguen disponibles para consultar registros históricos; antes de construir, migra al formato 4 y realiza la revisión.
 
+## Revisar interfaces desde el móvil
+
+Escribe «estoy desde el móvil» en el hilo de Codex para activar las capturas durante la implementación. Cada vez que una vista o un estado con cambios visibles esté listo para probar, Codex muestra en el hilo una captura real de la interfaz en ejecución y registra su referencia en el resumen del cambio. Si la herramienta de captura o la presentación de la imagen no están disponibles, Codex indica el motivo y facilita los pasos de revisión disponibles.
+
+Cuando vuelvas a Codex Desktop, escribe «estoy desde escritorio» en el mismo hilo. Las capturas quedan desactivadas y Codex te indica cómo abrir y probar la vista. Los hilos nuevos comienzan con las capturas desactivadas. Las comprobaciones del proyecto y la aceptación humana se mantienen en ambos casos.
+
 ## Cobertura funcional de QA
 
 QA consulta la ficha revisada, las decisiones y los escenarios OpenSpec. Contrasta las aserciones de las pruebas con las reglas, incluidos los casos negativos y las excepciones. La sesión responsable guarda la matriz en `.sdlc/changes/ID/qa-coverage.json` y registra la revisión en `review.json`.

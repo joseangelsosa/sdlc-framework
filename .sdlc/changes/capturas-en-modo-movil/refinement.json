@@ -1,0 +1,15 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Permitir que la persona vea el progreso de las interfaces desde el móvil con capturas reales durante la implementación.",
+    "alcance": "Guía de implementación y documentación del framework. Capturas por entrega visible en modo móvil y pasos de revisión directa en escritorio.",
+    "actores": "Persona que dirige o revisa el cambio y sesión de Codex que implementa el hito.",
+    "reglas": "La última indicación explícita del hilo decide el modo. Sin indicación en el hilo, las capturas quedan desactivadas. Las entregas parciales con cambios visibles en modo móvil muestran la interfaz en ejecución y registran la referencia en el resumen.",
+    "datos": "Modo indicado en el hilo, vista o estado, entrega, captura y referencia o motivo de indisponibilidad.",
+    "excepciones": "Entregas sin cambio visual, interfaz o herramienta no disponible y fallo al mostrar la captura. La evidencia visual complementa las comprobaciones y la aceptación humana.",
+    "escenarios": "Primera entrega móvil, entrega posterior con cambios visibles, cambio a escritorio en el mismo hilo, hilo sin indicación, cambio sin interfaz, captura no disponible y revisión de candidata.",
+    "fuentes": "Petición del usuario, especificación code-generation, evaluación final del MVP, documentación oficial de Codex Remote y de hooks.",
+    "versionado": "minor: añade un modo de revisión optativo al flujo existente."
+  },
+  "preguntas": []
+}

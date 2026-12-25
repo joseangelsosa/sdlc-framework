@@ -1,0 +1,6 @@
+{
+  "candidate": "5e292fb7e9d437f00fe7462b3528fef83909a07ab94075520284392ebb892b9c",
+  "findings": [],
+  "qa_coverage": "018edcad3efeb4759dcfe9f8e99c64df60218dfc516ffaa469e81c0b1f153aa2",
+  "qa_notes": "La sesión principal contrastó los seis escenarios con la ficha, el delta y la guía distribuida. Las pruebas verifican las instrucciones que se entregan a Codex. El ensayo independiente muestra dos capturas reales de estados sucesivos y simula la transición a escritorio. La presentación en un cliente móvil real queda pendiente de verificación."
+}

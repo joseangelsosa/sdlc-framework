@@ -1,0 +1,59 @@
+{
+  "refinement": "f8b4d74f44155522607764f19ba5169fbef6970d9084fba98d7564c03f18f7cf",
+  "scenarios": {
+    "code-generation::Capturas de interfaz para revisión desde el móvil::Entrega parcial en modo móvil": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_skills.MobileCaptureGuidanceTests.test_mobile_delivery_requires_real_capture_and_reference"
+        }
+      ]
+    },
+    "code-generation::Capturas de interfaz para revisión desde el móvil::Nueva entrega con cambios visibles": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_skills.MobileCaptureGuidanceTests.test_subsequent_mobile_delivery_updates_capture"
+        }
+      ]
+    },
+    "code-generation::Capturas de interfaz para revisión desde el móvil::Escritorio o cliente desconocido": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_skills.MobileCaptureGuidanceTests.test_desktop_and_unknown_client_have_captures_off"
+        }
+      ]
+    },
+    "code-generation::Capturas de interfaz para revisión desde el móvil::Cambio sin interfaz": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_skills.MobileCaptureGuidanceTests.test_delivery_without_visual_changes_omits_capture"
+        }
+      ]
+    },
+    "code-generation::Capturas de interfaz para revisión desde el móvil::Captura no disponible": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_skills.MobileCaptureGuidanceTests.test_capture_failure_reports_reason_and_review_steps"
+        }
+      ]
+    },
+    "code-generation::Capturas de interfaz para revisión desde el móvil::Revisión de la candidata": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_skills.MobileCaptureGuidanceTests.test_visual_evidence_preserves_checks_and_acceptance"
+        }
+      ]
+    }
+  }
+}

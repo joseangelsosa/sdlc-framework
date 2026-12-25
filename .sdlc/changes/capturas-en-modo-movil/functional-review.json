@@ -1,0 +1,13 @@
+{
+  "huella": "f8b4d74f44155522607764f19ba5169fbef6970d9084fba98d7564c03f18f7cf",
+  "revisor": "sesión principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "La propuesta y los escenarios cubren entregas parciales con cambios visibles, revisión directa desde escritorio y ausencia de capturas en cambios sin interfaz.",
+    "reglas": "La indicación del hilo evita atribuir al dispositivo de la persona las características del host. El diseño establece cómo cambiar de escritorio a móvil y viceversa y qué hacer en un hilo nuevo.",
+    "escenarios": "El delta distingue la primera entrega y la actualización de una vista. Las tareas verifican ambas, alternan el modo en el mismo hilo y consignan la comprobación pendiente si falta un cliente móvil real.",
+    "excepciones": "La indisponibilidad de captura o de presentación se registra y se comunica con los pasos disponibles para revisar la interfaz. La revisión de la candidata conserva las comprobaciones y la aceptación.",
+    "coherencia": "El resumen vincula la evidencia a vista y entrega. La guía distribuida y la documentación comparten la misma activación optativa, que justifica SemVer minor."
+  }
+}
