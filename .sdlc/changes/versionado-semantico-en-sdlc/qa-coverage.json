@@ -1,0 +1,62 @@
+{
+  "refinement": "404dc529b6387151a748730244852a223e70880a62174d7754441851093475be",
+  "scenarios": {
+    "git-publication::Explicación del incremento de versión::Actualización de un consumidor": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_skills.SkillStructureTests.test_distributed_skills_apply_semver_at_each_step"
+        }
+      ]
+    },
+    "git-publication::Explicación del incremento de versión::Cambios combinados": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_skills.SkillStructureTests.test_distributed_skills_apply_semver_at_each_step"
+        },
+        {
+          "check": "unit",
+          "id": "test_publication_semver.SemverTests.test_classification"
+        },
+        {
+          "check": "unit",
+          "id": "test_publication_semver.SemverTests.test_proposals_and_initial_version"
+        }
+      ]
+    },
+    "spec-workflow::Clasificación semántica durante el ciclo::Compatibilidad comprobada": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_skills.SkillStructureTests.test_distributed_skills_apply_semver_at_each_step"
+        }
+      ]
+    },
+    "spec-workflow::Clasificación semántica durante el ciclo::Propuesta durante definición": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_skills.SkillStructureTests.test_distributed_skills_apply_semver_at_each_step"
+        },
+        {
+          "check": "unit",
+          "id": "test_publication_semver.SemverTests.test_proposals_and_initial_version"
+        }
+      ]
+    },
+    "spec-workflow::Clasificación semántica durante el ciclo::Traspaso para publicar": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_skills.SkillStructureTests.test_distributed_skills_apply_semver_at_each_step"
+        }
+      ]
+    }
+  }
+}

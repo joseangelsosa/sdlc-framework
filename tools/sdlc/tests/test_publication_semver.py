@@ -16,7 +16,9 @@ class SemverTests(unittest.TestCase):
     def test_proposals_and_initial_version(self):
         for kind, expected in [("major", "v2.0.0"), ("minor", "v1.5.0"), ("patch", "v1.4.3")]:
             self.assertEqual(semver.propose("v1.4.2", kind), expected)
-        self.assertEqual(semver.propose(None, "minor"), "v0.1.0")
+        for kind, expected in [("major", "v1.0.0"), ("minor", "v0.1.0"), ("patch", "v0.0.1")]:
+            with self.subTest(initial=kind):
+                self.assertEqual(semver.propose(None, kind), expected)
         with self.assertRaises(ValueError):
             semver.propose(None, "unknown")
 

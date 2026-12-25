@@ -16,3 +16,7 @@ Antes de modificar código ejecuta python3 tools/sdlc/sdlc.py refinement --chang
 5. Marca las tareas completadas con evidencia y presenta la candidata para revisión. Actualiza el resumen con las comprobaciones y ciclos. Commit, publicación y despliegue requieren instrucciones específicas. Inspecciona ejecuciones pendientes antes de repetirlas y registra su conciliación.
 
 Aplica la decisión de `design_patterns` a cada hito. Con patrones habilitados, construye conforme a los patrones documentados por OpenSpec. Con patrones deshabilitados, sigue el diseño del cambio y las convenciones del proyecto sin introducir patrones como requisito general.
+
+## Versionado semántico
+
+Comprueba la compatibilidad acordada al construir y ejecutar las pruebas. Si aparece una incompatibilidad fuera del alcance previsto, vuelve a definición o planificación y actualiza la propuesta SemVer antes de continuar.

@@ -1,0 +1,13 @@
+{
+  "huella": "404dc529b6387151a748730244852a223e70880a62174d7754441851093475be",
+  "revisor": "sesión principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Propuesta y tareas aplican SemVer a las fases SDLC y a sync, conservando el cálculo y la autorización existentes.",
+    "reglas": "La categoría depende del contrato público y el mayor impacto de los cambios incluidos. Los ejemplos y el objetivo responden al público no técnico.",
+    "escenarios": "Los deltas cubren definición, verificación del impacto, cierre, publicación de cambios combinados y actualización del consumidor.",
+    "excepciones": "El diseño explica desarrollo inicial, dudas de compatibilidad y adaptación. Publicar una versión sigue siendo una acción opcional.",
+    "coherencia": "El resumen transporta la clasificación hasta publicación. La publicación revisa el conjunto contra el último tag, y sync explica la actualización que va a instalar."
+  }
+}

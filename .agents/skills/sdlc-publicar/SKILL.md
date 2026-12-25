@@ -17,6 +17,8 @@ Tras la confirmación de publicar, comprueba la sesión con `python3 tools/sdlc/
 
 ## Versión estable opcional
 
-Pregunta si se desea una publicación ordinaria o una versión estable. La publicación ordinaria no crea tags. Para una versión estable, prepara el plan con `--stable` y, si hace falta, `--kind major|minor|patch`. Presenta la versión actual y propuesta. El responsable puede elegir otra versión válida con `--version vMAJOR.MINOR.PATCH`.
+Si aún no está decidido, pregunta si se desea subir el código o publicar también una versión estable. Para una versión estable, revisa todos los cambios desde el último tag publicado y elige el nivel mayor requerido según la regla SemVer de `sdlc`. Usa los resúmenes de cierre y el impacto confirmado. Los mensajes de commit ayudan a buscar evidencia.
+
+Presenta la versión actual y propuesta, el motivo en palabras sencillas y los pasos de adaptación que correspondan. Usa `--stable --kind major|minor|patch`. Si el impacto es incierto, explica qué está por decidir antes de proponer la versión. El responsable puede elegir otra versión válida con `--version vMAJOR.MINOR.PATCH`. Comprueba que comunica el impacto confirmado y vuelve a presentar el plan.
 
 Si hay cambios sin commit, publica primero el código con su autorización y prepara después el plan estable sobre el SHA resultante. Solicita autorización para el plan estable concreto y usa las mismas opciones al ejecutar `publish`. Ante una colisión o un resultado incierto, detente y concilia el diario. Nunca muevas, elimines ni sobrescribas tags.

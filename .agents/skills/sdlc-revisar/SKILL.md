@@ -26,3 +26,7 @@ Consulta el mismo presupuesto mediante `python3 tools/sdlc/sdlc.py cycles --chan
 Tras la revisión semántica, guarda `.sdlc/changes/<id>/review.json` con `candidate` igual a la huella actual y `findings` como lista. Cada hallazgo incluye `description`, `blocking` y `resolved`. Conserva también las referencias de evidencia en el resumen. Una lista vacía indica que la revisión realizada no encontró hallazgos. Ejecuta `python3 tools/sdlc/sdlc.py gate --change ID` antes de presentar la candidata.
 
 Contrasta la candidata con `design_patterns` y el diseño OpenSpec. Verifica los patrones y la separación de responsabilidades cuando se hayan exigido. Con la opción deshabilitada, revisa el cumplimiento del diseño y los requisitos del cambio.
+
+## Versionado semántico
+
+Contrasta el nivel SemVer propuesto con los requisitos, el comportamiento previo y los resultados de las pruebas. Comprueba los usos existentes en cambios compatibles y la adaptación documentada en los incompatibles. Si el nivel cambia, corrige el resumen y explica su motivo antes de presentar la candidata.

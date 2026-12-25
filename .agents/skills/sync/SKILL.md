@@ -19,3 +19,7 @@ Al informar del resultado de la incorporación, adopción o actualización, recu
 No actives hooks, instales dependencias ni ejecutes commits, publicaciones o despliegues.
 
 Para completar una migración hecha con una utilidad anterior, vuelve a ejecutar sync con la utilidad nueva. Si cambió el modelo principal, informa que un nuevo hilo de Codex puede ser necesario para cargarlo.
+
+## Versionado semántico
+
+Al presentar una actualización, explica la diferencia entre las versiones en términos de mayor, menor o parche. Consulta los cambios publicados para decir qué afecta al proyecto y mostrar instrucciones de adaptación disponibles antes de pedir autorización. Si el número mayor cambia y las notas no detallan el impacto, indica que falta confirmar qué requiere adaptación. En `0.x.y` indica que el proyecto sigue en desarrollo inicial y comprueba las notas para determinar la compatibilidad.

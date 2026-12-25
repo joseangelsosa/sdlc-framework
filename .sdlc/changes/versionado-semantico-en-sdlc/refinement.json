@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Usar los tres niveles SemVer como regla común y explicar su efecto durante el ciclo SDLC.",
+    "alcance": "Documentación y skills distribuidas desde definición hasta publicación y sync. Se reutiliza el cálculo existente.",
+    "actores": "Persona responsable, sesión principal y agentes que implementan o verifican.",
+    "reglas": "Major ante incompatibilidad, minor para funcionalidad compatible o anuncio de retirada y patch para correcciones compatibles. Se aplica el mayor impacto del conjunto.",
+    "datos": "Contrato público, clasificación argumentada, escenarios de compatibilidad, versión vigente y versión propuesta.",
+    "excepciones": "Desarrollo inicial 0.x.y, alcance incierto, ausencia de notas de migración, publicación opcional.",
+    "escenarios": "Propuesta en definición, revisión de compatibilidad, traspaso al cerrar, combinación de cambios y explicación en sync.",
+    "fuentes": "Petición del usuario, especificación oficial de SemVer 2.0.0, OpenSpec y publicación Git existente."
+  },
+  "preguntas": []
+}

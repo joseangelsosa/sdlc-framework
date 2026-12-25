@@ -11,3 +11,7 @@ description: Analiza la necesidad y resuelve las dudas funcionales antes de prep
 4. Incorpora las respuestas y revisa las dudas nuevas. Si no hay dudas, continúa a planificación sin pedir aprobación de la ficha. Conserva la ficha y las preguntas en .sdlc/changes/ID/refinement.json con version 4 cuando se cree el cambio.
 
 Si se invoca esta fase directamente, anuncia primero la identidad con `phase-identity --phase definición` según sdlc. Consulta la preferencia `design_patterns` del proyecto al definir el alcance arquitectónico. Si falta en un consumidor instalado, utiliza sync para recabarla antes de planificar el desarrollo.
+
+## Versionado semántico
+
+Aplica la regla de `sdlc`. En la ficha propone `major`, `minor` o `patch` y explica el efecto concreto para las personas e integraciones que usan el proyecto. Si alguien califica un cambio interno como grande, comprueba si cambia el contrato público. Pregunta por decisiones de compatibilidad que las fuentes dejen abiertas, con consecuencias y ejemplos de uso en lugar de pedir que la persona elija un número sin contexto.

@@ -1,0 +1,6 @@
+{
+  "candidate": "efa0c322f07474ef0983318578c8f687fbb9556326eaf82409d5433261fefe71",
+  "findings": [],
+  "qa_coverage": "5d5f240ee2e1b01ee50c28394da513f67acb11e8ddef3fcf599fa47457c6c0d9",
+  "qa_notes": "Lectura de las ocho skills distribuidas y la guía contra la ficha y SemVer 2.0.0. Las comprobaciones vinculan la propuesta de clasificación, la compatibilidad, la confirmación y la explicación en sync con las instrucciones presentes en el manifiesto. Las pruebas del cálculo validan cambios combinados y el incremento desde una versión existente o desde el comienzo. La evidencia de conducta de las skills se limita a su contenido y distribución."
+}

@@ -36,3 +36,13 @@ Consulta tools/sdlc/model-policy.json. Antes de delegar ejecuta python3 tools/sd
 Antes de invocar un agente, consulta sus perfiles con python3 tools/sdlc/sdlc.py agents --change ID y anuncia en la conversación qué agente comienza, su tarea y el modelo solicitado o heredado. Después de iniciar la invocación, registra python3 tools/sdlc/sdlc.py worklog --change ID --event start --agent NOMBRE --phase FASE. Añade --runtime-id si Codex proporciona el identificador y --requested-model si se solicitó un modelo al invocar. Conserva el run devuelto.
 
 Registra el modelo efectivo con --effective-model y --evidence solo si los metadatos del entorno lo acreditan y consta --runtime-id. Si no hay evidencia, comunica que el modelo efectivo no está verificado. Revisa cualquier diferencia entre el perfil, la solicitud y el modelo observado. Al terminar registra worklog --change ID --event end --run RUN --status completed, failed o cancelled y comunica el resultado. Puedes registrar el modelo efectivo al terminar si entonces hay evidencia. La sesión principal usa el nombre principal para sus propias fases. Consulta el historial con worklog --change ID.
+
+## Versionado semántico
+
+Usa SemVer `MAYOR.MENOR.PARCHE` para el framework y los proyectos que dirige. Identifica el contrato público del proyecto, lo que ofrece a sus usuarios e integraciones y que estos pueden usar según la documentación. Incluye flujos, formatos de datos, configuraciones y comandos cuando formen parte de ese compromiso.
+
+- **Mayor (`major`)** si cambia algo de forma incompatible y quien lo usa debe adaptarse. Ejemplo: `1.4.2 → 2.0.0` al retirar un formato exportado que otras herramientas necesitan.
+- **Menor (`minor`)** si añades una función compatible o anuncias la retirada futura de una función que sigue disponible. Ejemplo: `1.4.2 → 1.5.0` al añadir un nuevo formato de exportación sin cambiar los anteriores.
+- **Parche (`patch`)** si corriges un comportamiento incorrecto y conservas la compatibilidad. Ejemplo: `1.4.2 → 1.4.3` al corregir una fecha incorrecta en la exportación.
+
+Para una versión con varios cambios, aplica el nivel mayor requerido. Explica qué seguirá funcionando, qué se añade, qué se corrige y qué requiere adaptación. Basa la propuesta en el efecto observable. `0.x.y` identifica desarrollo inicial. `1.0.0` declara el contrato público estable. Conserva intacto cada tag publicado. Consulta [SemVer 2.0.0](https://semver.org/lang/es/).

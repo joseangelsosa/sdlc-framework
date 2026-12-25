@@ -111,6 +111,12 @@ La plantilla `templates/codex/hooks.json` permanece inactiva. Sus manejadores lo
 
 En modo `shared`, configura `responsibilities` en `.sdlc/project.json` con las claves `scope`, `milestone` y `acceptance`. Cada valor identifica a la persona responsable. Una persona puede asumir varias decisiones y el proyecto admite hasta tres responsables.
 
+## Versionado semántico
+
+El framework y sus proyectos usan tres números en el formato `MAYOR.MENOR.PARCHE`. Una versión **mayor** avisa de algo que requiere adaptación. Una versión **menor** añade una función compatible o avisa de una retirada futura. Un **parche** corrige un problema conservando los usos existentes. Desde `1.4.2`, las tres propuestas serían `2.0.0`, `1.5.0` y `1.4.3`, respectivamente.
+
+El SDLC propone el nivel al definir el cambio, verifica la compatibilidad durante la revisión y explica el efecto antes de publicar o actualizar. [Guía de versionado y publicación](docs/publicacion-git.md#versiones-estables-opcionales), [SemVer 2.0.0](https://semver.org/lang/es/).
+
 ## Publicación Git opcional
 
 Después del cierre, invoca `$sdlc-publicar` mediante una petición explícita. Consulta [configuración y procedimiento](docs/publicacion-git.md). El cierre nunca ejecuta publicaciones automáticamente.

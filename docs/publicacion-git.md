@@ -64,24 +64,32 @@ Genera un plan nuevo antes de continuar. Mantén `.sdlc/local/` ignorado por Git
 
 ## Versiones estables opcionales
 
-La publicación ordinaria conserva el flujo anterior y no crea tags. Para preparar una versión estable, publica primero el código si aún hay cambios sin commit. Después revisa un plan vinculado al SHA concreto.
+El framework usa [SemVer 2.0.0](https://semver.org/lang/es/). Antes de elegir el número, revisa qué promete el proyecto a sus usuarios e integraciones en la versión publicada. Por ejemplo, cómo se usa una función, qué archivos puede abrir o exportar y qué comandos o configuraciones acepta.
+
+| Nivel | Cuándo se usa | Ejemplo desde `1.4.2` |
+| --- | --- | --- |
+| Mayor (`major`) | Una persona o integración debe adaptar un uso que antes funcionaba. El número menor y el parche vuelven a cero. | `2.0.0` si retiramos un formato de exportación que otra herramienta necesita. |
+| Menor (`minor`) | Se añade una función compatible o se anuncia la retirada futura de una función que aún está disponible. El parche vuelve a cero. | `1.5.0` si añadimos otro formato de exportación y seguimos ofreciendo los anteriores. |
+| Parche (`patch`) | Se corrige un problema y los usos existentes siguen funcionando. | `1.4.3` si se corrigen las fechas de los archivos exportados. |
+
+Si una publicación reúne cambios de distintos niveles, aplica el de mayor impacto. Una reorganización interna se evalúa por sus consecuencias para quien usa el software. Conserva cada versión publicada para que el mismo número identifique siempre el mismo contenido.
+
+Los tags del framework usan el prefijo `v`, por ejemplo `v1.4.2`. La serie `0.x.y` indica desarrollo inicial. Si aún no hay tags, la utilidad toma `0.0.0` como base de cálculo y propone el incremento indicado. `v1.0.0` es la primera versión que declara estable el contrato público del proyecto.
+
+La clasificación se propone al definir y se confirma al revisar. Para publicar una versión estable, consulta los resúmenes de los cambios incluidos desde el último tag y presenta la versión actual, la nueva propuesta y su motivo. Describe las adaptaciones necesarias. Si alguien pide cambiar el número, verifica que comunica el impacto confirmado y vuelve a preparar el plan.
+
+La publicación ordinaria sube el código. Para la publicación estable, primero sube el código si hay cambios sin commit y después prepara un plan vinculado al commit concreto.
 
 ```sh
 python3 tools/sdlc/publication.py plan --change ID --message "Initial commit" --stable --kind minor
 ```
 
-La propuesta consulta los tags del remoto y compara versiones numéricamente. `--kind` admite `major`, `minor` y `patch`. Sin clasificación explícita se intentan interpretar mensajes convencionales `feat:`, `fix:` y cambios incompatibles. Ante ambigüedad se solicita la clasificación. Sin versiones estables se calcula el incremento desde 0.0.0.
-
-El responsable puede elegir una versión superior mediante `--version v1.0.0`. Si modifica la propuesta, genera el plan con esa versión y revisa la versión, el destino y el commit.
-
-```sh
-python3 tools/sdlc/publication.py plan --change ID --message "Initial commit" --stable --kind minor --version v1.0.0
-```
+Si omites `--kind`, la utilidad busca indicios en los mensajes de commit, como `feat:`, `fix:` y las marcas de incompatibilidad. Si hay dudas, confirma el impacto antes de elegir el nivel. Si eliges una versión válida distinta de la propuesta, indícala con `--version` al preparar y aplicar el plan.
 
 Para autorizar ese plan concreto:
 
 ```sh
-python3 tools/sdlc/publication.py publish --change ID --message "Initial commit" --stable --kind minor --version v1.0.0 --approve HUELLA
+python3 tools/sdlc/publication.py publish --change ID --message "Initial commit" --stable --kind minor --approve HUELLA
 ```
 
 La versión y las opciones deben coincidir con las del plan aprobado. El tag se envía sin force y se verifica su resolución al commit. Ante colisión, envío parcial o resultado incierto, inspecciona el diario y concilia antes de repetir. La recuperación no elimina ni desplaza tags existentes. No se crean GitHub Releases. FW-01 y sync quedan fuera de este flujo.

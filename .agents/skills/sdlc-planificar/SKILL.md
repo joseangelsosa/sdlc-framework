@@ -13,3 +13,7 @@ description: Prepara y revisa los artefactos OpenSpec antes de construir.
 6. Repite la comprobación. Si queda lista, registra el hito y continúa a implementación sin pedir aprobación adicional. Actualiza el resumen del cambio con la revisión y sus referencias.
 
 Consulta `design_patterns` del proyecto. Si está activado, incluye una sección `## Patrones de diseño` en el diseño OpenSpec. Registra los patrones aplicables, las responsabilidades separadas y cómo comprobar su cumplimiento. Si el cambio prescinde de decisiones arquitectónicas, deja constancia del motivo. Si está desactivado, conserva la arquitectura existente y plantea el cambio sin una exigencia general de patrones. Si un requisito vigente obliga a usar un patrón y la preferencia plantea una discrepancia funcional, resuélvela antes de implementar.
+
+## Versionado semántico
+
+Registra en OpenSpec el nivel SemVer propuesto y el compromiso afectado. Incluye tareas y escenarios para comprobar que los usos existentes siguen funcionando o, si cambian de forma incompatible, cómo se actualizan los datos, configuraciones y flujos afectados. Contrasta esa evidencia durante la revisión funcional previa.
