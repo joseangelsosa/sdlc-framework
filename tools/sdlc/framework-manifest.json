@@ -18,6 +18,7 @@
     "tools/sdlc/model-policy.json",
     "tools/sdlc/activity.py",
     "tools/sdlc/hook.py",
+    "tools/sdlc/project_settings.py",
     "tools/sdlc/publication.py",
     "tools/sdlc/publication_github.py",
     "tools/sdlc/publication_semver.py",

@@ -14,3 +14,5 @@ Antes de modificar código ejecuta python3 tools/sdlc/sdlc.py refinement --chang
 3. Ejecuta las comprobaciones configuradas mediante la utilidad local. Verifica resultados estructurados y omisiones. Conserva las evidencias y vincula tareas con pruebas.
 4. Ante fallos atribuibles, consulta cycles --change ID y reserva un ciclo con --reason antes de corregir. Detente si se agota el presupuesto o cambia el alcance.
 5. Marca las tareas completadas con evidencia y presenta la candidata para revisión. Actualiza el resumen con las comprobaciones y ciclos. Commit, publicación y despliegue requieren instrucciones específicas. Inspecciona ejecuciones pendientes antes de repetirlas y registra su conciliación.
+
+Aplica la decisión de `design_patterns` a cada hito. Con patrones habilitados, construye conforme a los patrones documentados por OpenSpec. Con patrones deshabilitados, sigue el diseño del cambio y las convenciones del proyecto sin introducir patrones como requisito general.

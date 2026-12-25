@@ -46,6 +46,25 @@ class FunctionalReviewTests(unittest.TestCase):
         (self.change / "design.md").write_text("Cambio funcional")
         self.assertEqual(self.state()["result"], "blocked")
 
+    def test_design_pattern_policy_applies_to_refinement(self):
+        path = self.root / ".sdlc/project.json"
+        config = json.loads(path.read_text())
+        config["design_patterns"] = False
+        path.write_text(json.dumps(config))
+        self.review()
+        self.assertEqual(self.state()["result"], "ready")
+
+        config["design_patterns"] = True
+        path.write_text(json.dumps(config))
+        self.assertEqual(self.state()["result"], "blocked")
+        self.review()
+        self.assertTrue(any("Patrones de diseño" in reason for reason in self.state()["reasons"]))
+        design = self.change / "design.md"
+        design.write_text("## Patrones de diseño\n\nMVC separa datos, presentación y coordinación.\n")
+        self.review()
+        self.assertEqual(self.state()["result"], "ready")
+        self.assertFalse(any("Patrones de diseño" in reason for reason in self.state()["reasons"]))
+
     def test_unanswered_question_blocks_even_with_review(self):
         self.record["preguntas"] = [{"id": "orden", "ronda": 1, "pregunta": "¿Orden?",
                                      "motivo": "Afecta la lista", "critica": False,

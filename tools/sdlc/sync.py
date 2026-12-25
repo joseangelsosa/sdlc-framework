@@ -1,5 +1,6 @@
 """Planificación y sincronización de componentes SDLC mediante Git."""
 import argparse
+from datetime import date, timedelta
 import hashlib
 import json
 import os
@@ -10,8 +11,11 @@ import stat
 import subprocess
 import sys
 import tempfile
+import tomllib
 
 import publication_semver
+from activity import model_paths, parse_policy
+from project_settings import COMPONENT, PATH as PROJECT, POLICY, configure_model_files, resolve
 
 SOURCE = "https://github.com/joseangelsosa/sdlc-framework.git"
 MANIFEST = "tools/sdlc/framework-manifest.json"
@@ -84,7 +88,7 @@ def read_lock(root):
     if not path.exists():
         return None
     lock = json.loads(path.read_bytes())
-    if (lock.get("schema_version") != 1 or not SHA.fullmatch(str(lock.get("commit", "")))
+    if (not isinstance(lock, dict) or lock.get("schema_version") != 1 or not SHA.fullmatch(str(lock.get("commit", "")))
             or (lock.get("version") is not None and not publication_semver.parse(lock["version"]))
             or not isinstance(lock.get("files"), dict)):
         raise ValueError("Registro de instalación inválido.")
@@ -161,7 +165,35 @@ def lock_for(source, version, commit, files):
             "commit": commit, "files": {name: digest(data) for name, data in files.items()}}
 
 
-def make_plan(root, source=None, adopt=None):
+def review_settings(root, policy_bytes, answers):
+    path = safe_path(root, PROJECT)
+    original = path.read_bytes() if path.exists() else None
+    policy = parse_policy(policy_bytes)
+    data, report = resolve(root, original, answers, policy)
+    due = date.fromisoformat(policy["reviewed_on"]) + timedelta(days=policy["review_interval_days"])
+    report.update({"review_due": due.isoformat(), "review_overdue": date.today() > due})
+    proposed = encode(data)
+    if original is not None and encode(json.loads(original)) == proposed:
+        proposed = original
+    return policy, report, original, proposed
+
+
+def model_conflicts(root, policy, choices, replacing=()):
+    conflicts = []
+    for role, name in model_paths(policy).items():
+        if name in replacing:
+            continue
+        path = safe_path(root, name)
+        try:
+            profile = tomllib.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+        except ValueError:
+            profile = {}
+        if profile.get("model") != choices[role] or (role != "principal" and profile.get("name") != role):
+            conflicts.append(name)
+    return conflicts
+
+
+def make_plan(root, source=None, adopt=None, answers=None, *, write_payloads=None):
     root = Path(root).resolve()
     lock = read_lock(root)
     if lock and source and source != lock["source"]:
@@ -172,6 +204,8 @@ def make_plan(root, source=None, adopt=None):
     if adopt and not SHA.fullmatch(adopt):
         raise ValueError("La adopción requiere el SHA completo del commit de origen.")
     if adopt:
+        if answers:
+            raise ValueError("Configura el proyecto tras adoptar el origen.")
         tree = Tree(source, adopt)
         try:
             if tree.commit != adopt:
@@ -197,14 +231,43 @@ def make_plan(root, source=None, adopt=None):
             tree.close()
     else:
         version, advertised = latest(source)
-        if lock and lock["version"] == version and lock["commit"] == advertised:
-            return {"action": "current", "version": version, "commit": advertised}
+        same_release = lock and lock["version"] == version and lock["commit"] == advertised
+        if same_release:
+            result = {"action": "current", "version": version, "commit": advertised}
+            if COMPONENT not in lock["files"]:
+                if answers:
+                    raise ValueError("La versión instalada no admite el asistente de configuración.")
+                return result
+            policy_path = safe_path(root, POLICY)
+            policy_bytes = policy_path.read_bytes()
+            if digest(policy_bytes) != lock["files"].get(POLICY):
+                raise ValueError("La política de modelos local difiere del origen registrado.")
+            policy, report, original, proposed = review_settings(root, policy_bytes, answers)
+            if report["questions"]:
+                return dict(result, action="configure", configuration=report)
+            if original == proposed and lock.get("models") == report["models"]:
+                conflicts = model_conflicts(root, policy, report["models"])
+                if conflicts:
+                    return dict(result, action="configure", configuration=report, conflicts=conflicts)
+                return dict(result, configuration=report)
         tree = Tree(source, "refs/tags/" + version)
         try:
             if tree.commit != advertised:
                 raise ValueError("El tag cambió durante la consulta.")
             files = tree.inventory()
+            configuration = None
+            if COMPONENT in files:
+                policy, configuration, original, proposed = review_settings(root, files[POLICY], answers)
+            elif answers:
+                raise ValueError("La versión de destino no admite el asistente de configuración.")
             target = lock_for(source, version, tree.commit, files)
+            if configuration and not configuration["questions"]:
+                rendered = configure_model_files(files, configuration["models"], policy)
+                if rendered:
+                    target["source_model_files"] = {name: target["files"][name] for name in rendered}
+                    target["files"].update({name: digest(data) for name, data in rendered.items()})
+                    files.update(rendered)
+                target["models"] = configuration["models"]
             base = lock["files"] if lock else {}
             observed, conflicts, operations = {}, [], []
             for name in sorted(set(base) | set(files)):
@@ -220,6 +283,15 @@ def make_plan(root, source=None, adopt=None):
                     continue
                 if new != old:
                     operations.append({"path": name, "action": "delete" if new is None else "write"})
+            if configuration and not configuration["questions"]:
+                replacing = {op["path"] for op in operations if op["action"] == "write"}
+                conflicts = sorted(set(conflicts) | set(model_conflicts(root, policy, configuration["models"], replacing)))
+            if configuration:
+                observed[PROJECT] = digest(original) if original is not None else None
+                if not configuration["questions"] and original != proposed:
+                    configuration["project_hash"] = digest(proposed)
+                    operations.append({"path": PROJECT, "action": "write"})
+                    files[PROJECT] = proposed
             notes = []
             if lock and lock["commit"] != tree.commit:
                 # El historial puede no estar disponible en instalaciones de otro origen.
@@ -229,10 +301,17 @@ def make_plan(root, source=None, adopt=None):
                                 cwd=tree.path).decode(errors="replace").splitlines()
                 except ValueError:
                     notes = ["Historial anterior no disponible."]
-            plan = {"action": "update" if lock else "initialize", "source": source,
+            action = "configure" if same_release else "update" if lock else "initialize"
+            plan = {"action": action, "source": source,
                     "version": version, "commit": tree.commit, "previous": lock,
                     "conflicts": conflicts, "observed": observed, "operations": operations,
                     "lock": target, "notes": notes}
+            if configuration is not None:
+                plan["configuration"] = configuration
+                if configuration["questions"]:
+                    return plan
+            if write_payloads is not None:
+                write_payloads.update({op["path"]: files[op["path"]] for op in operations if op["action"] == "write"})
         finally:
             tree.close()
     plan["approval"] = digest(encode(plan))
@@ -253,36 +332,34 @@ def replace(path, data):
             os.unlink(temporary)
 
 
-def apply(root, source, adopt, approval):
+def apply(root, source, adopt, approval, answers=None):
     root = Path(root).resolve()
-    plan = make_plan(root, source, adopt)
+    payloads = {}
+    plan = make_plan(root, source, adopt, answers, write_payloads=payloads)
     if plan["action"] == "current":
         raise ValueError("La instalación ya está actualizada.")
-    if not approval or plan["approval"] != approval:
-        raise ValueError("Autorización ausente o plan obsoleto. Consulta un nuevo plan.")
-    if plan["conflicts"]:
+    if plan.get("configuration", {}).get("questions"):
+        raise ValueError("Hay decisiones de configuración pendientes. Consulta un nuevo plan.")
+    if plan.get("conflicts"):
         raise ValueError("Hay conflictos sin resolver.")
-    tree = None
+    if not approval or plan.get("approval") != approval:
+        raise ValueError("Autorización ausente o plan obsoleto. Consulta un nuevo plan.")
+    desired = dict(plan["lock"]["files"])
+    if "project_hash" in plan.get("configuration", {}):
+        desired[PROJECT] = plan["configuration"]["project_hash"]
     backups = {}
     recovery = None
     keep_recovery = False
     try:
-        if plan["action"] != "adopt":
-            tree = Tree(plan["source"], plan["commit"])
         # Revalidar antes de iniciar las escrituras.
         if read_lock(root) != plan.get("previous"):
             raise ValueError("El registro cambió después de la planificación.")
         for name, expected in plan["observed"].items():
             if local_hash(root, name) != expected:
                 raise ValueError(f"El archivo cambió: {name}")
-        payloads = {}
-        for op in plan["operations"]:
-            name = op["path"]
-            if op["action"] == "write":
-                data = tree.blob(name)
-                if digest(data) != plan["lock"]["files"][name]:
-                    raise ValueError("El contenido de origen cambió.")
-                payloads[name] = data
+        for name, data in payloads.items():
+            if digest(data) != desired[name]:
+                raise ValueError("El contenido de origen cambió.")
         if plan["operations"]:
             recovery = Path(tempfile.mkdtemp(prefix="sdlc-sync-recovery-"))
             journal = {}
@@ -312,6 +389,12 @@ def apply(root, source, adopt, approval):
         for op in plan["operations"]:
             if op["action"] == "delete" and local_hash(root, op["path"]) is not None:
                 raise ValueError("Falló la verificación de una retirada.")
+        if PROJECT in plan["observed"]:
+            expected = desired.get(PROJECT, plan["observed"][PROJECT])
+            if local_hash(root, PROJECT) != expected:
+                raise ValueError(f"El archivo cambió: {PROJECT}")
+        if read_lock(root) != plan.get("previous"):
+            raise ValueError("El registro cambió durante la aplicación.")
         replace(safe_path(root, LOCK), encode(plan["lock"]))
     except BaseException as exc:
         failed = []
@@ -320,7 +403,7 @@ def apply(root, source, adopt, approval):
                 path = safe_path(root, name)
                 current = local_hash(root, name)
                 old = plan["observed"][name]
-                new = plan["lock"]["files"].get(name)
+                new = desired.get(name)
                 if current == old:
                     continue
                 if current != new:
@@ -338,8 +421,6 @@ def apply(root, source, adopt, approval):
             raise ValueError(f"Recuperación incompleta. Copias en {recovery}. Revisa: " + ", ".join(failed)) from exc
         raise
     finally:
-        if tree:
-            tree.close()
         if recovery and not keep_recovery:
             shutil.rmtree(recovery, ignore_errors=True)
     return {"action": "installed", "version": plan["version"], "commit": plan["commit"]}
@@ -350,14 +431,18 @@ def main():
     parser.add_argument("--root", default=".")
     parser.add_argument("--source", help="Repositorio Git de origen")
     parser.add_argument("--adopt", help="SHA completo de una instalación anterior")
+    parser.add_argument("--answers", type=Path, help="Archivo JSON de respuestas por clave de configuración")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("plan")
     apply_parser = commands.add_parser("apply")
     apply_parser.add_argument("--approve", required=True, help="Huella del plan autorizado")
     args = parser.parse_args()
     try:
-        result = (make_plan(args.root, args.source, args.adopt) if args.command == "plan"
-                  else apply(args.root, args.source, args.adopt, args.approve))
+        answers = json.loads(args.answers.read_bytes()) if args.answers else None
+        if args.answers and not isinstance(answers, dict):
+            raise ValueError("Las respuestas deben ser un objeto JSON.")
+        result = (make_plan(args.root, args.source, args.adopt, answers) if args.command == "plan"
+                  else apply(args.root, args.source, args.adopt, args.approve, answers))
         print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
     except (ValueError, OSError, TypeError, KeyError) as exc:
         print(json.dumps({"error": str(exc)}, ensure_ascii=False), file=sys.stderr)

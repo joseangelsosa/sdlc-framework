@@ -1,0 +1,13 @@
+{
+  "huella": "ce72a08bcaceddb9a8406a47ae678a04f4579f286c77b3e013ff4a01ffe22e9b",
+  "revisor": "sesión principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Proposal y tareas cubren patrones, decisiones de instalación y sync, modelos y avisos. El piloto queda fuera del hito.",
+    "reglas": "La coincidencia de versión no omite la revisión de decisiones. El presupuesto usa el valor elegido y la política conserva el catálogo vigente.",
+    "escenarios": "Los deltas cubren configuración nueva, parcial y vigente, ambos modos de patrones, agotamiento, selección de modelo y aviso anterior a OpenSpec.",
+    "excepciones": "La aprobación protege de planes obsoletos y conflictos. Un modelo efectivo requiere evidencia. Una discrepancia arquitectónica se resuelve antes de construir.",
+    "coherencia": "El diseño vincula configuración y perfiles al mismo plan y separa los valores recomendados de los autorizados por proyecto."
+  }
+}

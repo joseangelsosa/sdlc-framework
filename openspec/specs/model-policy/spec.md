@@ -6,15 +6,18 @@ Define los modelos permitidos para Codex y sus agentes, y conserva los criterios
 ## Requirements
 
 ### Requirement: Selección de modelos
-El framework SHALL definir los modelos permitidos y asignarlos a la sesión principal y a los perfiles de agentes. La política vigente SHALL excluir Astra.
+
+El framework SHALL recomendar modelos por perfil y permitir que cada proyecto elija las asignaciones de la sesión principal y los agentes del framework dentro del catálogo de la política vigente. La política SHALL excluir Astra.
 
 #### Scenario: Configuración permitida
-- **WHEN** la sesión y los perfiles del proyecto coinciden con la política
-- **THEN** la comprobación acepta la configuración
+
+- **WHEN** el proyecto autoriza asignaciones permitidas
+- **THEN** sync configura los perfiles Codex y la comprobación acepta la asignación del proyecto
 
 #### Scenario: Modelo no permitido
-- **WHEN** un perfil o una solicitud usa un modelo ajeno a la política
-- **THEN** el framework señala el incumplimiento y bloquea esa solicitud registrada
+
+- **WHEN** un valor elegido o una solicitud usa un modelo no permitido o distinto de la asignación aplicable
+- **THEN** la comprobación o el plan rechaza el valor e identifica el perfil
 
 ### Requirement: Revisión de la política
 La política SHALL conservar la fecha de revisión y el intervalo previsto. La revisión SHALL considerar disponibilidad, capacidad y coste.

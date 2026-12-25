@@ -39,6 +39,16 @@ class CycleTests(unittest.TestCase):
         files = list((self.root / ".sdlc/changes/example/corrections").glob("*.json"))
         self.assertEqual(len(files), 2)
 
+    def test_custom_budget_above_recommendation(self):
+        config = json.loads(self.config.read_text())
+        config["max_correction_cycles"] = 3
+        self.config.write_text(json.dumps(config))
+        for index in range(3):
+            result = self.cycles("--reason", f"Corrección {index + 1}")
+            self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(self.cycles().stdout)["remaining"], 0)
+        self.assertEqual(self.cycles("--reason", "Otro fallo").returncode, 1)
+
     def test_zero_budget(self):
         config = json.loads(self.config.read_text())
         config["max_correction_cycles"] = 0

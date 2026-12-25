@@ -1,0 +1,198 @@
+{
+  "refinement": "ce72a08bcaceddb9a8406a47ae678a04f4579f286c77b3e013ff4a01ffe22e9b",
+  "scenarios": {
+    "code-generation::Correcciones limitadas::Fallo corregible": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_cycles.CycleTests.test_custom_budget_above_recommendation"
+        }
+      ]
+    },
+    "code-generation::Correcciones limitadas::Presupuesto agotado": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_cycles.CycleTests.test_custom_budget_above_recommendation"
+        }
+      ]
+    },
+    "code-generation::Patrones de diseño por proyecto::Patrones deshabilitados": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_functional_review.FunctionalReviewTests.test_design_pattern_policy_applies_to_refinement"
+        },
+        {
+          "check": "unit",
+          "id": "test_sync.SyncTests.test_migration_of_existing_project_and_incomplete_current_configuration"
+        }
+      ]
+    },
+    "code-generation::Patrones de diseño por proyecto::Patrones habilitados": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_functional_review.FunctionalReviewTests.test_design_pattern_policy_applies_to_refinement"
+        },
+        {
+          "check": "unit",
+          "id": "test_sync.SyncTests.test_migration_of_existing_project_and_incomplete_current_configuration"
+        }
+      ]
+    },
+    "continuity::Actividad de agentes::Fin de agente": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_close_activity.CloseActivityTests.test_profile_and_observed_model"
+        },
+        {
+          "check": "unit",
+          "id": "test_close_activity.CloseActivityTests.test_first_phase_identity_before_openspec_and_principal_worklog"
+        }
+      ]
+    },
+    "continuity::Actividad de agentes::Inicio de agente": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_close_activity.CloseActivityTests.test_profile_and_observed_model"
+        },
+        {
+          "check": "unit",
+          "id": "test_sync.SyncTests.test_authorized_configuration_renders_selectable_models_and_remains_current"
+        }
+      ]
+    },
+    "continuity::Actividad de agentes::Modelo diferente": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_close_activity.CloseActivityTests.test_profile_and_observed_model"
+        },
+        {
+          "check": "unit",
+          "id": "test_close_activity.CloseActivityTests.test_first_phase_identity_before_openspec_and_principal_worklog"
+        }
+      ]
+    },
+    "continuity::Actividad de agentes::Modelo efectivo desconocido": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_close_activity.CloseActivityTests.test_profile_and_observed_model"
+        },
+        {
+          "check": "unit",
+          "id": "test_close_activity.CloseActivityTests.test_first_phase_identity_before_openspec_and_principal_worklog"
+        }
+      ]
+    },
+    "continuity::Actividad de agentes::Primera fase funcional": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_close_activity.CloseActivityTests.test_first_phase_identity_before_openspec_and_principal_worklog"
+        }
+      ]
+    },
+    "framework-sync::Decisiones de configuración::Configuración autorizada": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_sync.SyncTests.test_authorized_configuration_renders_selectable_models_and_remains_current"
+        },
+        {
+          "check": "unit",
+          "id": "test_sync.SyncTests.test_configuration_apply_preserves_model_conflicts_and_rolls_back_settings"
+        }
+      ]
+    },
+    "framework-sync::Decisiones de configuración::Instalación nueva con decisiones pendientes": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_sync.SyncTests.test_initial_configuration_requires_explicit_answers"
+        },
+        {
+          "check": "unit",
+          "id": "test_sync.SyncTests.test_bootstrap_cli_plans_optional_publication_without_external_effects"
+        }
+      ]
+    },
+    "framework-sync::Decisiones de configuración::Migración de configuración parcial": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_sync.SyncTests.test_migration_of_existing_project_and_incomplete_current_configuration"
+        },
+        {
+          "check": "unit",
+          "id": "test_sync.SyncTests.test_bootstrap_cli_plans_optional_publication_without_external_effects"
+        }
+      ]
+    },
+    "framework-sync::Instalación actualizada::Coincidencia exacta": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_sync.SyncTests.test_authorized_configuration_renders_selectable_models_and_remains_current"
+        }
+      ]
+    },
+    "framework-sync::Preservación del proyecto::Acciones externas": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_sync.SyncTests.test_bootstrap_cli_plans_optional_publication_without_external_effects"
+        }
+      ]
+    },
+    "framework-sync::Preservación del proyecto::Actualización con datos propios": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_sync.SyncTests.test_migration_of_existing_project_and_incomplete_current_configuration"
+        }
+      ]
+    },
+    "model-policy::Selección de modelos::Configuración permitida": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_sync.SyncTests.test_authorized_configuration_renders_selectable_models_and_remains_current"
+        }
+      ]
+    },
+    "model-policy::Selección de modelos::Modelo no permitido": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_sync.SyncTests.test_initial_configuration_requires_explicit_answers"
+        },
+        {
+          "check": "unit",
+          "id": "test_sync.SyncTests.test_authorized_configuration_renders_selectable_models_and_remains_current"
+        }
+      ]
+    }
+  }
+}

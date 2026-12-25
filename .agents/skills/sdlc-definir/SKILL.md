@@ -9,3 +9,5 @@ description: Analiza la necesidad y resuelve las dudas funcionales antes de prep
 2. Contrasta cada duda con las fuentes. Registra las reglas confirmadas y su origen. Pregunta por las decisiones funcionales que las fuentes no resuelvan y que afecten al comportamiento o a la aceptación.
 3. Agrupa las preguntas independientes. Ofrece opciones y una recomendación fundamentada cuando proceda; la opción recomendada termina en (recomendado) y aparece primero. Usa el selector interactivo de Codex según sdlc y admite texto libre desde el selector. Registra preguntas, motivo, opciones, recomendación y respuestas reales.
 4. Incorpora las respuestas y revisa las dudas nuevas. Si no hay dudas, continúa a planificación sin pedir aprobación de la ficha. Conserva la ficha y las preguntas en .sdlc/changes/ID/refinement.json con version 4 cuando se cree el cambio.
+
+Si se invoca esta fase directamente, anuncia primero la identidad con `phase-identity --phase definición` según sdlc. Consulta la preferencia `design_patterns` del proyecto al definir el alcance arquitectónico. Si falta en un consumidor instalado, utiliza sync para recabarla antes de planificar el desarrollo.

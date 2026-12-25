@@ -37,9 +37,12 @@ def normalize(name):
     return re.sub(r"[^a-z0-9]+", "-", ascii_name.lower()).strip("-")
 
 
-def settings(root):
-    data = json.loads((root / ".sdlc/project.json").read_text(encoding="utf-8"))
+def settings(root, data=None):
+    if data is None:
+        data = json.loads((root / ".sdlc/project.json").read_text(encoding="utf-8"))
     cfg = data.get("publication", {})
+    if cfg is None:
+        raise ValueError("La publicación no está configurada. Revisa las preferencias del proyecto con sync.")
     if not isinstance(cfg, dict):
         raise ValueError("Configuración de publicación inválida.")
     provider = cfg.get("provider", "github")

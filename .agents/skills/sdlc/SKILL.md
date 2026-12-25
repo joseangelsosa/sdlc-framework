@@ -15,6 +15,12 @@ En los proyectos consumidores del framework, mantén las personalizaciones fuera
 
 Una persona asume todas las responsabilidades por defecto. Respeta las asignaciones explícitas y los permisos. Al retomar, consulta el resumen, OpenSpec y checks; ejecuta resume --change ID mediante la utilidad local. Inspecciona ejecuciones pendientes y registra la decisión humana con reconcile antes de repetir comandos de efectos inciertos. Consulta cycles --change ID para el presupuesto compartido.
 
+## Inicio de fase
+
+Antes del primer mensaje funcional, ejecuta `python3 -B tools/sdlc/sdlc.py phase-identity --phase definición`. El comando funciona sin un cambio OpenSpec. Publica el agente, la fase y el modelo configurado. Si el proveedor acredita el modelo efectivo para esta ejecución, comunícalo con su evidencia. En caso contrario, indica que el modelo efectivo está sin verificar. Si el comando no está disponible, anuncia el agente y el estado de verificación con los datos que tengas.
+
+Repite el aviso al cambiar de fase y comunica su resultado al terminar. Identifica al agente activo en las actualizaciones de progreso. Cuando exista el cambio OpenSpec, registra el inicio y fin de las fases realizadas por la sesión principal mediante `worklog` con el nombre `principal`. Si empezó antes de existir el cambio, registra el inicio al tener el identificador y trata la fecha como fecha de registro.
+
 ## Preguntas en Codex
 
 Cuando necesites una decisión de la persona, usa la herramienta de entrada interactiva disponible en Codex, como message_user.request_user_input o request_user_input_async, según las herramientas disponibles. Envía cada pregunta y sus opciones mediante la herramienta para que se puedan seleccionar con un clic. Coloca primero la opción recomendada y termina su texto con (recomendado) cuando exista fundamento. Explica el motivo en la descripción.
@@ -23,7 +29,7 @@ Envía opciones mutuamente excluyentes según el esquema de la herramienta, norm
 
 ## Política de modelos
 
-Consulta tools/sdlc/model-policy.json. Antes de delegar ejecuta python3 tools/sdlc/sdlc.py agents --change ID --check-policy. Usa los modelos asignados a cada perfil y el modelo principal configurado en .codex/config.toml. No solicites modelos fuera de la política. Si Codex informa de una configuración distinta, comunica la diferencia y corrígela antes de delegar. La configuración de la sesión puede haber sido sobrescrita por el cliente. Comprueba el modelo de contexto cuando esté disponible y registra el modelo efectivo solo con evidencia del proveedor.
+Consulta tools/sdlc/model-policy.json. Antes de delegar ejecuta python3 tools/sdlc/sdlc.py agents --change ID --check-policy. Usa las asignaciones del proyecto y contrástalas con los perfiles y el modelo principal configurado en .codex/config.toml. Las recomendaciones del catálogo son alternativas para la configuración inicial y el sync. No solicites modelos fuera de la política. Si Codex informa de una configuración distinta, comunica la diferencia y corrígela antes de delegar. La configuración de la sesión puede haber sido sobrescrita por el cliente. Comprueba el modelo de contexto cuando esté disponible y registra el modelo efectivo solo con evidencia del proveedor.
 
 ## Actividad de agentes
 

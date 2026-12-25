@@ -85,6 +85,35 @@ class CloseActivityTests(unittest.TestCase):
         profile.write_text('name = "qa"\nmodel = "astra"\n')
         self.assertEqual(activity.policy_report(self.root)["result"], "blocked")
 
+    def test_first_phase_identity_before_openspec_and_principal_worklog(self):
+        path = self.root / ".codex/config.toml"
+        path.parent.mkdir()
+        path.write_text('model = "configured"\n')
+        settings = self.root / ".sdlc/project.json"
+        data = json.loads(settings.read_text())
+        data["design_patterns"] = False
+        settings.write_text(json.dumps(data))
+        command = Path(sdlc.__file__)
+        result = subprocess.run([sys.executable, "-B", str(command), "phase-identity", "--phase", "definición"],
+                                cwd=self.root, capture_output=True, text=True, check=True)
+        identity = json.loads(result.stdout)
+        self.assertIn("Agente principal · definición", identity["message"])
+        self.assertEqual(identity["profile_model"], "configured")
+        self.assertEqual(identity["model_status"], "unverified")
+        self.assertIsNone(identity["effective_model"])
+        self.assertIs(identity["design_patterns"], False)
+        self.assertFalse((self.root / ".sdlc/changes").exists())
+
+        start = activity.record_event(self.root, "example", "start", agent="principal", phase="definición")
+        self.assertEqual(start["profile_model"], "configured")
+        self.assertIsNone(start["requested_model"])
+        self.assertIsNone(start["effective_model"])
+        end = activity.record_event(self.root, "example", "end", run=start["run"], status="completed",
+                                    runtime_id="turn-1", effective_model="different", evidence="runtime event 1")
+        self.assertEqual(end["status"], "completed")
+        self.assertEqual(end["model_status"], "mismatch")
+        self.assertEqual([item["event"] for item in activity.events(self.root, "example")], ["start", "end"])
+
     def test_project_model_policy_matches_codex_configuration(self):
         root = Path(__file__).resolve().parents[3]
         self.assertEqual(activity.policy_report(root)["result"], "ready")

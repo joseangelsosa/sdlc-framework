@@ -2,15 +2,12 @@
 
 import json
 import os
+import tomllib
 from datetime import date, datetime, timedelta, timezone
 from uuid import uuid4
 
 
 def profiles(root):
-    try:
-        import tomllib
-    except ImportError as exc:
-        raise ValueError("La lectura de perfiles TOML requiere Python 3.11 o posterior.") from exc
     result = {}
     for path in sorted((root / ".codex/agents").glob("*.toml")):
         data = tomllib.loads(path.read_text(encoding="utf-8"))
@@ -29,7 +26,11 @@ def model_policy(root):
     path = root / "tools/sdlc/model-policy.json"
     if not path.is_file():
         return None
-    policy = json.loads(path.read_text(encoding="utf-8"))
+    return parse_policy(path.read_bytes())
+
+
+def parse_policy(payload):
+    policy = json.loads(payload)
     if not isinstance(policy, dict) or policy.get("schema_version") != 1:
         raise ValueError("Versión de política de modelos inválida.")
     allowed, blocked, roles = policy.get("allowed_models"), policy.get("blocked_families"), policy.get("roles")
@@ -48,26 +49,81 @@ def model_policy(root):
     return policy
 
 
+def configured_models(policy):
+    return {"principal": policy["default_model"], **policy["roles"]}
+
+
+def model_paths(policy):
+    return {"principal": ".codex/config.toml", **{
+        role: f".codex/agents/{role}.toml" for role in policy["roles"]
+    }}
+
+
+def project_preferences(root):
+    path = root / ".sdlc/project.json"
+    if not path.is_file():
+        return {}
+    data = json.loads(path.read_bytes())
+    if not isinstance(data, dict):
+        raise ValueError("Configuración del proyecto inválida.")
+    return data
+
+
+def model_assignments(root, policy):
+    preferences = project_preferences(root)
+    expected = configured_models(policy)
+    if "models" not in preferences:
+        return expected
+    models = preferences["models"]
+    if not isinstance(models, dict):
+        raise ValueError("Configuración de modelos del proyecto inválida.")
+    for role in expected:
+        if models.get(role) not in policy["allowed_models"]:
+            raise ValueError("Modelo ausente o no permitido para " + role + ". Revisa la configuración con sync.")
+    return {role: models[role] for role in expected}
+
+
+def principal_profile(root):
+    path = root / ".codex/config.toml"
+    settings = tomllib.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    return {"file": str(path.relative_to(root)) if path.is_file() else None,
+            "model": settings.get("model"), "effort": settings.get("model_reasoning_effort")}
+
+
+def phase_identity(root, agent, phase):
+    profile = principal_profile(root) if agent == "principal" else profiles(root).get(agent)
+    if profile is None:
+        raise ValueError("Perfil de agente desconocido: " + agent)
+    model = profile["model"]
+    status = "Modelo efectivo sin verificar."
+    label = f"Modelo configurado: {model}." if model else "Modelo configurado sin identificar."
+    return {"agent": agent, "phase": phase, "profile_model": model, "effective_model": None,
+            "model_status": "unverified", "design_patterns": project_preferences(root).get("design_patterns"),
+            "message": f"Agente {agent} · {phase}. {label} {status}"}
+
+
 def policy_report(root):
     policy = model_policy(root)
     if policy is None:
         return {"result": "blocked", "reasons": ["Falta la política de modelos."]}
-    import tomllib
     reasons = []
-    config = root / ".codex/config.toml"
-    settings = tomllib.loads(config.read_text(encoding="utf-8")) if config.is_file() else {}
-    if settings.get("model") != policy["default_model"]:
-        reasons.append("El modelo principal de Codex no coincide con la política.")
     actual = profiles(root)
-    for role, expected in policy["roles"].items():
-        if actual.get(role, {}).get("model") != expected:
-            reasons.append("El perfil no coincide con la política: " + role)
+    try:
+        assignments = model_assignments(root, policy)
+    except ValueError as exc:
+        assignments = {}
+        reasons.append(str(exc))
+    if assignments and principal_profile(root)["model"] != assignments["principal"]:
+        reasons.append("El modelo principal de Codex no coincide con la asignación del proyecto.")
+    for role in policy["roles"]:
+        if assignments and actual.get(role, {}).get("model") != assignments[role]:
+            reasons.append("El perfil no coincide con la asignación del proyecto: " + role)
     for role in actual:
         if role.startswith("sdlc-") and role not in policy["roles"]:
             reasons.append("Perfil sin asignación en la política: " + role)
     due = date.fromisoformat(policy["reviewed_on"]) + timedelta(days=policy["review_interval_days"])
     return {"result": "blocked" if reasons else "ready", "reasons": reasons,
-            "policy": policy, "review_due": due.isoformat(), "review_overdue": date.today() > due}
+            "policy": policy, "assignments": assignments, "review_due": due.isoformat(), "review_overdue": date.today() > due}
 
 
 def events(root, change):
@@ -92,17 +148,18 @@ def record_event(root, change, event, agent=None, phase=None, run=None, runtime_
     if event == "start":
         if not agent or not phase or run or status:
             raise ValueError("El inicio requiere agente y fase.")
-        profile = profiles(root).get(agent, {})
-        if agent != "principal" and not profile:
+        profile = principal_profile(root) if agent == "principal" else profiles(root).get(agent)
+        if profile is None:
             raise ValueError("Perfil de agente desconocido: " + agent)
         policy = model_policy(root)
-        policy_model = (policy["default_model"] if agent == "principal" else policy["roles"].get(agent)) if policy else None
-        if policy and (not policy_model or (agent != "principal" and profile.get("model") != policy_model)
+        policy_model = model_assignments(root, policy).get(agent) if policy else None
+        if policy and (not policy_model or (agent != "principal" and profile["model"] != policy_model)
                        or (requested_model and requested_model != policy_model)):
             raise ValueError("El modelo solicitado o el perfil incumple la política de modelos.")
         entry = {"run": str(uuid4()), "agent": agent, "phase": phase, "profile": profile.get("file"),
                  "profile_model": profile.get("model"), "effort": profile.get("effort"),
-                 "requested_model": requested_model or profile.get("model"), "runtime_id": runtime_id,
+                 "requested_model": requested_model or (profile.get("model") if agent != "principal" else None),
+                 "runtime_id": runtime_id,
                  "policy_model": policy_model,
                  "request_matches_profile": (requested_model == profile["model"]
                                              if requested_model and profile.get("model") else None)}
@@ -123,7 +180,7 @@ def record_event(root, change, event, agent=None, phase=None, run=None, runtime_
         entry["status"] = status
     else:
         raise ValueError("Evento de actividad inválido.")
-    expected = entry.get("profile_model") or entry.get("requested_model") or entry.get("policy_model")
+    expected = entry.get("requested_model") or entry.get("profile_model") or entry.get("policy_model")
     model_status = ("unverified" if not effective_model else "observed" if not expected
                     else "match" if expected == effective_model else "mismatch")
     policy = model_policy(root)

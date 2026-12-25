@@ -1,0 +1,7 @@
+{
+  "change": "configuracion-y-actividad-sdlc",
+  "number": 1,
+  "reason": "La prueba de regresión de sync detectó que un archivo observado podía sobrescribir el estado de coincidencia de versión.",
+  "candidate": "de8196fe5194ad638f6e59a0fb13935bb4332316fadb64b42f6676afd4a26095",
+  "date": "2026-12-25T08:32:15.580619+00:00"
+}

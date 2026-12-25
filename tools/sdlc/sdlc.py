@@ -126,9 +126,30 @@ def project_root():
 
 def config(root):
     data = json.loads((root / ".sdlc/project.json").read_text(encoding="utf-8"))
+    validate_config(data)
+    return data
+
+
+def validate_config(data):
     if not isinstance(data, dict) or data.get("schema_version") != 1:
         raise ValueError("Versión de configuración desconocida.")
-    checks = data.get("checks")
+    if "design_patterns" in data and type(data["design_patterns"]) is not bool:
+        raise ValueError("Indica si el proyecto exige patrones de diseño.")
+    validate_checks(data.get("checks"))
+    limit = data.get("max_correction_cycles", 2)
+    if type(limit) is not int or limit < 0:
+        raise ValueError("El presupuesto debe ser un entero no negativo.")
+    mode = data.get("responsibility_mode", "single")
+    if mode not in ("single", "shared"):
+        raise ValueError("Modo de responsabilidad desconocido.")
+    if mode == "shared":
+        owners = data.get("responsibilities")
+        if (not isinstance(owners, dict) or set(owners) != {"scope", "milestone", "acceptance"}
+                or any(not isinstance(value, str) or not value.strip() for value in owners.values())):
+            raise ValueError("Configura responsables de alcance, hito y aceptación para el modo compartido.")
+
+
+def validate_checks(checks):
     if not isinstance(checks, list) or not checks:
         raise ValueError("Configura al menos una comprobación.")
     seen = set()
@@ -145,18 +166,6 @@ def config(root):
         check_type(check)
         optional_tests(check)
         seen.add(name)
-    if type(data.get("max_correction_cycles", 2)) is not int or not 0 <= data.get("max_correction_cycles", 2) <= 2:
-        raise ValueError("El presupuesto debe estar entre cero y dos ciclos.")
-    mode = data.get("responsibility_mode", "single")
-    if mode not in {"single", "shared"}:
-        raise ValueError("Modo de responsabilidad desconocido.")
-    if mode == "shared":
-        owners = data.get("responsibilities")
-        if (not isinstance(owners, dict) or set(owners) != {"scope", "milestone", "acceptance"}
-                or any(not isinstance(value, str) or not value.strip() for value in owners.values())
-                or len({value.strip() for value in owners.values()}) > 3):
-            raise ValueError("Configura responsables de alcance, hito y aceptación para el modo compartido.")
-    return data
 
 
 def candidate(root):
@@ -280,6 +289,19 @@ def refinement(root, change, approval=None, fingerprint=None, owner=None, requir
                 content = re.sub(r"^(\s*[-*]\s+\[)[ xX](\])", r"\1 \2", content, flags=re.MULTILINE)
             artifacts[name] = hashlib.sha256(content.encode()).hexdigest()
         review_content = {"presented": presented, "artifacts": artifacts}
+        from activity import project_preferences
+        preferences = project_preferences(root)
+        if "design_patterns" in preferences:
+            policy = preferences["design_patterns"]
+            review_content["design_patterns"] = policy
+            if type(policy) is not bool:
+                reasons.append("Indica si el proyecto exige patrones de diseño.")
+            elif policy:
+                design = change_dir / "design.md"
+                content = design.read_text(encoding="utf-8") if design.is_file() else ""
+                section = re.search(r"^## Patrones de diseño[ \t]*\n(.*?)(?=^#{1,2} |\Z)", content, re.M | re.S)
+                if not section or not section[1].strip():
+                    reasons.append("Describe los patrones aplicables en la sección Patrones de diseño de OpenSpec.")
         review_hash = hashlib.sha256(json.dumps(review_content, ensure_ascii=False, sort_keys=True,
                                                  separators=(",", ":")).encode()).hexdigest()
         review_path = root / ".sdlc/changes" / change / "functional-review.json"
@@ -597,7 +619,7 @@ def reconcile_run(root, change, run, note):
 def correction_records(root, change):
     directory = root / ".sdlc/changes" / change / "corrections"
     records = []
-    for path in sorted(directory.glob("*.json")):
+    for path in sorted(directory.glob("*.json"), key=lambda item: (len(item.stem), item.stem)):
         number = len(records) + 1
         if path.name != f"{number:02d}.json":
             raise ValueError("Registro de correcciones incompleto. Concilia el estado antes de continuar.")
@@ -713,6 +735,9 @@ def main():
     options = commands.add_parser("format-options")
     options.add_argument("--option", action="append", required=True)
     options.add_argument("--recommended")
+    identity = commands.add_parser("phase-identity")
+    identity.add_argument("--agent", default="principal")
+    identity.add_argument("--phase", required=True)
     for name in ("status", "validate", "check", "ensure-checks", "agents", "worklog", "cycles", "gate", "resume", "reconcile", "refinement"):
         command = commands.add_parser(name)
         command.add_argument("--change", required=True)
@@ -758,10 +783,14 @@ def main():
         parser.error("--accept y --candidate deben usarse juntos.")
     if args.command == "refinement" and any((args.approve, args.fingerprint, args.owner)) and not all((args.approve, args.fingerprint, args.owner)):
         parser.error("--approve, --fingerprint y --owner deben usarse juntos.")
-    if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", args.change):
+    if args.command != "phase-identity" and not re.fullmatch(r"[a-z0-9][a-z0-9-]*", args.change):
         parser.error("El identificador del cambio debe usar letras minúsculas, números o guiones.")
     try:
         root = project_root()
+        if args.command == "phase-identity":
+            import activity
+            print(json.dumps(activity.phase_identity(root, args.agent, args.phase), ensure_ascii=False, indent=2))
+            return 0
         if not (root / "openspec/changes" / args.change).is_dir():
             raise ValueError("El cambio OpenSpec activo no existe.")
         if args.command == "check":

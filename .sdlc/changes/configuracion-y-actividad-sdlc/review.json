@@ -1,0 +1,12 @@
+{
+  "candidate": "faa84fcfc57ea277bb9d1aee48c5fe55e8580694cf37b507aee6ba5f308985af",
+  "findings": [
+    {
+      "description": "Un archivo observado se confundía con el estado de coincidencia de versión al clasificar el plan. Se corrigió y se verificó la actualización mediante la suite.",
+      "blocking": true,
+      "resolved": true
+    }
+  ],
+  "qa_coverage": "cad43a32a3dc0ded57dc896349b84fd92cd5be1cc618ad625a2a31d8bfd5ab5d",
+  "qa_notes": "Contraste de la ficha con las aserciones de instalación, migración aislada del proyecto greeting, plan sin escrituras, configuración vigente, planes obsoletos, recuperación y cambios locales. Se verificaron las dos preferencias de patrones y la invalidación de la revisión al cambiar la política, un presupuesto superior a dos, la creación de perfiles y la identidad anterior a OpenSpec. El registro de modelos efectivos se verificó con metadatos sintéticos. Se revisó el texto distribuido de las skills. La evidencia no acredita cargas de perfiles ni modelos efectivos en un hilo de Codex externo."
+}

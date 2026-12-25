@@ -49,12 +49,12 @@ El framework SHALL identificar la mayor versión estable publicada mediante tags
 
 ### Requirement: Instalación actualizada
 
-El framework SHALL finalizar sin escrituras ni comparación completa de archivos cuando coincidan versión y commit registrados con los publicados.
+El framework SHALL revisar las decisiones del proyecto aun cuando coincidan versión y commit. Cuando no haya configuración pendiente ni modificaciones autorizadas SHALL finalizar sin escrituras ni comparación completa de componentes.
 
 #### Scenario: Coincidencia exacta
 
-- **WHEN** el registro local coincide con el tag estable y su commit
-- **THEN** se informa que el proyecto está actualizado sin modificar archivos
+- **WHEN** la versión y configuración están completas y no se solicita editar
+- **THEN** el plan informa que la instalación está al día sin escrituras
 
 ### Requirement: Plan y autorización
 
@@ -86,16 +86,16 @@ El framework SHALL detectar modificaciones locales y colisiones en rutas gestion
 
 ### Requirement: Preservación del proyecto
 
-El framework SHALL limitar las escrituras a rutas distribuibles autorizadas y al registro de instalación. SHALL preservar código, AGENTS.md, configuraciones, dependencias, OpenSpec y evidencias del proyecto.
+El framework SHALL limitar las escrituras a componentes autorizados, registro de instalación y valores confirmados de configuración SDLC. SHALL preservar el contenido propio y detectar conflictos.
 
 #### Scenario: Actualización con datos propios
 
-- **WHEN** el proyecto contiene código, especificaciones y registros históricos
-- **THEN** sus contenidos permanecen intactos tras sincronizar
+- **WHEN** el proyecto contiene código, instrucciones y datos SDLC propios
+- **THEN** se preservan sus archivos y las claves de configuración ajenas a las respuestas
 
 #### Scenario: Acciones externas
 
-- **WHEN** se inicializa o sincroniza
+- **WHEN** se planifica o aplica una instalación o sync
 - **THEN** no se activan hooks, instalan dependencias ni crean commits o publicaciones
 
 ### Requirement: Verificación de instalación
@@ -134,3 +134,22 @@ El framework SHALL instruir a los proyectos consumidores para que mantengan las 
 
 - **WHEN** el proyecto registra su adaptación en AGENTS.md o en una skill propia ajena al inventario y se actualizan las skills del framework
 - **THEN** la adaptación local se conserva y se reciben las instrucciones actualizadas
+
+### Requirement: Decisiones de configuración
+
+El framework SHALL solicitar las decisiones ausentes o inválidas sobre política de patrones, ciclos, responsabilidades, comprobaciones, publicación opcional y modelos al inicializar o sincronizar. SHALL conservar valores válidos y permitir revisar las selecciones de modelos en cada sync.
+
+#### Scenario: Instalación nueva con decisiones pendientes
+
+- **WHEN** el proyecto se incorpora sin configuración
+- **THEN** se devuelven preguntas concretas con recomendaciones disponibles y se impide aplicar un plan incompleto
+
+#### Scenario: Migración de configuración parcial
+
+- **WHEN** una instalación existente conserva decisiones válidas y le faltan otras
+- **THEN** se solicitan solo las ausentes y las condicionales que correspondan
+
+#### Scenario: Configuración autorizada
+
+- **WHEN** se completan las respuestas y se autoriza la huella del plan
+- **THEN** se verifican configuración y perfiles y se rechaza una aplicación si el plan caduca o choca con cambios locales

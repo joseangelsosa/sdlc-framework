@@ -10,10 +10,12 @@ En los proyectos consumidores del framework, mantén las personalizaciones fuera
 Al informar del resultado de la incorporación, adopción o actualización, recuerda esta regla al proyecto consumidor.
 
 1. Ejecuta `python3 -B tools/sdlc/sync.py plan` desde la raíz del proyecto. Si falta la utilidad, sigue la incorporación inicial documentada en el repositorio del framework.
-2. Si el resultado es `current`, informa que está actualizado y termina sin escrituras.
+2. Revisa `configuration` si aparece. Muestra los modelos elegidos por perfil y señala cuándo vence la revisión de la política. Si hay preguntas, formula solo las pendientes mediante el selector interactivo de Codex según sdlc. Presenta las recomendaciones cuando existan. Transcribe las respuestas reales a un archivo temporal JSON con las claves del plan y vuelve a planificar con `--answers RUTA_JSON` antes de `plan`. Conserva las respuestas de las rondas anteriores. Para `checks`, consulta las instrucciones y comandos existentes del proyecto y propón una lista explícita de identificadores, argumentos y plazos para confirmar. Si la persona solicita cambiar una selección existente, usa las claves de `editable` y confirma el valor nuevo. Si el resultado es `current` y todas las decisiones están completas, informa del estado y termina sin escrituras.
 3. Para una instalación anterior sin registro, solicita el commit de origen si aún no consta. Ejecuta `python3 -B tools/sdlc/sync.py --adopt SHA_COMPLETO plan` y presenta las diferencias. La adopción registra únicamente componentes verificados.
 4. Presenta versión, commit, novedades, operaciones y conflictos del plan. Si hay conflictos, detente y solicita su resolución explícita. Conserva los archivos locales.
-5. Solicita autorización expresa para el plan concreto. Tras recibirla, ejecuta `python3 -B tools/sdlc/sync.py apply --approve HUELLA`, conservando los mismos argumentos globales del plan, incluidos origen y adopción cuando correspondan.
+5. Solicita autorización expresa para el plan concreto. Tras recibirla, ejecuta `python3 -B tools/sdlc/sync.py apply --approve HUELLA`, conservando los mismos argumentos globales del plan, incluidos origen, adopción o archivo de respuestas cuando correspondan.
 6. Si el plan quedó obsoleto, presenta uno nuevo para autorización. Tras adoptar, consulta el plan de actualización por separado. Informa del resultado y del registro verificado.
 
 No actives hooks, instales dependencias ni ejecutes commits, publicaciones o despliegues.
+
+Para completar una migración hecha con una utilidad anterior, vuelve a ejecutar sync con la utilidad nueva. Si cambió el modelo principal, informa que un nuevo hilo de Codex puede ser necesario para cargarlo.

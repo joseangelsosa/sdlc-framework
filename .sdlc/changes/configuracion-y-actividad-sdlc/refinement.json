@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Permitir decisiones iniciales de desarrollo por proyecto y hacer visible el agente y su modelo desde definición.",
+    "alcance": "Instalación, sincronización, configuración SDLC, patrones, ciclo de correcciones, modelos y avisos. Revisión de arquitectura de una aplicación queda fuera del hito.",
+    "actores": "Responsable del proyecto, sesión principal y perfiles SDLC configurados.",
+    "reglas": "Solicitar decisiones ausentes incluso con una versión al día. Conservar valores válidos. Aplicar patrones y ciclos según las elecciones. Revisar modelos por perfil en cada sync, dentro de la política vigente.",
+    "datos": "Configuración de proyecto, catálogo y recomendaciones, perfiles TOML, huella del plan y registro de actividad.",
+    "excepciones": "Configuración incompleta, respuestas inválidas, conflicto local, plan obsoleto y modelo efectivo sin evidencia.",
+    "escenarios": "Instalación, migración y sync al día. Patrones habilitados o deshabilitados. Presupuesto configurable. Selección de modelos. Inicio funcional y actividad posterior.",
+    "fuentes": "Petición de la persona responsable, AGENTS.md, especificaciones vigentes y resúmenes de sincronización, actividad y política de modelos."
+  },
+  "preguntas": []
+}

@@ -73,21 +73,23 @@ La revisión de Codex registra `.sdlc/changes/ID/review.json` con `candidate` y 
 - Tras la aceptación expresa, `gate --change ID --accept "continúa" --candidate HUELLA` registra la decisión usando la misma utilidad.
 - `gate --change ID --require-accepted` comprueba la aceptación antes de archivar con OpenSpec.
 
-## Actividad de agentes en Codex
+## Configuración del proyecto
+
+La incorporación y `$sync` revisan las decisiones guardadas en `.sdlc/project.json` y preguntan por los valores pendientes. El plan autorizado guarda las respuestas y aplica los modelos elegidos en la configuración de Codex. Consulta el [procedimiento de instalación y sincronización](docs/sync.md).
+
+`design_patterns` activa o desactiva la exigencia de patrones de diseño para los cambios de la aplicación. Cuando está activo, OpenSpec documenta los patrones aplicables y la revisión comprueba sus responsabilidades. `max_correction_cycles` permite elegir cualquier entero no negativo. La recomendación inicial es dos ciclos compartidos por cambio.
 
 ## Política de modelos
 
-La política versionada en `tools/sdlc/model-policy.json` permite GPT-6.2 Sol y GPT-6 Luna. El proyecto configura Sol para la sesión principal y `sdlc-revisor`, y Luna para `sdlc-qa`, con esfuerzo medio. La política excluye Astra por coste. QA se reserva para comprobaciones de alcance definido. Para una revisión compleja, utiliza el perfil de revisión con Sol.
+La política versionada en `tools/sdlc/model-policy.json` permite GPT-6.2 Sol y GPT-6 Luna y excluye Astra. Recomienda Sol para la sesión principal y `sdlc-revisor`, y Luna para `sdlc-qa`. Cada proyecto puede hacer otras asignaciones dentro del catálogo permitido. Sync muestra la selección de cada perfil y el plazo de revisión de la política. Si cambias el modelo principal, abre un hilo nuevo para que Codex pueda cargar la selección.
 
-Ejecuta `python3 tools/sdlc/sdlc.py agents --change ID --check-policy` para contrastar la política con `.codex/config.toml` y los perfiles. Las skills deben comprobarla antes de invocar agentes. El registro rechaza solicitudes de modelos distintos a la asignación. Si el entorno aporta un modelo efectivo fuera de la política, el registro lo señala. Codex puede aplicar ajustes externos al proyecto. Una configuración válida no demuestra el modelo servido.
+Ejecuta `python3 -B tools/sdlc/sdlc.py agents --change ID --check-policy` para contrastar las asignaciones del proyecto con los perfiles Codex. El registro comprueba que las solicitudes de modelo correspondan a la asignación del agente. Codex puede aplicar ajustes externos al proyecto. Estas utilidades requieren Python 3.11 o posterior.
 
-La revisión se programa cada 90 días desde `reviewed_on`. El comando informa cuando vence el plazo. Para actualizar la política, revisa el catálogo disponible en Codex, la capacidad necesaria y los [precios oficiales](https://developers.openai.com/api/docs/pricing/). Actualiza la política, la configuración y los perfiles juntos, ejecuta las comprobaciones y registra la decisión. No se cambian modelos automáticamente.
+## Actividad de agentes en Codex
 
-`python3 tools/sdlc/sdlc.py agents --change ID` muestra los perfiles del proyecto y sus modelos y esfuerzos configurados. Los perfiles incluidos heredan la configuración de Codex mientras no se indique `model` o `model_reasoning_effort` en sus archivos TOML. La lectura de perfiles requiere Python 3.11 o posterior.
+`python3 -B tools/sdlc/sdlc.py phase-identity --phase definición` muestra agente, fase y modelo configurado antes de que exista un cambio OpenSpec. La sesión principal anuncia cada fase y los agentes delegados. Registra el inicio con `worklog --change ID --event start --agent NOMBRE --phase FASE` y añade `--runtime-id` y `--requested-model` cuando estén disponibles. Usa el identificador `run` devuelto para registrar el fin con `worklog --change ID --event end --run RUN --status completed` o con el estado `failed` o `cancelled`. Consulta el historial con `worklog --change ID`.
 
-La sesión principal anuncia cada invocación en la conversación y registra su inicio con `worklog --change ID --event start --agent NOMBRE --phase FASE`. Añade `--runtime-id` y `--requested-model` cuando estén disponibles. El comando devuelve un identificador `run`. Al terminar usa `worklog --change ID --event end --run RUN --status completed` o los estados `failed` y `cancelled`. Consulta el historial con `worklog --change ID`.
-
-El registro conserva el modelo efectivo solo cuando el entorno aporta evidencia identificable mediante `--effective-model`, `--runtime-id` y `--evidence`. La comparación señala coincidencias y diferencias con el perfil o la solicitud. Sin evidencia indica `unverified`. El registro depende de que la sesión anote las invocaciones y los metadatos disponibles.
+El registro identifica el modelo efectivo cuando el entorno aporta evidencia mediante `--effective-model`, `--runtime-id` y `--evidence`. Si los metadatos son insuficientes, la interfaz indica que el modelo efectivo está sin verificar.
 
 La utilidad devuelve código 1 ante condiciones pendientes y 2 ante registros inválidos. Los registros locales presuponen un entorno de confianza.
 

@@ -9,6 +9,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import activity
 import sync
 
 
@@ -83,6 +84,187 @@ class SyncTests(unittest.TestCase):
         with patch.object(sync, "Tree", side_effect=AssertionError("unexpected fetch")):
             self.assertEqual(self.plan()["action"], "current")
         self.assertEqual(before, (self.project / sync.LOCK).stat().st_mtime_ns)
+
+    def publish_settings_release(self):
+        framework = Path(__file__).resolve().parents[3]
+        manifest = json.loads((framework / sync.MANIFEST).read_text())
+        for name in manifest["files"]:
+            self.write(self.repo, name, (framework / name).read_text())
+        self.commit("feat: release with project settings")
+        self.run_git("tag", "v2.0.0")
+
+    def initial_answers(self):
+        return {
+            "design_patterns": False,
+            "max_correction_cycles": 4,
+            "responsibility_mode": "single",
+            "checks": [{"id": "unit", "argv": ["python3", "-m", "unittest"], "timeout_seconds": 30}],
+            "publication": None,
+            "models.principal": "gpt-6-luna",
+            "models.sdlc-qa": "gpt-6.2-sol",
+            "models.sdlc-revisor": "gpt-6.2-sol",
+        }
+
+    def apply_settings(self, plan, answers):
+        return sync.apply(self.project, self.source, None, plan["approval"], answers)
+
+    def test_initial_configuration_requires_explicit_answers(self):
+        self.publish_settings_release()
+        pending = self.plan()
+        self.assertNotIn("approval", pending)
+        questions = {q["key"]: q for q in pending["configuration"]["questions"]}
+        answers = self.initial_answers()
+        self.assertEqual(set(questions), set(answers))
+        self.assertEqual(questions["max_correction_cycles"]["recommended"], 2)
+        self.assertEqual(questions["models.sdlc-qa"]["options"][0], "gpt-6-luna")
+        with self.assertRaisesRegex(ValueError, "decisiones de configuración pendientes"):
+            sync.apply(self.project, self.source, None, "arbitrary")
+        self.assertFalse((self.project / sync.PROJECT).exists())
+        self.assertFalse((self.project / sync.LOCK).exists())
+
+        answers["models.principal"] = "astra"
+        invalid = self.plan(answers=answers)["configuration"]["questions"]
+        self.assertEqual([(q["key"], q["invalid"]) for q in invalid], [("models.principal", True)])
+        with self.assertRaisesRegex(ValueError, "Respuestas desconocidas"):
+            self.plan(answers={"unmanaged": True})
+
+    def test_bootstrap_cli_plans_optional_publication_without_external_effects(self):
+        self.publish_settings_release()
+        tool = Path(sync.__file__)
+        answers = self.initial_answers()
+        answers["publication"] = {}
+        response_file = self.root / "answers.json"
+
+        def cli(*args):
+            response_file.write_text(json.dumps(answers))
+            result = subprocess.run(
+                [sys.executable, "-B", str(tool), "--root", str(self.project),
+                 "--source", self.source, "--answers", str(response_file), *args],
+                capture_output=True, text=True, check=True,
+            )
+            return json.loads(result.stdout)
+
+        pending = cli("plan")
+        self.assertNotIn("approval", pending)
+        keys = {item["key"] for item in pending["configuration"]["questions"]}
+        self.assertEqual(keys, {
+            "publication.project_name", "publication.prefix", "publication.remote",
+            "publication.branch", "publication.owner", "publication.exclude",
+        })
+        answers.update({"publication.project_name": "demo", "publication.prefix": "",
+                        "publication.remote": "origin", "publication.branch": "main",
+                        "publication.owner": None, "publication.exclude": ["private/"]})
+        plan = cli("plan")
+        self.assertEqual(cli("apply", "--approve", plan["approval"])["version"], "v2.0.0")
+        saved = json.loads((self.project / sync.PROJECT).read_bytes())
+        self.assertEqual(saved["publication"]["exclude"], ["private/"])
+        self.assertFalse((self.project / ".git").exists())
+        self.assertFalse((self.project / ".codex/hooks.json").exists())
+
+    def test_authorized_configuration_renders_selectable_models_and_remains_current(self):
+        self.publish_settings_release()
+        answers = self.initial_answers()
+        plan = self.plan(answers=answers)
+        with self.assertRaisesRegex(ValueError, "plan obsoleto"):
+            self.apply_settings(plan, dict(answers, design_patterns=True))
+        self.apply_settings(plan, answers)
+        lock = sync.read_lock(self.project)
+        profile = ".codex/agents/sdlc-qa.toml"
+        self.assertEqual(lock["source_model_files"][profile], sync.local_hash(self.repo, profile))
+        self.assertEqual(lock["files"][profile], sync.local_hash(self.project, profile))
+        self.assertNotIn(sync.PROJECT, lock["files"])
+        report = activity.policy_report(self.project)
+        self.assertEqual(report["result"], "ready")
+        self.assertEqual(report["assignments"]["principal"], "gpt-6-luna")
+        self.assertEqual(report["assignments"]["sdlc-qa"], "gpt-6.2-sol")
+        with self.assertRaisesRegex(ValueError, "incumple"):
+            activity.record_event(self.project, "example", "start", agent="sdlc-qa",
+                                  phase="revisión", requested_model="gpt-6-luna")
+
+        mtime = (self.project / sync.PROJECT).stat().st_mtime_ns
+        with patch.object(sync, "Tree", side_effect=AssertionError("unexpected fetch")):
+            current = self.plan()
+        self.assertEqual(current["action"], "current")
+        self.assertEqual(current["configuration"]["questions"], [])
+        self.assertEqual(current["configuration"]["models"]["principal"], "gpt-6-luna")
+        self.assertEqual(mtime, (self.project / sync.PROJECT).stat().st_mtime_ns)
+
+        revised = {"models.sdlc-qa": "gpt-6-luna"}
+        plan = self.plan(answers=revised)
+        self.assertEqual(plan["action"], "configure")
+        self.apply_settings(plan, revised)
+        self.assertEqual(activity.profiles(self.project)["sdlc-qa"]["model"], "gpt-6-luna")
+
+    def test_migration_of_existing_project_and_incomplete_current_configuration(self):
+        framework = Path(__file__).resolve().parents[3]
+        shutil.copytree(framework / "examples/greeting", self.project, dirs_exist_ok=True)
+        self.apply(self.plan())
+        original = json.loads((self.project / sync.PROJECT).read_bytes())
+        original["responsibility_mode"] = "shared"
+        original["responsibilities"] = {"scope": "Ana", "acceptance": "Luz"}
+        original["checks"][0].pop("timeout_seconds")
+        original["publication"] = None
+        original["local_extension"] = {"keep": True}
+        self.write(self.project, sync.PROJECT, json.dumps(original))
+        self.publish_settings_release()
+
+        pending = self.plan()
+        keys = {item["key"] for item in pending["configuration"]["questions"]}
+        self.assertIn("checks.0.timeout_seconds", keys)
+        self.assertNotIn("checks", keys)
+        self.assertIn("responsibilities.milestone", keys)
+        self.assertNotIn("responsibilities.scope", keys)
+        answers = {key: value for key, value in self.initial_answers().items() if key in keys}
+        answers.update({"responsibilities.milestone": "Ana", "checks.0.timeout_seconds": 40})
+        self.apply_settings(self.plan(answers=answers), answers)
+        project = self.project / sync.PROJECT
+        saved = json.loads(project.read_bytes())
+        self.assertEqual(saved["local_extension"], original["local_extension"])
+        self.assertEqual(saved["checks"][0]["argv"], original["checks"][0]["argv"])
+        self.assertEqual(saved["design_patterns"], False)
+        for path in ("AGENTS.md", "greeting.py", "openspec/specs/greeting/spec.md"):
+            self.assertEqual((self.project / path).read_bytes(),
+                             (framework / "examples/greeting" / path).read_bytes())
+        saved.pop("design_patterns")
+        self.write(self.project, sync.PROJECT, json.dumps(saved))
+        current = self.plan()
+        self.assertEqual(current["action"], "configure")
+        self.assertEqual([q["key"] for q in current["configuration"]["questions"]], ["design_patterns"])
+        answer = {"design_patterns": True}
+        self.apply_settings(self.plan(answers=answer), answer)
+        self.assertIs(json.loads(project.read_bytes())["design_patterns"], True)
+
+    def test_configuration_apply_preserves_model_conflicts_and_rolls_back_settings(self):
+        self.publish_settings_release()
+        answers = self.initial_answers()
+        plan = self.plan(answers=answers)
+        lock_path = self.project / sync.LOCK
+        write = sync.replace
+
+        def fail_lock(path, data):
+            if path == lock_path.resolve():
+                raise OSError("fallo del registro")
+            write(path, data)
+
+        with patch.object(sync, "replace", side_effect=fail_lock):
+            with self.assertRaisesRegex(OSError, "fallo del registro"):
+                self.apply_settings(plan, answers)
+        self.assertFalse((self.project / sync.PROJECT).exists())
+        self.assertFalse((self.project / ".codex/config.toml").exists())
+        self.assertFalse(lock_path.exists())
+
+        self.apply_settings(plan, answers)
+        profile = ".codex/agents/sdlc-qa.toml"
+        custom = (self.project / profile).read_text() + "\n# instrucciones propias\n"
+        self.write(self.project, profile, custom)
+        choices = {"models.sdlc-qa": "gpt-6-luna"}
+        revised = self.plan(answers=choices)
+        self.assertIn(profile, revised["conflicts"])
+        with self.assertRaisesRegex(ValueError, "conflictos"):
+            self.apply_settings(revised, choices)
+        self.assertEqual((self.project / profile).read_text(), custom)
+        self.write(self.project, profile, custom.replace('model = "gpt-6.2-sol"', 'model = "gpt-6-luna"'))
+        self.assertEqual(self.plan()["conflicts"], [profile])
 
     def test_update_conflict_and_stale_approval(self):
         self.apply(self.plan())

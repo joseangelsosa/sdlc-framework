@@ -4,21 +4,45 @@ La skill `$sync` consulta los tags estables del repositorio Git de origen. El re
 
 ## Uso
 
-Invoca `$sync` desde la raíz del proyecto. Si ya está actualizado, la consulta termina sin escrituras. Si existe una actualización, revisa las novedades y los conflictos antes de autorizar el plan. La skill vuelve a comprobar el estado antes de aplicarlo.
+Invoca `$sync` desde la raíz del proyecto. La skill comprueba la versión y revisa la configuración aunque la instalación esté al día. Pregunta por las decisiones pendientes y muestra las asignaciones de modelos y el plazo para revisar la política. Puedes solicitar un cambio de valor en esa misma sincronización.
 
-Para inspeccionar manualmente se puede ejecutar `python3 -B tools/sdlc/sync.py plan`. La aplicación requiere la huella del plan aprobado mediante `apply --approve HUELLA`. Los conflictos requieren resolución manual y un plan nuevo. Las modificaciones locales que no interfieren con cambios de origen se conservan.
+El plan muestra novedades, operaciones, configuración y conflictos. Las escrituras requieren autorizar la huella del plan completo. Los conflictos requieren resolución manual y un plan nuevo. Si la versión y la configuración están al día, sync termina sin escrituras.
 
 ## Incorporación inicial
 
-Codex necesita tener acceso a la skill para reconocer `$sync`. Para un proyecto sin ella, obtén una copia temporal de una versión estable que incluya sync y ejecuta su utilidad indicando la raíz del proyecto. Sustituye TAG_ESTABLE y RUTA_PROYECTO por valores reales.
+Para un proyecto sin la skill, obtén una copia temporal de una versión estable que incluya sync y usa su utilidad indicando la raíz del proyecto. Sustituye `TAG_ESTABLE` y `RUTA_PROYECTO` por valores reales.
 
 ```sh
 git clone --branch TAG_ESTABLE --depth 1 https://github.com/joseangelsosa/sdlc-framework.git /tmp/sdlc-bootstrap
 python3 -B /tmp/sdlc-bootstrap/tools/sdlc/sync.py --root RUTA_PROYECTO plan
-python3 -B /tmp/sdlc-bootstrap/tools/sdlc/sync.py --root RUTA_PROYECTO apply --approve HUELLA
 ```
 
-Ejecuta la última orden solo después de autorizar el plan concreto. La incorporación instala la skill en el proyecto. Elimina la copia temporal cuando ya no la necesites. La versión v1.0.0 carece del manifiesto de sincronización. La incorporación mediante este procedimiento estará disponible cuando se publique una versión que lo incluya.
+En Codex, responde a las preguntas del plan mediante el selector. Desde terminal, guarda las respuestas en un JSON con las claves que aparecen en `configuration.questions`. Usa un archivo temporal y añade las respuestas conforme aparezcan decisiones condicionales. Por ejemplo, estas respuestas parciales solo serían aplicables si se presentan esas tres claves.
+
+```json
+{
+  "design_patterns": true,
+  "max_correction_cycles": 2,
+  "models.principal": "gpt-6.2-sol"
+}
+```
+
+Vuelve a planificar con el archivo y aplica la huella del plan concreto después de autorizarlo.
+
+```sh
+python3 -B /tmp/sdlc-bootstrap/tools/sdlc/sync.py --root RUTA_PROYECTO --answers RESPUESTAS_JSON plan
+python3 -B /tmp/sdlc-bootstrap/tools/sdlc/sync.py --root RUTA_PROYECTO --answers RESPUESTAS_JSON apply --approve HUELLA
+```
+
+En un consumidor que ya tiene la utilidad, usa `python3 -B tools/sdlc/sync.py` desde su raíz con las mismas opciones. Elimina las copias temporales cuando hayas concluido. Si la actualización se aplicó con una utilidad anterior a la configuración asistida, repite sync con la utilidad nueva para completar las decisiones.
+
+## Decisiones de configuración
+
+- **Patrones de diseño.** Con `design_patterns` activado, el diseño OpenSpec documenta los patrones aplicables al cambio y cómo verificar la separación de responsabilidades. Con la opción desactivada, SDLC trabaja con las convenciones del proyecto y sus requisitos vigentes.
+- **Correcciones y responsables.** Dos ciclos compartidos son la recomendación inicial. El modo compartido solicita responsables para alcance, hito y aceptación.
+- **Comprobaciones.** Cada comando requiere un identificador, una lista de argumentos y un plazo en segundos. La selección puede incluir tipo de informe y excepciones justificadas.
+- **Publicación opcional.** Usa `null` en la respuesta `publication` para dejarla sin configurar o `{}` para indicar que quieres configurar los datos de publicación. La integración usa un repositorio privado de GitHub. Publicar requiere autorización específica.
+- **Modelos.** Las recomendaciones provienen de la política de la versión objetivo. Las asignaciones aplicadas quedan en `.sdlc/project.json` y en los perfiles TOML gestionados. El registro conserva las huellas verificadas y, cuando se personaliza un perfil, la huella de su plantilla de origen. Codex puede necesitar un hilo nuevo para cargar el modelo principal actualizado.
 
 ## Adopción
 
@@ -28,7 +52,7 @@ Cuando la utilidad todavía no existe en el proyecto, ejecútala desde la copia 
 
 ## Límites
 
-Solo se gestionan rutas del manifiesto permitidas por la utilidad. El código de aplicación, AGENTS.md, las configuraciones propias, OpenSpec y los registros históricos quedan fuera de la sincronización. Las plantillas de hooks permanecen inactivas. No se instalan dependencias ni se crean commits, tags o publicaciones.
+Solo se gestionan rutas del manifiesto permitidas por la utilidad. El código de aplicación, AGENTS.md, OpenSpec y los registros históricos quedan fuera de la sincronización. En el archivo de preferencias SDLC se conservan las claves ajenas a las decisiones confirmadas. Las plantillas de hooks permanecen inactivas. No se instalan dependencias ni se crean commits, tags o publicaciones.
 
 En un proyecto consumidor, mantén las adaptaciones particulares fuera de los componentes gestionados por sync, incluidas las skills SDLC. Consulta `tools/sdlc/framework-manifest.json` y `.sdlc/framework.lock.json` para identificar las rutas gestionadas. Las modificaciones locales pueden provocar conflictos y perderse al sustituir el componente durante una actualización.
 
