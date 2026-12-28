@@ -10,29 +10,49 @@ El plan muestra novedades, operaciones, configuración y conflictos. Las escritu
 
 ## Incorporación inicial
 
-Para un proyecto sin la skill, obtén una copia temporal de una versión estable que incluya sync y usa su utilidad indicando la raíz del proyecto. Sustituye `TAG_ESTABLE` y `RUTA_PROYECTO` por valores reales.
+Sigue los dos primeros pasos del [README](../README.md#instalar-en-un-proyecto-nuevo) para preparar el repositorio del proyecto y generar el plan inicial con una copia temporal del instalador. El plan solo consulta el origen y el estado del proyecto. La aplicación del plan instala los archivos del manifiesto en la raíz indicada con `--root`, guarda las decisiones en `.sdlc/project.json` y registra el origen verificado en `.sdlc/framework.lock.json`. Git sigue usando el historial y los remotos del proyecto. OpenSpec y `AGENTS.md` pertenecen al proyecto y se preparan por separado.
 
-```sh
-git clone --branch TAG_ESTABLE --depth 1 https://github.com/joseangelsosa/sdlc-framework.git /tmp/sdlc-bootstrap
-python3 -B /tmp/sdlc-bootstrap/tools/sdlc/sync.py --root RUTA_PROYECTO plan
-```
+En Codex, responde a las preguntas del plan mediante el selector y autoriza el plan concreto cuando esté completo. Abre un hilo nuevo desde la raíz para que Codex cargue las skills y la configuración instaladas.
 
-En Codex, responde a las preguntas del plan mediante el selector. Desde terminal, guarda las respuestas en un JSON con las claves que aparecen en `configuration.questions`. Usa un archivo temporal y añade las respuestas conforme aparezcan decisiones condicionales. Por ejemplo, estas respuestas parciales solo serían aplicables si se presentan esas tres claves.
+### Instalar desde terminal
+
+Usa la misma terminal del plan inicial. Crea `respuestas.json` dentro de la carpeta temporal que muestra `printf '%s\n' "$SDLC_BOOTSTRAP_DIR"`. Guarda las respuestas con las claves de `configuration.questions` y vuelve a planificar si aparecen preguntas condicionales. Este ejemplo corresponde a un proyecto Python nuevo con pruebas `unittest` en `tests/`. Adapta el comando a las pruebas reales de tu proyecto y comprueba los modelos admitidos en el plan.
 
 ```json
 {
-  "design_patterns": true,
+  "design_patterns": false,
   "max_correction_cycles": 2,
-  "models.principal": "gpt-6.2-sol"
+  "responsibility_mode": "single",
+  "checks": [
+    {
+      "id": "unit",
+      "argv": ["python3", "-B", "-m", "unittest", "discover", "-s", "tests", "-v"],
+      "timeout_seconds": 120
+    }
+  ],
+  "publication": null,
+  "models.principal": "gpt-6-luna",
+  "models.sdlc-analista-funcional": "gpt-6.2-sol",
+  "models.sdlc-qa": "gpt-6.2-sol",
+  "models.sdlc-revisor": "gpt-6.1-terra"
 }
 ```
 
-Vuelve a planificar con el archivo y aplica la huella del plan concreto después de autorizarlo.
+Desde la raíz del proyecto, vuelve a generar el plan con tus respuestas.
 
 ```sh
-python3 -B /tmp/sdlc-bootstrap/tools/sdlc/sync.py --root RUTA_PROYECTO --answers RESPUESTAS_JSON plan
-python3 -B /tmp/sdlc-bootstrap/tools/sdlc/sync.py --root RUTA_PROYECTO --answers RESPUESTAS_JSON apply --approve HUELLA
+python3 -B "$SDLC_BOOTSTRAP_DIR/framework/tools/sdlc/sync.py" --root "$PWD" \
+  --answers "$SDLC_BOOTSTRAP_DIR/respuestas.json" plan
 ```
+
+Revisa `version`, `commit` y `operations`. Cuando `configuration.questions` y `conflicts` estén vacíos, copia el valor de `approval` y sustituye `HUELLA` en el siguiente comando. Si cambia el plan antes de aplicar, vuelve a generarlo y revísalo de nuevo.
+
+```sh
+python3 -B "$SDLC_BOOTSTRAP_DIR/framework/tools/sdlc/sync.py" --root "$PWD" \
+  --answers "$SDLC_BOOTSTRAP_DIR/respuestas.json" apply --approve HUELLA
+```
+
+Continúa con la comprobación de la instalación en el [paso 3 del README](../README.md#3-revisa-e-instala-en-codex) y prueba tu primera petición en el [paso 4](../README.md#4-prueba-tu-primera-petición).
 
 En un consumidor que ya tiene la utilidad, usa `python3 -B tools/sdlc/sync.py` desde su raíz con las mismas opciones. Elimina las copias temporales cuando hayas concluido. Si la actualización se aplicó con una utilidad anterior a la configuración asistida, repite sync con la utilidad nueva para completar las decisiones.
 

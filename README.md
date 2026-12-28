@@ -1,6 +1,128 @@
 # Framework SDLC Agéntico
 
-Framework local para dirigir cambios de software desde Codex y OpenSpec. El MVP se orienta a generar código y pruebas desde especificaciones, con revisión y aceptación humana.
+Describe en Codex qué quieres cambiar en tu proyecto. El framework te ayuda a definir el cambio, implementarlo y probarlo. Tú revisas el resultado antes de aceptarlo.
+
+[Instalar el framework](#instalar-en-un-proyecto-nuevo) · [Escribir tu primera petición](#4-prueba-tu-primera-petición) · [Referencia técnica](#referencia-técnica)
+
+## Instalar en un proyecto nuevo
+
+El framework se instala dentro de la carpeta de tu proyecto. Tu proyecto conserva su propio historial de Git y, si ya está en GitHub, su conexión con ese repositorio.
+
+```mermaid
+flowchart TD
+    prep["1 · Prepara la carpeta"] --> download["2 · Descarga el instalador"]
+    download --> install["3 · Revisa e instala en Codex"]
+    install --> start["4 · Escribe tu primera petición"]
+```
+
+### Antes de empezar
+
+Ten acceso a este repositorio en GitHub y abre una terminal. Ejecuta cada comando de la tabla. Si muestra una versión, la herramienta está disponible.
+
+| Herramienta | Para qué la necesitas | Cómo comprobarla |
+| --- | --- | --- |
+| [Git](https://git-scm.com/downloads) | Descarga el framework y guarda el historial de tu proyecto. | `git --version` |
+| [Python 3.11 o posterior](https://www.python.org/downloads/) | Ejecuta el instalador. | `python3 --version` |
+| [OpenSpec](https://github.com/Fission-AI/OpenSpec) | Guarda lo que debe hacer cada cambio y cómo comprobarlo. | `openspec --version` |
+| Codex | Te guía en la instalación y en tu primer cambio. | Abre la aplicación. |
+
+Si una herramienta falta, instálala antes de seguir. Si prefieres instalar el framework sin Codex, completa los pasos 1 y 2 y sigue la [guía por terminal](docs/sync.md#instalar-desde-terminal).
+
+### 1. Prepara la carpeta
+
+Elige la opción que corresponda a tu proyecto.
+
+<details>
+<summary>Voy a crear un proyecto en mi equipo</summary>
+
+En la terminal, sitúate en la carpeta donde quieres guardar el proyecto. Puedes cambiar `mi-proyecto` por el nombre que prefieras.
+
+```sh
+mkdir mi-proyecto
+cd mi-proyecto
+git init -b main
+```
+
+Si la carpeta ya existe, ábrela y ejecuta `git init -b main` solo si todavía no usa Git.
+
+</details>
+
+<details>
+<summary>Mi proyecto ya está en GitHub</summary>
+
+Abre el repositorio **de tu proyecto** en GitHub y pulsa **Code → HTTPS**. Copia la dirección y úsala en lugar de `URL_DEL_PROYECTO` en el primer comando. El segundo abre la carpeta que acaba de crearse. Si ya tienes el proyecto en tu equipo, abre su carpeta directamente.
+
+```sh
+git clone URL_DEL_PROYECTO mi-proyecto
+cd mi-proyecto
+```
+
+</details>
+
+Desde la carpeta del proyecto, ejecuta este comando si aún no existe `openspec/config.yaml`.
+
+```sh
+openspec init . --tools none
+```
+
+**Al terminar** verás la carpeta `openspec/` dentro de tu proyecto.
+
+### 2. Descarga el instalador
+
+Copia y pega el bloque completo en la misma terminal. El instalador prepara una propuesta con la versión estable disponible y los archivos que incorporará a tu proyecto.
+
+```sh
+SDLC_BOOTSTRAP_DIR=$(mktemp -d) &&
+git clone --branch v1.9.0 --depth 1 \
+  https://github.com/joseangelsosa/sdlc-framework.git "$SDLC_BOOTSTRAP_DIR/framework" &&
+python3 -B "$SDLC_BOOTSTRAP_DIR/framework/tools/sdlc/sync.py" --root "$PWD" plan &&
+printf '\nRuta del instalador: %s\n' "$SDLC_BOOTSTRAP_DIR/framework/tools/sdlc/sync.py"
+```
+
+**Al terminar** copia la dirección que aparece junto a **Ruta del instalador** en la última línea.
+
+### 3. Revisa e instala en Codex
+
+1. Abre en Codex **la carpeta de tu proyecto**.
+2. Copia el mensaje de abajo en un chat y cambia `RUTA_DEL_INSTALADOR` por la dirección del paso anterior.
+3. Responde las preguntas de Codex. Para una prueba en tu equipo, puedes dejar la publicación sin configurar.
+4. Revisa la versión y los archivos que Codex te muestra. Cuando estés conforme, autoriza la instalación en el chat.
+
+> Ayúdame a instalar el Framework SDLC en este proyecto. Usa `python3 -B "RUTA_DEL_INSTALADOR" --root "$PWD" plan` desde la carpeta del proyecto. Pregúntame por la configuración y ayúdame a elegir cómo comprobar los cambios. Guarda mis respuestas en un JSON temporal y vuelve a generar el plan con `--answers` antes de `plan`. Enséñame la versión, el commit y los archivos afectados. Aplica el plan con `apply --approve`, su huella y el mismo archivo de respuestas cuando te dé mi autorización.
+
+> [!IMPORTANT]
+> Si Codex señala un conflicto con un archivo que ya existe, pídele que te muestre el archivo afectado. Resuelve el conflicto y revisa el nuevo plan antes de autorizarlo.
+
+**Al terminar** Codex debe confirmar la instalación. En tu proyecto aparecerá el archivo `.sdlc/framework.lock.json` con la versión y la procedencia del framework.
+
+<details>
+<summary>Comprobar la instalación desde la terminal</summary>
+
+Ejecuta estos comandos desde la carpeta de tu proyecto.
+
+```sh
+git rev-parse --show-toplevel
+git remote -v
+python3 -m json.tool .sdlc/framework.lock.json
+python3 -B tools/sdlc/sdlc.py phase-identity --phase definición
+```
+
+La primera línea muestra la carpeta principal de tu proyecto. Si lo clonaste de GitHub, `origin` debe mostrar la dirección de **tu proyecto**. Si lo creaste en tu equipo con `git init`, el segundo comando no mostrará nada hasta que configures una conexión a GitHub. El registro del framework muestra su dirección de origen (`source`), versión (`version`) y revisión exacta (`commit`).
+
+</details>
+
+### 4. Prueba tu primera petición
+
+Abre un chat nuevo de Codex en la misma carpeta. Empieza el mensaje con `$sdlc` y describe un cambio pequeño que puedas comprobar. Puedes probar con este mensaje o adaptarlo a tu proyecto.
+
+> $sdlc Añade un saludo que acepte un nombre. Si escribo «Ana», el resultado debe ser «Hola, Ana». Compruébalo con una prueba.
+
+Codex te ayudará a concretar la petición y te mostrará cómo comprobar el resultado antes de aceptarlo. Cuando quieras actualizar el framework, escribe `$sync` en Codex desde la carpeta del proyecto. [Guía de sincronización](docs/sync.md).
+
+## Referencia técnica
+
+<details>
+<summary>Ver configuración, pruebas y flujo completo de trabajo</summary>
 
 ## Estructura
 
@@ -13,9 +135,7 @@ Framework local para dirigir cambios de software desde Codex y OpenSpec. El MVP 
 
 ## Uso
 
-Se requieren Git, Python 3 y la CLI de OpenSpec disponibles en el entorno. Revisa las instrucciones y la configuración antes de incorporar las skills y la utilidad a otro proyecto. Conserva las instrucciones y skills existentes de ese proyecto.
-
-Para comprobar la utilidad desde la raíz ejecuta:
+Para comprobar la utilidad en el repositorio del framework, ejecuta desde su raíz:
 
     python3 -B -m unittest discover -s tools/sdlc/tests -v
 
@@ -132,3 +252,5 @@ Después del cierre, invoca `$sdlc-publicar` mediante una petición explícita. 
 ## Distribución y sincronización
 
 Consulta [incorporación, adopción y uso de sync](docs/sync.md). La skill solicita autorización antes de aplicar cambios y mantiene un registro del origen instalado.
+
+</details>
