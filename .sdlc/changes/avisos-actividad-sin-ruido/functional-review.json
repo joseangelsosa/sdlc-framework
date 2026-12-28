@@ -1,0 +1,13 @@
+{
+  "huella": "732b1425c8da068a0a773446fe5155a92076b3ce02a753161fe2a07ad9dccfbe",
+  "revisor": "sesión principal, tras revisión de sdlc-revisor",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "La persona aceptó mostrar solo la fase habitual y conservar el detalle técnico, incluida la identidad principal. Se mantienen los anuncios de delegación.",
+    "reglas": "La evidencia compara el modelo efectivo con el configurado y solicitado cuando constan, y con política cuando faltan ambos.",
+    "escenarios": "El delta cubre inicio de fase, inicio y fin de agente, diferencia y ausencia de evidencia.",
+    "excepciones": "La falta de evidencia no genera un aviso habitual y se conserva en worklog.",
+    "coherencia": "El delta conserva la política de modelos y distingue el texto visible de los datos técnicos."
+  }
+}

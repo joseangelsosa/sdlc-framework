@@ -97,7 +97,10 @@ class CloseActivityTests(unittest.TestCase):
         result = subprocess.run([sys.executable, "-B", str(command), "phase-identity", "--phase", "definición"],
                                 cwd=self.root, capture_output=True, text=True, check=True)
         identity = json.loads(result.stdout)
-        self.assertIn("Agente principal · definición", identity["message"])
+        self.assertEqual(identity["message"], "Definición en curso.")
+        self.assertEqual(identity["agent"], "principal")
+        self.assertEqual(identity["phase"], "definición")
+        self.assertNotIn("verificar", identity["message"])
         self.assertEqual(identity["profile_model"], "configured")
         self.assertEqual(identity["model_status"], "unverified")
         self.assertIsNone(identity["effective_model"])
@@ -113,6 +116,39 @@ class CloseActivityTests(unittest.TestCase):
         self.assertEqual(end["status"], "completed")
         self.assertEqual(end["model_status"], "mismatch")
         self.assertEqual([item["event"] for item in activity.events(self.root, "example")], ["start", "end"])
+
+    def test_effective_model_compares_requested_and_configured(self):
+        profiles = self.root / ".codex/agents"
+        profiles.mkdir(parents=True)
+        (profiles / "qa.toml").write_text('name = "qa"\nmodel = "configured"\n')
+        identity = activity.phase_identity(self.root, "qa", "revisión")
+        self.assertEqual(identity["message"], "Agente qa · revisión.")
+        self.assertEqual(identity["profile_model"], "configured")
+        for effective in ("configured", "requested", "other"):
+            start = activity.record_event(self.root, "example", "start", agent="qa", phase="review",
+                                          requested_model="requested", runtime_id="thread")
+            end = activity.record_event(self.root, "example", "end", run=start["run"], status="completed",
+                                        effective_model=effective, evidence="runtime event")
+            self.assertEqual(end["model_status"], "mismatch")
+        start = activity.record_event(self.root, "example", "start", agent="qa", phase="review", runtime_id="thread")
+        end = activity.record_event(self.root, "example", "end", run=start["run"], status="completed",
+                                    effective_model="configured", evidence="runtime event")
+        self.assertEqual(end["model_status"], "match")
+
+    def test_effective_model_uses_policy_when_profile_has_no_model(self):
+        policy = self.root / "tools/sdlc/model-policy.json"
+        policy.parent.mkdir(parents=True)
+        policy.write_text(json.dumps({"schema_version": 1, "reviewed_on": "2020-01-01",
+                                      "review_interval_days": 90, "allowed_models": ["sol", "luna"],
+                                      "blocked_families": ["astra"], "default_model": "sol", "roles": {"qa": "luna"}}))
+        start = activity.record_event(self.root, "example", "start", agent="principal", phase="review", runtime_id="thread")
+        end = activity.record_event(self.root, "example", "end", run=start["run"], status="completed",
+                                    effective_model="luna", evidence="runtime event")
+        self.assertIsNone(end["profile_model"])
+        self.assertEqual(end["policy_model"], "sol")
+        self.assertEqual(end["effective_model"], "luna")
+        self.assertEqual(end["model_status"], "mismatch")
+        self.assertEqual(end["run"], start["run"])
 
     def test_project_model_policy_matches_codex_configuration(self):
         root = Path(__file__).resolve().parents[3]

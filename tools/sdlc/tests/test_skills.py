@@ -101,6 +101,19 @@ class SpecOpeningGuidanceTests(unittest.TestCase):
         direct = (ROOT / ".agents/skills/sdlc-definir/SKILL.md").read_text()
         self.assertIn("consulta y muestra el aviso de cuota en el primer mensaje funcional", direct)
 
+    def test_reports_local_reset_only_for_five_hour_window(self):
+        self.assertIn("resetsAt de la ventana de 300 minutos", self.entry)
+        self.assertIn("marca Unix futura en segundos y convertible", self.entry)
+        self.assertIn("Muestra la hora en esa zona e identifícala junto al porcentaje de 5 h", self.entry)
+        self.assertIn("codex_apps_client_time_context", self.entry)
+        self.assertIn("Incluye la fecha si es otro día local", self.entry)
+        self.assertIn("La cuota semanal se muestra sin hora de reinicio", self.entry)
+
+    def test_invalid_reset_is_omitted_and_missing_percentage_is_reported(self):
+        self.assertIn("Si falta el porcentaje, indica «no disponible» y muestra el reinicio válido", self.entry)
+        self.assertIn("Si la marca falta, no es numérica y finita, queda fuera de rango, ya pasó o se desconoce la zona", self.entry)
+        self.assertIn("omite la hora y conserva los datos disponibles", self.entry)
+
     def test_missing_quota_is_nonblocking_and_private(self):
         self.assertIn("Si una ventana carece de dato válido o la herramienta no está disponible", self.entry)
         self.assertIn("indica «no disponible» para la ventana correspondiente y continúa", self.entry)

@@ -1,0 +1,13 @@
+{
+  "huella": "09acec345014e4c46f0304b6ed0fdd125d8d6aca25682822231a47ed8b94974a",
+  "revisor": "sesión principal tras revisión de sdlc-revisor",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "La petición añade solo el reinicio de 5 h al aviso inicial y propone minor.",
+    "reglas": "Se usa resetsAt en segundos de la ventana de 300 minutos y se mantiene el formato semanal.",
+    "escenarios": "El delta cubre fecha local, porcentaje ausente, datos parciales y reanudación.",
+    "excepciones": "Marca inválida, pasada o zona desconocida omiten la hora.",
+    "coherencia": "Las tareas enlazan escenarios y pruebas. Se identifica la zona y no se guardan datos de cuenta."
+  }
+}

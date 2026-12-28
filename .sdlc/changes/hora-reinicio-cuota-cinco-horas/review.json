@@ -1,0 +1,12 @@
+{
+  "candidate": "0afe7890e3911ec34e27a746365cf259df427e97973a52e814687c7faa93156a",
+  "findings": [
+    {
+      "description": "Se reforzaron las aserciones textuales sobre segundos, zona local y marcas inválidas.",
+      "blocking": true,
+      "resolved": true
+    }
+  ],
+  "qa_coverage": "7cf231ee0206fdb054f9cbdda6c6f8da1369133b3602bc2e6be883ae7ad38de8",
+  "qa_notes": "QA contrastó los seis escenarios con las instrucciones y los IDs de la suite. Las pruebas verifican texto de la skill. La conversión de zona y la presentación en una apertura real dependen de Codex y se revisaron mediante lectura, sin prueba automática de conversación."
+}

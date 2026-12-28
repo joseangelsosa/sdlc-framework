@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Eliminar el aviso habitual sobre modelos sin verificar.",
+    "alcance": "Mensajes de actividad, instrucciones SDLC, documentación y pruebas. Sin publicación ni despliegue.",
+    "actores": "Persona usuaria, sesión principal y agentes especializados.",
+    "reglas": "Mostrar la fase en curso; conservar el estado técnico y comunicar toda diferencia acreditada con el configurado y el solicitado cuando consten, o con la política si ambos faltan. Se conserva el anuncio del modelo de las delegaciones.",
+    "datos": "Identidad de fase y registros worklog con modelo configurado, solicitado y efectivo.",
+    "excepciones": "Sin evidencia del modelo efectivo se conserva el estado técnico sin aviso habitual.",
+    "escenarios": "Inicio de fase, invocación, diferencia acreditada, ausencia de evidencia y fin de actividad.",
+    "fuentes": "Petición de la persona, especificación continuity, política model-policy y código activity.py."
+  },
+  "preguntas": []
+}

@@ -1,0 +1,7 @@
+{
+  "change": "hora-reinicio-cuota-cinco-horas",
+  "number": 1,
+  "reason": "Reforzar las pruebas textuales de unidades, zona horaria y valores inválidos señaladas en revisión.",
+  "candidate": "51d3366d6f1e8117f6aae69f3ec783c0e5f1b804ca2936b01376f4fae97b5076",
+  "date": "2026-12-28T10:30:00.355585+00:00"
+}

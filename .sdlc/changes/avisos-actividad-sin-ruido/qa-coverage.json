@@ -1,0 +1,74 @@
+{
+  "refinement": "732b1425c8da068a0a773446fe5155a92076b3ce02a753161fe2a07ad9dccfbe",
+  "scenarios": {
+    "continuity::Actividad de agentes::Primera fase funcional": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_close_activity.CloseActivityTests.test_first_phase_identity_before_openspec_and_principal_worklog"
+        }
+      ]
+    },
+    "continuity::Actividad de agentes::Inicio de agente": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_close_activity.CloseActivityTests.test_effective_model_compares_requested_and_configured"
+        },
+        {
+          "check": "unit",
+          "id": "test_close_activity.CloseActivityTests.test_profile_and_observed_model"
+        }
+      ]
+    },
+    "continuity::Actividad de agentes::Modelo diferente": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_close_activity.CloseActivityTests.test_effective_model_compares_requested_and_configured"
+        },
+        {
+          "check": "unit",
+          "id": "test_close_activity.CloseActivityTests.test_effective_model_uses_policy_when_profile_has_no_model"
+        },
+        {
+          "check": "unit",
+          "id": "test_close_activity.CloseActivityTests.test_profile_and_observed_model"
+        }
+      ]
+    },
+    "continuity::Actividad de agentes::Modelo efectivo desconocido": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_close_activity.CloseActivityTests.test_first_phase_identity_before_openspec_and_principal_worklog"
+        },
+        {
+          "check": "unit",
+          "id": "test_close_activity.CloseActivityTests.test_profile_and_observed_model"
+        }
+      ]
+    },
+    "continuity::Actividad de agentes::Fin de agente": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_close_activity.CloseActivityTests.test_first_phase_identity_before_openspec_and_principal_worklog"
+        },
+        {
+          "check": "unit",
+          "id": "test_close_activity.CloseActivityTests.test_effective_model_uses_policy_when_profile_has_no_model"
+        },
+        {
+          "check": "unit",
+          "id": "test_close_activity.CloseActivityTests.test_profile_and_observed_model"
+        }
+      ]
+    }
+  }
+}

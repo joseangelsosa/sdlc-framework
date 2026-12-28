@@ -95,11 +95,11 @@ def phase_identity(root, agent, phase):
     if profile is None:
         raise ValueError("Perfil de agente desconocido: " + agent)
     model = profile["model"]
-    status = "Modelo efectivo sin verificar."
-    label = f"Modelo configurado: {model}." if model else "Modelo configurado sin identificar."
+    message = (f"{phase.capitalize()} en curso." if agent == "principal"
+               else f"Agente {agent} · {phase}.")
     return {"agent": agent, "phase": phase, "profile_model": model, "effective_model": None,
             "model_status": "unverified", "design_patterns": project_preferences(root).get("design_patterns"),
-            "message": f"Agente {agent} · {phase}. {label} {status}"}
+            "message": message}
 
 
 def policy_report(root):
@@ -180,9 +180,11 @@ def record_event(root, change, event, agent=None, phase=None, run=None, runtime_
         entry["status"] = status
     else:
         raise ValueError("Evento de actividad inválido.")
-    expected = entry.get("requested_model") or entry.get("profile_model") or entry.get("policy_model")
+    expected = {value for value in (entry.get("requested_model"), entry.get("profile_model")) if value}
+    if not expected and entry.get("policy_model"):
+        expected.add(entry["policy_model"])
     model_status = ("unverified" if not effective_model else "observed" if not expected
-                    else "match" if expected == effective_model else "mismatch")
+                    else "match" if expected == {effective_model} else "mismatch")
     policy = model_policy(root)
     policy_allowed = effective_model in policy["allowed_models"] if effective_model and policy else None
     entry.update({"change": change, "event": event, "date": datetime.now(timezone.utc).isoformat(),

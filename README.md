@@ -209,15 +209,15 @@ La incorporación y `$sync` revisan las decisiones guardadas en `.sdlc/project.j
 
 La política versionada en `tools/sdlc/model-policy.json` recomienda GPT-6 Luna para coordinar e implementar desde la sesión principal, GPT-6.1 Terra para análisis habitual y revisión técnica, y GPT-6.2 Sol para análisis funcional crítico y QA. Astra queda excluido. Sync conserva las elecciones válidas del proyecto y pide las asignaciones pendientes. Si cambias el modelo principal, abre un hilo nuevo para que Codex pueda cargar la selección.
 
-Al iniciar una especificación nueva, el mensaje de apertura indica la cuota restante de Codex en la ventana de 5 horas y la semanal. Si la sesión no puede consultar alguna ventana, la indica como no disponible y sigue con la definición.
+Al iniciar una especificación nueva, el mensaje de apertura indica la cuota restante de Codex en la ventana de 5 horas y la semanal. Cuando Codex facilita un reinicio válido de 5 h y se conoce la zona local, el aviso incluye la hora en esa zona y la fecha si es otro día. La cuota semanal se muestra sin hora de reinicio. Si la sesión no puede consultar alguna ventana, la indica como no disponible y sigue con la definición.
 
 Ejecuta `python3 -B tools/sdlc/sdlc.py agents --change ID --check-policy` para contrastar las asignaciones del proyecto con los perfiles Codex. El registro comprueba que las solicitudes de modelo correspondan a la asignación del agente. Codex puede aplicar ajustes externos al proyecto. Estas utilidades requieren Python 3.11 o posterior.
 
 ## Actividad de agentes en Codex
 
-`python3 -B tools/sdlc/sdlc.py phase-identity --phase definición` muestra agente, fase y modelo configurado antes de que exista un cambio OpenSpec. La sesión principal anuncia cada fase y los agentes delegados. Registra el inicio con `worklog --change ID --event start --agent NOMBRE --phase FASE` y añade `--runtime-id` y `--requested-model` cuando estén disponibles. Usa el identificador `run` devuelto para registrar el fin con `worklog --change ID --event end --run RUN --status completed` o con el estado `failed` o `cancelled`. Consulta el historial con `worklog --change ID`.
+`python3 -B tools/sdlc/sdlc.py phase-identity --phase definición` devuelve la fase y los datos técnicos del modelo antes de que exista un cambio OpenSpec. El mensaje habitual omite el estado del modelo sin verificar. La sesión principal anuncia cada fase y los agentes delegados. Registra el inicio con `worklog --change ID --event start --agent NOMBRE --phase FASE` y añade `--runtime-id` y `--requested-model` cuando estén disponibles. Usa el identificador `run` devuelto para registrar el fin con `worklog --change ID --event end --run RUN --status completed` o con el estado `failed` o `cancelled`. Consulta el historial con `worklog --change ID`.
 
-El registro identifica el modelo efectivo cuando el entorno aporta evidencia mediante `--effective-model`, `--runtime-id` y `--evidence`. Si los metadatos son insuficientes, la interfaz indica que el modelo efectivo está sin verificar.
+El registro identifica el modelo efectivo cuando el entorno aporta evidencia mediante `--effective-model`, `--runtime-id` y `--evidence`. Si los metadatos son insuficientes, el registro técnico conserva el estado sin verificar, que se omite en los avisos habituales. Las discrepancias acreditadas se comunican.
 
 La utilidad devuelve código 1 ante condiciones pendientes y 2 ante registros inválidos. Los registros locales presuponen un entorno de confianza.
 

@@ -1,0 +1,12 @@
+{
+  "candidate": "0afe7890e3911ec34e27a746365cf259df427e97973a52e814687c7faa93156a",
+  "findings": [
+    {
+      "description": "La identidad principal se conserva en datos técnicos y el aviso muestra solo la fase. Se alineó la referencia de política en la skill y se repitió la suite sobre la candidata estable.",
+      "blocking": true,
+      "resolved": true
+    }
+  ],
+  "qa_coverage": "ea172b6831c555dcfe135af19db8b952debefdd1ca0bf0bc4194cfee53285bf3",
+  "qa_notes": "Revisión de QA y principal. Las pruebas unitarias verifican mensajes de identidad, campos y discrepancias con evidencia sintética. Se contrastaron manualmente las instrucciones de inicio, comunicación de discrepancias y fin en la skill. Los anuncios conversacionales de un proveedor real no se prueban automáticamente. Se revisó la incorporación del reinicio de cuota en la misma skill y se repitió la suite sobre la candidata conjunta."
+}

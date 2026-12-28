@@ -32,27 +32,27 @@ El framework SHALL mantener desactivados los hooks hasta su habilitación autori
 
 ### Requirement: Actividad de agentes
 
-El framework SHALL comunicar en la conversación y registrar la actividad desde definición para la sesión principal y desde el inicio para cada agente especializado. SHALL distinguir modelo configurado, solicitado y efectivo.
+El framework SHALL comunicar y registrar la actividad principal y especializada desde su inicio. SHALL conservar los modelos configurado, solicitado y efectivo según la evidencia disponible. Los avisos habituales omiten la falta de verificación y comunican diferencias acreditadas con el modelo configurado o solicitado, o con la política si ambos faltan.
 
 #### Scenario: Primera fase funcional
 
 - **WHEN** comienza definición incluso antes de crear OpenSpec
-- **THEN** se identifica agente, fase y modelo configurado o conocido, se indica si el modelo efectivo está verificado y se registra la actividad en cuanto exista el cambio
+- **THEN** el aviso muestra solo la fase en curso sin advertir de la falta de evidencia del modelo, se conserva el agente y el modelo configurado en los datos técnicos y se registra la actividad en cuanto exista el cambio
 
 #### Scenario: Inicio de agente
 
 - **WHEN** Codex inicia un agente especializado
-- **THEN** anuncia agente, tarea y modelo solicitado o heredado y registra la invocación con su identificador cuando esté disponible
+- **THEN** se comunica su agente, tarea y modelo solicitado o heredado y se registra la invocación con el identificador del entorno cuando esté disponible
 
 #### Scenario: Modelo diferente
 
-- **WHEN** los metadatos de ejecución acreditan un modelo para la invocación
-- **THEN** se registra ese modelo y se señalan diferencias con la configuración
+- **WHEN** los metadatos de ejecución acreditan una diferencia con cualquiera de los modelos de referencia
+- **THEN** se registra ese modelo y se comunica toda diferencia con cualquiera de los modelos de referencia
 
 #### Scenario: Modelo efectivo desconocido
 
 - **WHEN** faltan metadatos suficientes
-- **THEN** el aviso y el registro dejan el modelo efectivo sin verificar
+- **THEN** el registro mantiene el modelo efectivo sin verificar y el aviso habitual omite ese estado
 
 #### Scenario: Fin de agente
 

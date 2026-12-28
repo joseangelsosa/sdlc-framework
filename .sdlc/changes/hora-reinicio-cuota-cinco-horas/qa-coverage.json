@@ -1,0 +1,59 @@
+{
+  "refinement": "09acec345014e4c46f0304b6ed0fdd125d8d6aca25682822231a47ed8b94974a",
+  "scenarios": {
+    "spec-workflow::Cuota restante al iniciar una especificación::Ventanas de cuota disponibles": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_skills.SpecOpeningGuidanceTests.test_reports_both_remaining_codex_windows_at_opening"
+        }
+      ]
+    },
+    "spec-workflow::Cuota restante al iniciar una especificación::Reinicio de cinco horas disponible": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_skills.SpecOpeningGuidanceTests.test_reports_local_reset_only_for_five_hour_window"
+        }
+      ]
+    },
+    "spec-workflow::Cuota restante al iniciar una especificación::Reinicio sin dato válido": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_skills.SpecOpeningGuidanceTests.test_invalid_reset_is_omitted_and_missing_percentage_is_reported"
+        }
+      ]
+    },
+    "spec-workflow::Cuota restante al iniciar una especificación::Reinicio disponible sin porcentaje": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_skills.SpecOpeningGuidanceTests.test_invalid_reset_is_omitted_and_missing_percentage_is_reported"
+        }
+      ]
+    },
+    "spec-workflow::Cuota restante al iniciar una especificación::Cuota parcial o no disponible": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_skills.SpecOpeningGuidanceTests.test_missing_quota_is_nonblocking_and_private"
+        }
+      ]
+    },
+    "spec-workflow::Cuota restante al iniciar una especificación::Reanudación de una especificación": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_skills.SpecOpeningGuidanceTests.test_resuming_does_not_repeat_opening_quota_notice"
+        }
+      ]
+    }
+  }
+}

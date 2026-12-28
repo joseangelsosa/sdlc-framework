@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Mostrar cuándo se reinicia la cuota de 5 h en el aviso inicial.",
+    "alcance": "Instrucciones del aviso inicial, documentación y pruebas. Sin cambios en cuota semanal ni publicación.",
+    "actores": "Persona usuaria y sesión principal de Codex.",
+    "reglas": "Usar resetsAt futuro en segundos de la ventana de 300 minutos y mostrar hora local con zona identificada. Incluir fecha si no es hoy. Mostrar reinicio válido aunque falte el porcentaje. Mantener el aviso semanal sin reinicio.",
+    "datos": "Porcentaje consumido, duración, marca Unix resetsAt y zona horaria local disponible.",
+    "excepciones": "Si falta la marca o la zona, omitir la hora sin bloquear. No guardar datos de cuenta.",
+    "escenarios": "Cuotas disponibles, reinicio válido o ausente, cuota parcial y reanudación.",
+    "fuentes": "Petición de la persona, respuesta de get_usage_limits y especificación spec-workflow. Nivel minor por añadir información compatible."
+  },
+  "preguntas": []
+}
