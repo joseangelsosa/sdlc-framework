@@ -1,9 +1,21 @@
 ---
 name: sdlc
-description: Dirige un cambio de software desde una necesidad hasta su cierre usando las fases del framework y OpenSpec.
+description: Usa esta skill para cualquier cambio del proyecto, incluidos ajustes pequeños de código, documentación o configuración. Dirige las fases del framework y OpenSpec hasta el cierre.
 ---
 
 # Entrada al ciclo SDLC
+
+## Comprobación de versión al iniciar
+
+Al comenzar una tarea, la primera skill SDLC ejecuta desde la raíz `python3 -B tools/sdlc/sync.py ensure`. Hazlo una vez por tarea, también si se invoca directamente una fase. La autorización del proyecto para este flujo permite aplicar automáticamente un plan completo sin conflictos ni preguntas pendientes.
+
+Comunica la versión instalada o actualizada. Si se aplicó una actualización, vuelve a leer las instrucciones de la skill y de la fase antes de continuar. Si el origen no está disponible y existe un registro válido, informa de que no se pudo comprobar la versión y continúa con la instalada. Si hay conflictos, falta configuración o no existe un registro verificable, informa del bloqueo y usa `sync` para resolverlo. Si cambió la configuración del modelo de Codex, puede ser necesario abrir un hilo nuevo.
+
+## Uso obligatorio
+
+Dirige todo cambio del proyecto mediante OpenSpec y las fases SDLC, incluidos ajustes pequeños de código, documentación o configuración. No decidas omitir el framework por el tamaño o la importancia aparente. Ajusta el detalle de los artefactos al alcance y registra las decisiones y evidencias en `.sdlc/changes/ID/`.
+
+Si consideras que un cambio concreto debe quedar fuera del flujo, presenta su alcance, la omisión propuesta y el motivo. Espera autorización expresa de la persona y registra su respuesta, alcance y motivo en `.sdlc/` antes de actuar fuera del flujo. Sin autorización expresa, sigue el SDLC. Una respuesta ambigua o el silencio no autorizan la omisión y una excepción no cubre cambios posteriores. Commit, publicación y despliegue conservan sus autorizaciones específicas.
 
 En los proyectos consumidores del framework, mantén las personalizaciones fuera de los componentes gestionados por sync, incluidos los archivos de las skills SDLC. Consulta `tools/sdlc/framework-manifest.json` y el registro `.sdlc/framework.lock.json` para identificar esos archivos. No los edites para adaptar el flujo a un proyecto concreto. Las modificaciones locales pueden provocar conflictos y perderse al sustituir el componente durante una actualización. Registra las reglas propias en el `AGENTS.md` del proyecto o en una skill propia con nombre distinto y archivos ajenos al inventario gestionado. Las mejoras generales del framework deben realizarse en su repositorio de origen para distribuirlas mediante sync.
 

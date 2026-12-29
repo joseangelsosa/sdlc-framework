@@ -426,6 +426,41 @@ def apply(root, source, adopt, approval, answers=None):
     return {"action": "installed", "version": plan["version"], "commit": plan["commit"]}
 
 
+def ensure(root, source=None):
+    """Comprueba y aplica una actualización autorizada por la entrada SDLC."""
+    root = Path(root).resolve()
+    lock = read_lock(root)
+    project = safe_path(root, PROJECT)
+    settings = json.loads(project.read_bytes()) if project.exists() else {}
+    if not lock and isinstance(settings, dict) and settings.get("framework_development") is True:
+        commit = git("rev-parse", "HEAD", cwd=root).decode().strip()
+        tags = git("tag", "--points-at", "HEAD", cwd=root).decode().splitlines()
+        return {"action": "development", "version": publication_semver.latest(tags), "commit": commit}
+    try:
+        plan = make_plan(root, source)
+    except ValueError as exc:
+        if lock and str(exc).startswith(("Git falló en ls-remote ", "Git falló en fetch ")):
+            return {"action": "unavailable", "version": lock["version"], "commit": lock["commit"],
+                    "message": "No se pudo consultar el origen. Se conserva la versión instalada."}
+        raise
+    if lock and lock["version"]:
+        installed = publication_semver.parse(lock["version"])
+        target = publication_semver.parse(plan["version"])
+        if target and target < installed:
+            raise ValueError("El origen ofrece una versión anterior a la instalada.")
+        if plan["version"] == lock["version"] and plan["commit"] != lock["commit"]:
+            raise ValueError("El tag de la versión instalada cambió de commit.")
+    if plan.get("conflicts"):
+        raise ValueError("La sincronización requiere resolver conflictos: " + ", ".join(plan["conflicts"]))
+    if plan.get("configuration", {}).get("questions") or plan["action"] == "configure":
+        raise ValueError("La sincronización requiere completar la configuración mediante sync.")
+    if plan["action"] == "current":
+        return {key: plan[key] for key in ("action", "version", "commit")}
+    if not plan.get("approval"):
+        raise ValueError("El plan de sincronización está incompleto.")
+    return apply(root, source, None, plan["approval"])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", default=".")
@@ -434,6 +469,7 @@ def main():
     parser.add_argument("--answers", type=Path, help="Archivo JSON de respuestas por clave de configuración")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("plan")
+    commands.add_parser("ensure", help="Comprueba y aplica actualizaciones al iniciar SDLC")
     apply_parser = commands.add_parser("apply")
     apply_parser.add_argument("--approve", required=True, help="Huella del plan autorizado")
     args = parser.parse_args()
@@ -441,8 +477,13 @@ def main():
         answers = json.loads(args.answers.read_bytes()) if args.answers else None
         if args.answers and not isinstance(answers, dict):
             raise ValueError("Las respuestas deben ser un objeto JSON.")
-        result = (make_plan(args.root, args.source, args.adopt, answers) if args.command == "plan"
-                  else apply(args.root, args.source, args.adopt, args.approve, answers))
+        if args.command == "ensure":
+            if args.adopt or args.answers:
+                raise ValueError("La adopción y las respuestas requieren un plan explícito.")
+            result = ensure(args.root, args.source)
+        else:
+            result = (make_plan(args.root, args.source, args.adopt, answers) if args.command == "plan"
+                      else apply(args.root, args.source, args.adopt, args.approve, answers))
         print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
     except (ValueError, OSError, TypeError, KeyError) as exc:
         print(json.dumps({"error": str(exc)}, ensure_ascii=False), file=sys.stderr)

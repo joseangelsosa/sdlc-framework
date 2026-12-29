@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "framework_development": true,
   "responsibility_mode": "single",
   "max_correction_cycles": 2,
   "checks": [

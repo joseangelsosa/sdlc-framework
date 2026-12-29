@@ -117,7 +117,7 @@ Abre un chat nuevo de Codex en la misma carpeta. Empieza el mensaje con `$sdlc` 
 
 > $sdlc Añade un saludo que acepte un nombre. Si escribo «Ana», el resultado debe ser «Hola, Ana». Compruébalo con una prueba.
 
-Codex te ayudará a concretar la petición y te mostrará cómo comprobar el resultado antes de aceptarlo. Cuando quieras actualizar el framework, escribe `$sync` en Codex desde la carpeta del proyecto. [Guía de sincronización](docs/sync.md).
+Codex te ayudará a concretar la petición y te mostrará cómo comprobar el resultado antes de aceptarlo. Al iniciar SDLC se comprueba y actualiza automáticamente el framework cuando no hay conflictos ni decisiones pendientes. Usa `$sync` para resolverlos o sincronizar manualmente. [Guía de sincronización](docs/sync.md).
 
 ## Referencia técnica
 
@@ -140,6 +140,8 @@ Para comprobar la utilidad en el repositorio del framework, ejecuta desde su ra�
     python3 -B -m unittest discover -s tools/sdlc/tests -v
 
 En un proyecto de destino, configura .sdlc/project.json con los comandos reales de comprobación y sus plazos. Desde Codex, usa $sdlc junto con la petición. El modo predeterminado asigna todas las responsabilidades a una persona.
+
+Todo cambio sigue OpenSpec y las fases SDLC, incluidos ajustes pequeños de código, documentación o configuración. Para omitir el flujo en un cambio concreto se requiere autorización expresa de la persona y registrar la decisión en `.sdlc/`. El tamaño o la importancia aparente no autorizan excepciones.
 
 Los hooks permanecen desactivados. La utilidad registra comprobaciones y huellas de candidata. Las decisiones de alcance y aceptación se conservan en el resumen del cambio y se verifican durante el procedimiento.
 

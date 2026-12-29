@@ -8,6 +8,35 @@ SKILLS = ("sdlc", "sdlc-definir", "sdlc-planificar", "sdlc-implementar", "sdlc-r
 
 
 class SkillStructureTests(unittest.TestCase):
+    def test_sdlc_entry_checks_version_for_direct_phases(self):
+        entry = (ROOT / ".agents/skills/sdlc/SKILL.md").read_text()
+        self.assertIn("tools/sdlc/sync.py ensure", entry)
+        self.assertIn("una vez por tarea", entry)
+        self.assertIn("vuelve a leer las instrucciones", entry)
+        for phase in ("definir", "planificar", "implementar", "revisar",
+                      "revisar-funcional", "cerrar", "publicar"):
+            with self.subTest(phase=phase):
+                guidance = (ROOT / f".agents/skills/sdlc-{phase}/SKILL.md").read_text()
+                self.assertIn("primera skill SDLC de la tarea", guidance)
+                self.assertIn("comprobación de versión indicada en `sdlc`", guidance)
+
+    def test_all_changes_require_sdlc_and_explicit_exceptions(self):
+        manifest = json.loads((ROOT / "tools/sdlc/framework-manifest.json").read_text())
+        entry = ".agents/skills/sdlc/SKILL.md"
+        self.assertIn(entry, manifest["files"])
+        guidance = (ROOT / entry).read_text()
+        self.assertIn("Usa esta skill para cualquier cambio del proyecto", guidance.split("---", 2)[1])
+        for phrase in ("todo cambio del proyecto", "No decidas omitir el framework",
+                       "Espera autorización expresa", "registra su respuesta, alcance y motivo",
+                       "Una respuesta ambigua o el silencio no autorizan la omisión"):
+            self.assertIn(phrase, guidance)
+        for path in ("AGENTS.md", ".agents/skills/sdlc-definir/SKILL.md",
+                     ".agents/skills/sdlc-implementar/SKILL.md", "README.md", "docs/sync.md"):
+            with self.subTest(path=path):
+                content = (ROOT / path).read_text()
+                self.assertIn("autorización expresa", content)
+                self.assertIn(".sdlc/", content)
+
     def test_expected_skill_headers(self):
         for name in SKILLS:
             with self.subTest(skill=name):

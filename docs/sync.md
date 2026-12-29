@@ -1,5 +1,11 @@
 # Sincronización del framework
 
+## Actualización automática al iniciar SDLC
+
+La primera skill SDLC de cada tarea ejecuta `python3 -B tools/sdlc/sync.py ensure` desde la raíz. Consulta la versión estable del origen registrado y aplica las actualizaciones sin conflictos ni decisiones pendientes. Al instalar, crea o actualiza `.sdlc/framework.lock.json` con la versión, el commit y las huellas verificadas.
+
+Si hay modificaciones locales en conflicto o faltan decisiones de configuración, la actualización se detiene y la skill `$sync` guía su resolución. Una instalación anterior sin origen verificable requiere adopción. Si el origen no está disponible y existe un registro válido, se informa y se puede continuar con la versión instalada. El repositorio de desarrollo del framework se identifica mediante `framework_development` en su configuración y conserva su árbol de trabajo.
+
 La skill `$sync` consulta los tags estables del repositorio Git de origen. El registro `.sdlc/framework.lock.json` conserva el origen, el tag, el commit y las huellas de los archivos gestionados. El manifiesto distribuido delimita los destinos permitidos.
 
 ## Uso
@@ -73,6 +79,10 @@ Cuando la utilidad todavía no existe en el proyecto, ejecútala desde la copia 
 ## Límites
 
 Solo se gestionan rutas del manifiesto permitidas por la utilidad. El código de aplicación, AGENTS.md, OpenSpec y los registros históricos quedan fuera de la sincronización. En el archivo de preferencias SDLC se conservan las claves ajenas a las decisiones confirmadas. Las plantillas de hooks permanecen inactivas. No se instalan dependencias ni se crean commits, tags o publicaciones.
+
+La skill de entrada distribuida exige usar OpenSpec y las fases SDLC para todos los cambios. Si el proyecto propone omitir el flujo para un cambio concreto, necesita autorización expresa de la persona y debe registrar la decisión en `.sdlc/` antes de la omisión. El tamaño del cambio no concede permiso.
+
+Al incorporar el framework, incluye esta regla en el `AGENTS.md` del proyecto para que se aplique desde la recepción de cualquier petición. Conserva las instrucciones propias del proyecto y presenta el ajuste a la persona para su autorización.
 
 En un proyecto consumidor, mantén las adaptaciones particulares fuera de los componentes gestionados por sync, incluidas las skills SDLC. Consulta `tools/sdlc/framework-manifest.json` y `.sdlc/framework.lock.json` para identificar las rutas gestionadas. Las modificaciones locales pueden provocar conflictos y perderse al sustituir el componente durante una actualización.
 

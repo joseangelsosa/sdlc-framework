@@ -1,0 +1,7 @@
+{
+  "change": "exigir-sdlc-para-todo-cambio",
+  "number": 1,
+  "reason": "Alinear la instrucción de implementación con la autorización expresa y su registro en .sdlc tras el fallo de la comprobación de skills.",
+  "candidate": "88a2798606e33935ee5dd53e5b9513b8eb2d513b3ca17374ba4fd7b04ee55ac8",
+  "date": "2026-12-29T18:00:37.341952+00:00"
+}

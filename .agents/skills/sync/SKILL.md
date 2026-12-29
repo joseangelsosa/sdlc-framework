@@ -5,6 +5,8 @@ description: Inicializa, adopta y sincroniza los componentes del Framework SDLC 
 
 # Sincronizar el Framework SDLC
 
+La entrada SDLC ejecuta `sync.py ensure` al comenzar una tarea. Esta operación aplica automáticamente planes completos sin conflictos según la autorización del proyecto. Usa esta skill para resolver conflictos, adopciones o decisiones pendientes y para sincronizaciones manuales.
+
 En los proyectos consumidores del framework, mantén las personalizaciones fuera de los componentes gestionados por sync, incluidos los archivos de las skills SDLC. Consulta `tools/sdlc/framework-manifest.json` y el registro `.sdlc/framework.lock.json` para identificar esos archivos. No los edites para adaptar el flujo a un proyecto concreto. Las modificaciones locales pueden provocar conflictos y perderse al sustituir el componente durante una actualización. Registra las reglas propias en el `AGENTS.md` del proyecto o en una skill propia con nombre distinto y archivos ajenos al inventario gestionado. Las mejoras generales del framework deben realizarse en su repositorio de origen para distribuirlas mediante sync.
 
 Al informar del resultado de la incorporación, adopción o actualización, recuerda esta regla al proyecto consumidor.

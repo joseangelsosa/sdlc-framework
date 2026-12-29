@@ -1,0 +1,13 @@
+{
+  "huella": "2c7637d4e08ee381bb429a9286de0a07d586c73b282e83b786e41dc211a0ccc2",
+  "revisor": "sesión principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "La petición cubre todos los cambios y los artefactos incluyen la entrada distribuida y la adopción.",
+    "reglas": "La excepción exige autorización expresa para un cambio concreto y registro previo; las reglas de commit se mantienen.",
+    "escenarios": "Se contemplan cambios pequeños, propuesta de excepción, autorización y ausencia de autorización.",
+    "excepciones": "Una respuesta ambigua o el silencio mantienen el flujo; la autorización no se extiende a otros cambios.",
+    "coherencia": "La ficha, el delta y las tareas coinciden en la regla y en su verificación."
+  }
+}

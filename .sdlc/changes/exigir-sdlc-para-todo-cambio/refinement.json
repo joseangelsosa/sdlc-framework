@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Impedir que la sesión omita unilateralmente el SDLC por considerar pequeño o poco importante un cambio.",
+    "alcance": "Todos los cambios del proyecto, incluidos código, documentación y configuración; instrucciones distribuidas y guía de adopción. Sin publicación ni despliegue.",
+    "actores": "Persona usuaria y sesión principal que dirige el cambio.",
+    "reglas": "Todo cambio sigue OpenSpec y las fases SDLC. La persona puede autorizar expresamente una excepción concreta; la sesión registra alcance, motivo y respuesta antes de omitir el flujo.",
+    "datos": "Identificador del cambio, alcance de la excepción, motivo y respuesta humana en .sdlc.",
+    "excepciones": "Una autorización no cubre cambios posteriores. El silencio o una respuesta ambigua no autorizan la omisión. Commit y publicación mantienen sus permisos propios.",
+    "escenarios": "Cambio pequeño, propuesta de excepción, autorización registrada y ausencia de autorización.",
+    "fuentes": "Petición de la persona, AGENTS.md, skill sdlc y especificación spec-workflow."
+  },
+  "preguntas": []
+}

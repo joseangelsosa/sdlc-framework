@@ -85,6 +85,64 @@ class SyncTests(unittest.TestCase):
             self.assertEqual(self.plan()["action"], "current")
         self.assertEqual(before, (self.project / sync.LOCK).stat().st_mtime_ns)
 
+    def test_ensure_creates_record_and_updates_without_rewriting_current(self):
+        first = sync.ensure(self.project, self.source)
+        self.assertEqual(first["version"], "v1.0.0")
+        lock_path = self.project / sync.LOCK
+        before = lock_path.stat().st_mtime_ns
+        self.assertEqual(sync.ensure(self.project, self.source)["action"], "current")
+        self.assertEqual(lock_path.stat().st_mtime_ns, before)
+        self.update_source()
+        self.assertEqual(sync.ensure(self.project, self.source)["version"], "v1.1.0")
+        self.assertEqual(sync.read_lock(self.project)["version"], "v1.1.0")
+        self.assertEqual((self.project / self.component).read_text(), "two")
+
+    def test_ensure_preserves_conflicts_and_unregistered_files(self):
+        self.write(self.project, self.component, "local")
+        with self.assertRaisesRegex(ValueError, "conflictos"):
+            sync.ensure(self.project, self.source)
+        self.assertFalse((self.project / sync.LOCK).exists())
+        self.write(self.project, self.component, "one")
+        sync.ensure(self.project, self.source)
+        self.write(self.project, self.component, "local")
+        self.update_source()
+        with self.assertRaisesRegex(ValueError, "conflictos"):
+            sync.ensure(self.project, self.source)
+        self.assertEqual((self.project / self.component).read_text(), "local")
+        self.assertEqual(sync.read_lock(self.project)["version"], "v1.0.0")
+
+    def test_ensure_requires_configuration_and_handles_offline(self):
+        self.publish_settings_release()
+        with self.assertRaisesRegex(ValueError, "configuración"):
+            sync.ensure(self.project, self.source)
+        self.assertFalse((self.project / sync.LOCK).exists())
+        self.apply_settings(self.plan(answers=self.initial_answers()), self.initial_answers())
+        with patch.object(sync, "make_plan", side_effect=ValueError("Git falló en ls-remote (código 1).")):
+            result = sync.ensure(self.project, self.source)
+        self.assertEqual(result["action"], "unavailable")
+        self.assertEqual(result["version"], "v2.0.0")
+
+    def test_ensure_rejects_moved_tags_and_downgrades(self):
+        sync.ensure(self.project, self.source)
+        lock = sync.read_lock(self.project)
+        for version, commit in (("v1.0.0", "a" * 40), ("v0.9.0", "b" * 40)):
+            with self.subTest(version=version), patch.object(sync, "make_plan", return_value={
+                "version": version, "commit": commit, "action": "update"
+            }):
+                with self.assertRaises(ValueError):
+                    sync.ensure(self.project, self.source)
+        self.assertEqual(sync.read_lock(self.project), lock)
+
+    def test_ensure_leaves_framework_development_tree_untouched(self):
+        self.write(self.project, sync.PROJECT, json.dumps({"schema_version": 1, "framework_development": True}))
+        subprocess.run(["git", "init", "-q", str(self.project)], check=True)
+        subprocess.run(["git", "-C", str(self.project), "-c", "user.name=Test",
+                        "-c", "user.email=test@example.com", "-c", "core.hooksPath=" + os.devnull,
+                        "commit", "--allow-empty", "-qm", "source"], check=True)
+        with patch.object(sync, "make_plan", side_effect=AssertionError("unexpected sync")):
+            self.assertEqual(sync.ensure(self.project)["action"], "development")
+        self.assertFalse((self.project / sync.LOCK).exists())
+
     def publish_settings_release(self, version="v2.0.0", *, without_functional_analyst=False):
         framework = Path(__file__).resolve().parents[3]
         manifest = json.loads((framework / sync.MANIFEST).read_text())

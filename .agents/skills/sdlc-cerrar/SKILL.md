@@ -5,6 +5,8 @@ description: Cierra un cambio OpenSpec aceptado y conserva sus resultados y deci
 
 # Cerrar el cambio
 
+Si esta es la primera skill SDLC de la tarea, ejecuta la comprobación de versión indicada en `sdlc` antes de cerrar.
+
 1. Identifica el cambio y la versión aceptada. Comprueba que la decisión humana corresponde a esa versión y que no hay cambios relevantes posteriores.
 2. Ejecuta python3 tools/sdlc/sdlc.py ensure-checks --change ID. Esta operación ejecuta sin preguntar las comprobaciones configuradas que falten o estén desactualizadas y conserva sus resultados. Si falla, revisa el resultado y vuelve a implementación para corregirlo según el presupuesto. Si hay una ejecución sin conciliar, inspecciona sus efectos y concíliala antes de repetir. Consulta también tareas y hallazgos.
 3. Valida el cambio con OpenSpec. Sincroniza las especificaciones y archiva mediante las operaciones nativas disponibles.

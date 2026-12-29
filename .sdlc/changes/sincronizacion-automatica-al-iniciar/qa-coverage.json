@@ -1,0 +1,36 @@
+{
+  "refinement": "09a51017ce4f6947f0f26c6e0ca88e1d069b7780cf7d99e93719fd50a18049a1",
+  "scenarios": {
+    "framework-sync::Sincronización automática al iniciar SDLC::Versión nueva": {
+      "decisions": [],
+      "tests": [
+        {"check": "unit", "id": "test_sync.SyncTests.test_ensure_creates_record_and_updates_without_rewriting_current"},
+        {"check": "unit", "id": "test_skills.SkillStructureTests.test_sdlc_entry_checks_version_for_direct_phases"}
+      ]
+    },
+    "framework-sync::Sincronización automática al iniciar SDLC::Versión actual": {
+      "decisions": [],
+      "tests": [{"check": "unit", "id": "test_sync.SyncTests.test_ensure_creates_record_and_updates_without_rewriting_current"}]
+    },
+    "framework-sync::Sincronización automática al iniciar SDLC::Instalación sin registro": {
+      "decisions": [],
+      "tests": [{"check": "unit", "id": "test_sync.SyncTests.test_ensure_creates_record_and_updates_without_rewriting_current"}]
+    },
+    "framework-sync::Sincronización automática al iniciar SDLC::Conflicto o configuración pendiente": {
+      "decisions": [],
+      "tests": [
+        {"check": "unit", "id": "test_sync.SyncTests.test_ensure_preserves_conflicts_and_unregistered_files"},
+        {"check": "unit", "id": "test_sync.SyncTests.test_ensure_requires_configuration_and_handles_offline"},
+        {"check": "unit", "id": "test_sync.SyncTests.test_ensure_rejects_moved_tags_and_downgrades"}
+      ]
+    },
+    "framework-sync::Sincronización automática al iniciar SDLC::Origen no disponible": {
+      "decisions": [],
+      "tests": [{"check": "unit", "id": "test_sync.SyncTests.test_ensure_requires_configuration_and_handles_offline"}]
+    },
+    "framework-sync::Sincronización automática al iniciar SDLC::Repositorio de origen": {
+      "decisions": [],
+      "tests": [{"check": "unit", "id": "test_sync.SyncTests.test_ensure_leaves_framework_development_tree_untouched"}]
+    }
+  }
+}

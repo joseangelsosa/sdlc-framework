@@ -5,6 +5,8 @@ description: Revisa una candidata contra los requisitos OpenSpec y los resultado
 
 # Revisar el cambio
 
+Si esta es la primera skill SDLC de la tarea, ejecuta la comprobación de versión indicada en `sdlc` antes de revisar.
+
 Contrasta la ficha funcional y las decisiones con los escenarios implementados. El gate comprueba que la revisión funcional previa siga vigente.
 
 Delega la revisión de la matriz de cobertura en `sdlc-qa` cuando el perfil esté disponible y coincida con la asignación del proyecto. Registra en `qa-coverage.json` las referencias de cada escenario y decisión crítica, y en `review.json` la huella de la matriz y las notas de revisión de la ficha. Comprueba que las aserciones cubran las reglas y excepciones. Si faltan escenarios o pruebas, registra un hallazgo bloqueante.

@@ -5,6 +5,10 @@ description: Genera código y pruebas para el hito revisado funcionalmente.
 
 # Implementar el hito
 
+Si esta es la primera skill SDLC de la tarea, ejecuta la comprobación de versión indicada en `sdlc` antes de implementar.
+
+Antes de construir cualquier cambio, aunque sea pequeño, comprueba que sigue el flujo SDLC. Omitirlo requiere autorización expresa para ese cambio, registrada en `.sdlc/`. Consulta la decisión y su alcance según `sdlc`.
+
 En los proyectos consumidores del framework, mantén las personalizaciones fuera de los componentes gestionados por sync, incluidos los archivos de las skills SDLC. Consulta `tools/sdlc/framework-manifest.json` y el registro `.sdlc/framework.lock.json` para identificar esos archivos. No los edites para adaptar el flujo a un proyecto concreto. Las modificaciones locales pueden provocar conflictos y perderse al sustituir el componente durante una actualización. Registra las reglas propias en el `AGENTS.md` del proyecto o en una skill propia con nombre distinto y archivos ajenos al inventario gestionado. Las mejoras generales del framework deben realizarse en su repositorio de origen para distribuirlas mediante sync.
 
 Antes de modificar código ejecuta python3 tools/sdlc/sdlc.py refinement --change ID --require-review. Si bloquea, vuelve a definición o planificación y resuelve las dudas antes de construir. Si cambian los artefactos, repite la revisión funcional.

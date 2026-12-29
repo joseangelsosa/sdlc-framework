@@ -5,6 +5,8 @@ description: Prepara y revisa los artefactos OpenSpec antes de construir.
 
 # Planificar el cambio
 
+Si esta es la primera skill SDLC de la tarea, ejecuta la comprobación de versión indicada en `sdlc` antes de planificar.
+
 1. Identifica el cambio pertinente y consulta OpenSpec. Crea el cambio mediante la CLI si hace falta. Prepara proposal, design, deltas de requisitos y tasks vinculadas a escenarios observables y verificaciones.
 2. Ejecuta la validación estructural de OpenSpec y corrige los errores. Conserva la ficha y las preguntas en .sdlc/changes/ID/refinement.json con version 4.
 3. Usa sdlc-revisar-funcional para realizar una segunda lectura funcional de proposal, design, specs y tasks frente a la petición, ficha y fuentes. Comprueba alcance, reglas, escenarios, excepciones y coherencia. Busca contradicciones, omisiones y decisiones de negocio implícitas. Registra evidencia concreta por dimensión.

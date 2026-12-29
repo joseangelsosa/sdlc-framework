@@ -5,6 +5,10 @@ description: Analiza la necesidad y resuelve las dudas funcionales antes de prep
 
 # Definir el cambio
 
+Si esta es la primera skill SDLC de la tarea, ejecuta la comprobación de versión indicada en `sdlc` antes de definir.
+
+Aplica la regla de uso obligatorio de `sdlc` a cualquier cambio. La valoración de tamaño o importancia permite ajustar el detalle de la ficha, pero omitir el flujo requiere autorización expresa para ese cambio y su registro previo en `.sdlc/`.
+
 1. Lee la petición, las instrucciones, las especificaciones y el código pertinente. Prepara una ficha con objetivo, alcance y exclusiones, actores, reglas, datos, excepciones, escenarios y fuentes.
 2. Contrasta cada duda con las fuentes. Registra las reglas confirmadas y su origen. Pregunta por las decisiones funcionales que las fuentes no resuelvan y que afecten al comportamiento o a la aceptación.
 3. Agrupa las preguntas independientes. Ofrece opciones y una recomendación fundamentada cuando proceda; la opción recomendada termina en (recomendado) y aparece primero. Usa el selector interactivo de Codex según sdlc y admite texto libre desde el selector. Registra preguntas, motivo, opciones, recomendación y respuestas reales.

@@ -1,0 +1,13 @@
+{
+  "huella": "09a51017ce4f6947f0f26c6e0ca88e1d069b7780cf7d99e93719fd50a18049a1",
+  "revisor": "sesión principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "La entrada SDLC comprueba y actualiza la instalación del consumidor al comenzar cada tarea.",
+    "reglas": "Se reutilizan el origen y la huella del plan verificado; la petición autoriza la aplicación automática cuando no hay conflictos ni decisiones pendientes.",
+    "escenarios": "Se contemplan versión nueva, actual, instalación verificable, conflictos, configuración, fallo remoto y repositorio de origen.",
+    "excepciones": "La falta de conexión conserva la versión registrada. Una instalación sin origen verificable requiere resolver su adopción.",
+    "coherencia": "El diseño conserva el inventario permitido y los controles de sync. La documentación y las fases directas describirán la misma entrada."
+  }
+}

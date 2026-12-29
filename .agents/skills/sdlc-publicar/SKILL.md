@@ -5,6 +5,8 @@ description: Prepara y ejecuta una publicación Git opcional después del cierre
 
 # Publicación Git
 
+Si esta es la primera skill SDLC de la tarea, ejecuta la comprobación de versión indicada en `sdlc` antes de preparar la publicación.
+
 1. Actúa solo ante una petición explícita de publicación. Lee AGENTS.md, la configuración y el cierre del cambio indicado. La publicación del propio framework requiere autorización específica independiente.
 2. Desde la raíz ejecuta `python3 tools/sdlc/publication.py plan --change ID --message "Mensaje"`. Si falta cierre, autenticación o hay conflictos, informa y detente.
 3. Presenta destino, visibilidad, rama, archivos, exclusiones, acciones y huella del plan. Revisa con la persona los archivos y posibles secretos. Los detectores tienen límites.

@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Actualizar automáticamente el framework al iniciar SDLC para evitar que la persona tenga que recordar sync.",
+    "alcance": "Entrada SDLC y fases directas, utilidad sync, registro de versión, documentación y pruebas. Sin publicación ni despliegue.",
+    "actores": "Persona usuaria, sesión principal y utilidad sync.",
+    "reglas": "La primera skill de cada tarea comprueba la última versión estable y aplica planes completos sin conflictos. La petición autoriza esta sincronización automática.",
+    "datos": "Origen, versión, commit y huellas en .sdlc/framework.lock.json; configuración del proyecto.",
+    "excepciones": "Se preservan conflictos y preguntas pendientes. Sin conexión se informa y se puede continuar con un registro válido. El repositorio de origen conserva su árbol de desarrollo.",
+    "escenarios": "Actualización, versión actual, registro inicial verificable, conflicto, configuración pendiente, fallo remoto y repositorio de origen.",
+    "fuentes": "Petición de la persona, skill sync, sync.py y especificación framework-sync."
+  },
+  "preguntas": []
+}

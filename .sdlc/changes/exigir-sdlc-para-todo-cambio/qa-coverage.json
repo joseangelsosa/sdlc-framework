@@ -1,0 +1,21 @@
+{
+  "refinement": "2c7637d4e08ee381bb429a9286de0a07d586c73b282e83b786e41dc211a0ccc2",
+  "scenarios": {
+    "spec-workflow::Uso obligatorio del flujo SDLC::Cambio pequeño": {
+      "decisions": [],
+      "tests": [{"check": "unit", "id": "test_skills.SkillStructureTests.test_all_changes_require_sdlc_and_explicit_exceptions"}]
+    },
+    "spec-workflow::Uso obligatorio del flujo SDLC::Excepción propuesta": {
+      "decisions": [],
+      "tests": [{"check": "unit", "id": "test_skills.SkillStructureTests.test_all_changes_require_sdlc_and_explicit_exceptions"}]
+    },
+    "spec-workflow::Uso obligatorio del flujo SDLC::Autorización registrada": {
+      "decisions": [],
+      "tests": [{"check": "unit", "id": "test_skills.SkillStructureTests.test_all_changes_require_sdlc_and_explicit_exceptions"}]
+    },
+    "spec-workflow::Uso obligatorio del flujo SDLC::Sin autorización": {
+      "decisions": [],
+      "tests": [{"check": "unit", "id": "test_skills.SkillStructureTests.test_all_changes_require_sdlc_and_explicit_exceptions"}]
+    }
+  }
+}

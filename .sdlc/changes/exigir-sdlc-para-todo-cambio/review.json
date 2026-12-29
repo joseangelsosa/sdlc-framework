@@ -1,0 +1,6 @@
+{
+  "candidate": "68af1a9da62345ae317c6f2d3f8384afe0d71042d4d77e3040f1f0a6dcdd3cce",
+  "findings": [],
+  "qa_coverage": "1ec2861120cc5d7df43cad06081f0968c1e228b4a1d9a13baed92d7073314e33",
+  "qa_notes": "La sesión principal contrastó los cuatro escenarios con la prueba de instrucciones distribuidas y locales. La prueba comprueba la presencia de la regla, la autorización y el registro; la lectura del contenido confirma que el silencio no autoriza y que la excepción se limita al cambio. No se simula la conducta de un agente externo."
+}

@@ -5,6 +5,8 @@ description: Revisa los artefactos OpenSpec antes de construir y detecta dudas f
 
 # Revisor funcional
 
+Si esta es la primera skill SDLC de la tarea, ejecuta la comprobación de versión indicada en `sdlc` antes de revisar.
+
 Selecciona el perfil según la política de `sdlc`. Delega el análisis de decisiones sobre reglas de negocio, compatibilidad del contrato o criterios de aceptación críticos en `sdlc-analista-funcional`. Usa `sdlc-revisor` para el análisis habitual. La sesión principal contrasta los resultados y conserva la revisión y las decisiones de la persona.
 
 1. Lee la petición original, la ficha, las fuentes y los artefactos proposal, design, specs y tasks. Realiza una lectura funcional completa antes de implementar.

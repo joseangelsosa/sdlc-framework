@@ -1,0 +1,6 @@
+{
+  "candidate": "5d6de083ea6410501b9705589ed37672a841ceebe6a6737868aa1e1ed2bbd0ea",
+  "findings": [],
+  "qa_coverage": "0f6ebdeec5f1db2cda5782ac4c9dd93f7e93d3ae369424790354588c7d1000cf",
+  "qa_notes": "La sesión principal contrastó los escenarios con las pruebas de sync y las instrucciones de cada fase. Las pruebas usan repositorios Git temporales para comprobar instalación, actualización, conflictos y preservación. La falta de conexión y los cambios de tag se simulan. Las instrucciones de invocación se comprueban por estructura."
+}
