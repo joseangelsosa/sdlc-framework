@@ -9,6 +9,8 @@ description: Usa esta skill para cualquier cambio del proyecto, incluidos ajuste
 
 Al comenzar una tarea, la primera skill SDLC ejecuta desde la raíz `python3 -B tools/sdlc/sync.py ensure`. Hazlo una vez por tarea, también si se invoca directamente una fase. La autorización del proyecto para este flujo permite aplicar automáticamente un plan completo sin conflictos ni preguntas pendientes.
 
+Si el resultado incluye `visor_update`, comunica las versiones anterior y nueva, las rutas afectadas y si la skill está habilitada.
+
 Comunica la versión instalada o actualizada. Si se aplicó una actualización, vuelve a leer las instrucciones de la skill y de la fase antes de continuar. Si el origen no está disponible y existe un registro válido, informa de que no se pudo comprobar la versión y continúa con la instalada. Si hay conflictos, falta configuración o no existe un registro verificable, informa del bloqueo y usa `sync` para resolverlo. Si cambió la configuración del modelo de Codex, puede ser necesario abrir un hilo nuevo.
 
 ## Uso obligatorio

@@ -1,0 +1,7 @@
+{
+  "change": "integrar-ver-prueba-en-directo",
+  "number": 1,
+  "reason": "La verificación temporal no obtuvo aprobación del plan de migración. Revisar la configuración de la fixture y resultados de las pruebas.",
+  "candidate": "80e2beb32a5caad260ffadd436e3f914e6d756df571dd1344a0c7c2a79b177b5",
+  "date": "2026-12-29T18:45:45.762543+00:00"
+}

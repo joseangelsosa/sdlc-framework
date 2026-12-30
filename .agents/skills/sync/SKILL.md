@@ -20,6 +20,8 @@ Al informar del resultado de la incorporación, adopción o actualización, recu
 
 No actives hooks, instales dependencias ni ejecutes commits, publicaciones o despliegues.
 
+Comunica `visor_update` cuando aparezca en el plan o en el resultado de `ensure`. Sync instala la skill del visor por defecto. Usa `--visor disable` antes de `plan` para excluirla y conserva la opción al aplicar. `--visor enable` revierte la exclusión. Después de actualizar desde un sync anterior a esta integración, ejecuta `sync.py ensure` con la utilidad nueva para completar la migración si queda pendiente. Consulta `$sdlc-framework-update` para el diagnóstico y los conflictos.
+
 Para completar una migración hecha con una utilidad anterior, vuelve a ejecutar sync con la utilidad nueva. Si cambió el modelo principal, informa que un nuevo hilo de Codex puede ser necesario para cargarlo.
 
 ## Versionado semántico

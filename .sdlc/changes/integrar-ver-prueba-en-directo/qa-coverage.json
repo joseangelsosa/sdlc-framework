@@ -1,0 +1,144 @@
+{
+  "refinement": "39e56d59f776723b619d30fa68a54f3096370f9e22a9b91793058d5da0f633a1",
+  "scenarios": {
+    "framework-sync::Actualización de la skill opcional::Copia manual sin activación": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_visor_skill.VisorTests.test_update_active_content_and_preserve_manual_copy"
+        }
+      ]
+    },
+    "framework-sync::Actualización de la skill opcional::Instalación manual o modificada": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_visor_skill.VisorTests.test_modified_managed_skill_blocks_update_and_removal"
+        }
+      ]
+    },
+    "framework-sync::Actualización de la skill opcional::Migración desde v1.11.0": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_visor_skill.VisorTests.test_legacy_lock_recovers_bundled_version_after_old_sync"
+        }
+      ]
+    },
+    "framework-sync::Actualización de la skill opcional::Nueva entrega con visor activo": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_visor_skill.VisorTests.test_active_update_replaces_only_verified_copy"
+        }
+      ]
+    },
+    "framework-sync::Actualización de la skill opcional::Nueva entrega sin activación": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_visor_skill.VisorTests.test_legacy_lock_recovers_bundled_version_after_old_sync"
+        }
+      ]
+    },
+    "framework-sync::Actualización de la skill opcional::Plan obsoleto": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_visor_skill.VisorTests.test_valid_plan_becomes_stale_after_selection_changes"
+        }
+      ]
+    },
+    "framework-sync::Actualización de la skill opcional::Versión nueva con bytes iguales": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_visor_skill.VisorTests.test_update_notice_for_enabled_disabled_and_identical_bytes"
+        }
+      ]
+    },
+    "visor-skill::Activación opcional::Activación y retirada": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_visor_skill.VisorTests.test_optional_enable_disable_and_preserve_neighbors"
+        }
+      ]
+    },
+    "visor-skill::Activación opcional::Consumidor sin visor": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_visor_skill.VisorTests.test_optional_enable_disable_and_preserve_neighbors"
+        }
+      ]
+    },
+    "visor-skill::Actualización sin efectos externos::Sincronización de una skill activa": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_visor_skill.VisorTests.test_sync_never_executes_cli"
+        }
+      ]
+    },
+    "visor-skill::Compatibilidad de la CLI::CLI ausente o incompatible": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_visor_skill.DoctorTests.test_contract_and_private_serve"
+        }
+      ]
+    },
+    "visor-skill::Compatibilidad de la CLI::Diagnóstico compatible": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_visor_skill.DoctorTests.test_contract_and_private_serve"
+        }
+      ]
+    },
+    "visor-skill::Procedencia verificable::Importación fijada": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_visor_skill.VisorTests.test_import_pinned_git_source"
+        }
+      ]
+    },
+    "visor-skill::Activación opcional::Instalación mediante sync": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_visor_skill.VisorTests.test_optional_enable_disable_and_preserve_neighbors"
+        }
+      ]
+    },
+    "visor-skill::Compatibilidad de la CLI::Primera ejecución sin Tailscale preparado": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_visor_skill.VisorTests.test_official_skill_checks_doctor_on_every_use"
+        },
+        {
+          "check": "unit",
+          "id": "test_visor_skill.DoctorTests.test_contract_and_private_serve"
+        }
+      ]
+    }
+  }
+}

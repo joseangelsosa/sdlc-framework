@@ -1,0 +1,20 @@
+{
+  "migration_from": "v1.11.0",
+  "migration": "passed",
+  "optional_enable_disable": "passed",
+  "default_installation": "passed after legacy sync using new ensure",
+  "legacy_lock_version_notice": "passed",
+  "notice_next_release": "synthetic fixture",
+  "official_cli_source": "v0.1.0",
+  "official_commit": "10dccb8fd608920bc467fd8880f74c791810fa7f",
+  "cli_build": "TypeScript oficial verificado por blob y convertido con Node 26",
+  "contract": 1,
+  "doctor": "passed",
+  "framework_doctor": "passed",
+  "list": "passed",
+  "tailscale": "simulated",
+  "missing_tailscale": "detected",
+  "missing_serve": "detected",
+  "video_sessions": 0,
+  "limitations": "No se verificó la configuración real de Tailscale en un Mac ni el paquete binario publicado."
+}

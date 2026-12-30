@@ -4,6 +4,8 @@ Describe en Codex qué quieres cambiar en tu proyecto. El framework te ayuda a d
 
 [Instalar el framework](#instalar-en-un-proyecto-nuevo) · [Escribir tu primera petición](#4-prueba-tu-primera-petición) · [Referencia técnica](#referencia-técnica)
 
+La [guía del visor de pruebas](docs/visor-skill.md) explica cómo habilitar su skill opcional.
+
 ## Instalar en un proyecto nuevo
 
 El framework se instala dentro de la carpeta de tu proyecto. Tu proyecto conserva su propio historial de Git y, si ya está en GitHub, su conexión con ese repositorio.

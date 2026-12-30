@@ -4,6 +4,7 @@
     ".agents/skills/sdlc-cerrar/SKILL.md",
     ".agents/skills/sdlc-definir/SKILL.md",
     ".agents/skills/sdlc-implementar/SKILL.md",
+    ".agents/skills/sdlc-framework-update/SKILL.md",
     ".agents/skills/sdlc-planificar/SKILL.md",
     ".agents/skills/sdlc-publicar/SKILL.md",
     ".agents/skills/sdlc-revisar/SKILL.md",
@@ -19,12 +20,15 @@
     "tools/sdlc/model-policy.json",
     "tools/sdlc/activity.py",
     "tools/sdlc/hook.py",
+    "tools/sdlc/import_visor.py",
     "tools/sdlc/project_settings.py",
     "tools/sdlc/publication.py",
     "tools/sdlc/publication_github.py",
     "tools/sdlc/publication_semver.py",
     "tools/sdlc/sdlc.py",
     "tools/sdlc/sync.py",
-    "tools/sdlc/unittest_adapter.py"
+    "tools/sdlc/unittest_adapter.py",
+    "tools/sdlc/visor_bundle.py",
+    "tools/sdlc/visor_support.py"
   ]
 }

@@ -16,6 +16,7 @@ import tomllib
 import publication_semver
 from activity import model_paths, parse_policy
 from project_settings import COMPONENT, PATH as PROJECT, POLICY, configure_model_files, resolve
+import visor_support
 
 SOURCE = "https://github.com/joseangelsosa/sdlc-framework.git"
 MANIFEST = "tools/sdlc/framework-manifest.json"
@@ -193,9 +194,76 @@ def model_conflicts(root, policy, choices, replacing=()):
     return conflicts
 
 
-def make_plan(root, source=None, adopt=None, answers=None, *, write_payloads=None):
+def visor_plan(root, previous, files, selection, target, observed, operations):
+    """Gestiona la copia activa por separado del inventario obligatorio."""
+    old = (previous or {}).get("visor", {})
+    if not isinstance(old, dict):
+        raise ValueError("Registro del visor inválido.")
+    # El sync anterior puede haber instalado el paquete sin registrar la selección.
+    if not old and previous and visor_support.BUNDLE in previous["files"]:
+        path = safe_path(root, visor_support.BUNDLE)
+        if not path.is_file() or digest(path.read_bytes()) != previous["files"][visor_support.BUNDLE]:
+            raise ValueError("El paquete anterior del visor difiere del registro. Restaura su copia verificada.")
+        prior_bundle, _ = visor_support.read_bundle(path.read_bytes())
+        observed[visor_support.BUNDLE] = previous["files"][visor_support.BUNDLE]
+        old = {"enabled": False, "bundle": prior_bundle, "installed_sha256": None}
+    enabled = old.get("enabled", False)
+    if type(enabled) is not bool:
+        raise ValueError("Selección del visor inválida.")
+    old_bundle = old.get("bundle")
+    if old_bundle is not None:
+        visor_support.validate_metadata(old_bundle)
+    installed = old.get("installed_sha256")
+    if enabled and (not old_bundle or installed != old_bundle["sha256"]):
+        raise ValueError("Registro de la skill del visor inválido.")
+    new_bundle, content = (visor_support.read_bundle(files[visor_support.BUNDLE])
+                           if visor_support.BUNDLE in files else (None, None))
+    if old_bundle:
+        if not new_bundle:
+            raise ValueError("La entrega retiraría la procedencia del visor. Revisa la migración.")
+        version = lambda meta: tuple(map(int, meta["version"][1:].split(".")))
+        if version(new_bundle) < version(old_bundle) or (version(new_bundle) == version(old_bundle)
+                                                         and new_bundle != old_bundle):
+            raise ValueError("La versión fijada del visor retrocede o cambió de procedencia.")
+    has_selection = previous is not None and "visor" in previous
+    wanted = (enabled if has_selection else new_bundle is not None) if selection is None else selection == "enable"
+    if wanted and new_bundle is None:
+        raise ValueError("La entrega no incluye la skill del visor.")
+    if not old_bundle and enabled:
+        raise ValueError("Falta la procedencia de la skill instalada.")
+    if new_bundle is None and old_bundle is None and selection is None:
+        return None, []
+    conflicts = []
+    path = visor_support.SKILL
+    if enabled or wanted:
+        current = local_hash(root, path)
+        observed[path] = current
+        if (enabled and current != installed) or (not enabled and current is not None):
+            conflicts.append(path)
+        elif wanted and current != new_bundle["sha256"]:
+            operations.append({"path": path, "action": "write"})
+            files[path] = content
+        elif enabled and not wanted:
+            operations.append({"path": path, "action": "delete"})
+    target["visor"] = {"enabled": wanted, "bundle": new_bundle,
+                       "installed_sha256": new_bundle["sha256"] if wanted else None}
+    old_version = old_bundle["version"] if old_bundle else None
+    new_version = new_bundle["version"] if new_bundle else None
+    notice = None
+    if old_bundle != new_bundle or wanted != enabled:
+        notice = {"previous_version": old_version, "new_version": new_version,
+                  "enabled": wanted, "affected_files": [path],
+                  "writes_active_skill": any(op["path"] == path for op in operations)}
+    return notice, conflicts
+
+
+def make_plan(root, source=None, adopt=None, answers=None, *, visor=None, write_payloads=None):
     root = Path(root).resolve()
     lock = read_lock(root)
+    if visor not in (None, "enable", "disable"):
+        raise ValueError("Selección del visor inválida.")
+    if adopt and visor is not None:
+        raise ValueError("La selección del visor requiere un plan posterior a la adopción.")
     if lock and source and source != lock["source"]:
         raise ValueError("El origen difiere del registro instalado.")
     source = valid_source(source or (lock["source"] if lock else SOURCE))
@@ -232,7 +300,8 @@ def make_plan(root, source=None, adopt=None, answers=None, *, write_payloads=Non
     else:
         version, advertised = latest(source)
         same_release = lock and lock["version"] == version and lock["commit"] == advertised
-        if same_release:
+        visor_migration = bool(lock and visor_support.BUNDLE in lock["files"] and "visor" not in lock)
+        if same_release and visor is None and not visor_migration:
             result = {"action": "current", "version": version, "commit": advertised}
             if COMPONENT not in lock["files"]:
                 if answers:
@@ -283,6 +352,8 @@ def make_plan(root, source=None, adopt=None, answers=None, *, write_payloads=Non
                     continue
                 if new != old:
                     operations.append({"path": name, "action": "delete" if new is None else "write"})
+            visor_notice, visor_conflicts = visor_plan(root, lock, files, visor, target, observed, operations)
+            conflicts = sorted(set(conflicts) | set(visor_conflicts))
             if configuration and not configuration["questions"]:
                 replacing = {op["path"] for op in operations if op["action"] == "write"}
                 conflicts = sorted(set(conflicts) | set(model_conflicts(root, policy, configuration["models"], replacing)))
@@ -306,6 +377,12 @@ def make_plan(root, source=None, adopt=None, answers=None, *, write_payloads=Non
                     "version": version, "commit": tree.commit, "previous": lock,
                     "conflicts": conflicts, "observed": observed, "operations": operations,
                     "lock": target, "notes": notes}
+            if visor_notice:
+                plan["visor_update"] = visor_notice
+            if visor_conflicts:
+                plan["visor_conflict_help"] = ("Conserva una copia de la skill local fuera de esta ruta. "
+                                               "Mueve la personalización a una skill propia con otro nombre, "
+                                               "restaura la copia oficial si estaba gestionada y vuelve a planificar.")
             if configuration is not None:
                 plan["configuration"] = configuration
                 if configuration["questions"]:
@@ -332,10 +409,10 @@ def replace(path, data):
             os.unlink(temporary)
 
 
-def apply(root, source, adopt, approval, answers=None):
+def apply(root, source, adopt, approval, answers=None, *, visor=None):
     root = Path(root).resolve()
     payloads = {}
-    plan = make_plan(root, source, adopt, answers, write_payloads=payloads)
+    plan = make_plan(root, source, adopt, answers, visor=visor, write_payloads=payloads)
     if plan["action"] == "current":
         raise ValueError("La instalación ya está actualizada.")
     if plan.get("configuration", {}).get("questions"):
@@ -345,6 +422,8 @@ def apply(root, source, adopt, approval, answers=None):
     if not approval or plan.get("approval") != approval:
         raise ValueError("Autorización ausente o plan obsoleto. Consulta un nuevo plan.")
     desired = dict(plan["lock"]["files"])
+    if plan["lock"].get("visor", {}).get("enabled"):
+        desired[visor_support.SKILL] = plan["lock"]["visor"]["installed_sha256"]
     if "project_hash" in plan.get("configuration", {}):
         desired[PROJECT] = plan["configuration"]["project_hash"]
     backups = {}
@@ -423,7 +502,10 @@ def apply(root, source, adopt, approval, answers=None):
     finally:
         if recovery and not keep_recovery:
             shutil.rmtree(recovery, ignore_errors=True)
-    return {"action": "installed", "version": plan["version"], "commit": plan["commit"]}
+    result = {"action": "installed", "version": plan["version"], "commit": plan["commit"]}
+    if "visor_update" in plan:
+        result["visor_update"] = plan["visor_update"]
+    return result
 
 
 def ensure(root, source=None):
@@ -452,7 +534,10 @@ def ensure(root, source=None):
             raise ValueError("El tag de la versión instalada cambió de commit.")
     if plan.get("conflicts"):
         raise ValueError("La sincronización requiere resolver conflictos: " + ", ".join(plan["conflicts"]))
-    if plan.get("configuration", {}).get("questions") or plan["action"] == "configure":
+    visor_migration = (plan["action"] == "configure" and "visor_update" in plan
+                       and all(op["path"] == visor_support.SKILL for op in plan["operations"])
+                       and plan["lock"].get("models") == (plan.get("previous") or {}).get("models"))
+    if plan.get("configuration", {}).get("questions") or (plan["action"] == "configure" and not visor_migration):
         raise ValueError("La sincronización requiere completar la configuración mediante sync.")
     if plan["action"] == "current":
         return {key: plan[key] for key in ("action", "version", "commit")}
@@ -467,6 +552,7 @@ def main():
     parser.add_argument("--source", help="Repositorio Git de origen")
     parser.add_argument("--adopt", help="SHA completo de una instalación anterior")
     parser.add_argument("--answers", type=Path, help="Archivo JSON de respuestas por clave de configuración")
+    parser.add_argument("--visor", choices=("enable", "disable"), help="Cambiar la gestión opcional de la skill del visor")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("plan")
     commands.add_parser("ensure", help="Comprueba y aplica actualizaciones al iniciar SDLC")
@@ -478,12 +564,12 @@ def main():
         if args.answers and not isinstance(answers, dict):
             raise ValueError("Las respuestas deben ser un objeto JSON.")
         if args.command == "ensure":
-            if args.adopt or args.answers:
+            if args.adopt or args.answers or args.visor:
                 raise ValueError("La adopción y las respuestas requieren un plan explícito.")
             result = ensure(args.root, args.source)
         else:
-            result = (make_plan(args.root, args.source, args.adopt, answers) if args.command == "plan"
-                      else apply(args.root, args.source, args.adopt, args.approve, answers))
+            result = (make_plan(args.root, args.source, args.adopt, answers, visor=args.visor) if args.command == "plan"
+                      else apply(args.root, args.source, args.adopt, args.approve, answers, visor=args.visor))
         print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
     except (ValueError, OSError, TypeError, KeyError) as exc:
         print(json.dumps({"error": str(exc)}, ensure_ascii=False), file=sys.stderr)

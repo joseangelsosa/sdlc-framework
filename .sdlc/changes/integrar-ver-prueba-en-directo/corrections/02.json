@@ -1,0 +1,7 @@
+{
+  "change": "integrar-ver-prueba-en-directo",
+  "number": 2,
+  "reason": "La revisión detectó pérdida de procedencia al migrar con el sync anterior y faltan pruebas de actualización activa, importación y planes obsoletos.",
+  "candidate": "80e2beb32a5caad260ffadd436e3f914e6d756df571dd1344a0c7c2a79b177b5",
+  "date": "2026-12-29T18:47:15.911071+00:00"
+}

@@ -1,0 +1,17 @@
+{
+  "candidate": "7049f633004568cac8a694cfe36ac4435fcb043abe72fe001c14483d5f7791cf",
+  "findings": [
+    {
+      "description": "La migración con sync v1.11 podía omitir la versión anterior del visor. Se recupera el paquete previo tras verificar su huella y se cubre la siguiente entrega sin activación.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "Se añadieron pruebas de importación, actualización activa y rechazo de huellas obsoletas tras la revisión QA.",
+      "blocking": false,
+      "resolved": true
+    }
+  ],
+  "qa_coverage": "813945fddf2f7538b9e12b8077f891fc4bf52564518be3adf5d6e05a88c7a558",
+  "qa_notes": "La revisión contrasta los escenarios con pruebas identificadas. El consumidor temporal verifica la instalación tras migrar y el diagnóstico de la CLI oficial con Tailscale ausente o sin Serve. Las instrucciones oficiales consultan doctor en cada uso."
+}

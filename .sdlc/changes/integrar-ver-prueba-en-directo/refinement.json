@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Distribuir la skill oficial fijada y permitir su gestión opcional mediante la actualización del framework.",
+    "alcance": "Importación reproducible, sync y su entrada sdlc-framework-update, registro opcional, diagnóstico explícito, documentación y pruebas con consumidor temporal. Sin visor ni CLI en el núcleo; sin commit, push ni publicación.",
+    "actores": "Persona responsable del consumidor, mantenimiento del framework y sesión Codex.",
+    "reglas": "Sync instala la skill por defecto y conserva la exclusión si el proyecto la deshabilita. Sync compara huellas y comunica versiones y rutas. La fuente oficial fija tag y commit. La CLI y Tailscale se preparan manualmente en cada Mac.",
+    "datos": "Procedencia v0.1.0, commit 10dccb8fd608920bc467fd8880f74c791810fa7f, contrato 1 y SHA-256 del archivo; selección y huella de la skill activa en el lock.",
+    "excepciones": "Las copias manuales y modificadas se conservan; una colisión bloquea la operación afectada. La actualización no ejecuta la CLI ni altera la red. La skill comprueba Tailscale y Serve en su primer uso y comunica requisitos pendientes. Un aviso anterior a una entrega del framework requiere un mecanismo adicional.",
+    "escenarios": "Activación, retirada, proyecto sin visor, migración desde v1.11, cambio de versión con o sin cambio de bytes, conflictos, plan obsoleto y diagnóstico compatible o fallido.",
+    "fuentes": "Petición, AGENTS.md, framework-sync, sync.py v1.11.0, skill sync y repositorio privado oficial en el commit fijado: SKILL.md, README, integration-common.ts e integration-client.ts."
+  },
+  "preguntas": []
+}

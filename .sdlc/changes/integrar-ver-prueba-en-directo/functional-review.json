@@ -1,0 +1,13 @@
+{
+  "huella": "39e56d59f776723b619d30fa68a54f3096370f9e22a9b91793058d5da0f633a1",
+  "revisor": "principal con revisión de sdlc-analista-funcional",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Proposal y tareas limitan el cambio a skill, sync, diagnóstico y guías; CLI y visor quedan en origen.",
+    "reglas": "Design fija commit, huella, instalación por defecto y exclusión persistente; framework-sync comunica versiones y rutas.",
+    "escenarios": "Los deltas cubren instalación con sync, exclusión, migración v1.11, actualizaciones y diagnóstico de Tailscale en el primer uso.",
+    "excepciones": "Las copias manuales se conservan; las modificaciones bloquean reemplazo o retirada. Sync no ejecuta CLI ni cambia la red.",
+    "coherencia": "La instrucción posterior de la persona exige instalar al sincronizar. La ficha, propuesta, diseño, escenarios y tareas reflejan ese cambio y la migración desde v1.11."
+  }
+}
