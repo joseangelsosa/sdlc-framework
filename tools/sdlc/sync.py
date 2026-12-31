@@ -42,12 +42,32 @@ def encode(value):
     return (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode()
 
 
+class GitFailure(ValueError):
+    def __init__(self, command, returncode, reason):
+        super().__init__(f"Git falló en {command} (código {returncode}).")
+        self.reason = reason
+
+
+def git_failure_reason(stderr):
+    # Nunca se devuelve stderr, que puede contener credenciales.
+    error = stderr.decode("utf-8", errors="replace").lower()
+    if any(text in error for text in ("could not resolve host", "could not resolve proxy")):
+        return "dns"
+    if any(text in error for text in ("authentication failed", "could not read username",
+                                      "permission denied", "access denied")):
+        return "access"
+    if any(text in error for text in ("failed to connect", "network is unreachable",
+                                      "connection timed out", "connection refused")):
+        return "connection"
+    return "unknown"
+
+
 def git(*args, cwd=None):
     result = subprocess.run(["git", "-c", "core.hooksPath=" + os.devnull, *args],
                             cwd=cwd, capture_output=True)
     if result.returncode:
         # Git puede incluir credenciales en stderr.
-        raise ValueError(f"Git falló en {args[0]} (código {result.returncode}).")
+        raise GitFailure(args[0], result.returncode, git_failure_reason(result.stderr))
     return result.stdout
 
 
@@ -522,8 +542,14 @@ def ensure(root, source=None):
         plan = make_plan(root, source)
     except ValueError as exc:
         if lock and str(exc).startswith(("Git falló en ls-remote ", "Git falló en fetch ")):
+            reason = getattr(exc, "reason", "unknown")
+            detail = {
+                "dns": "No se pudo resolver el origen o su proxy. Puede existir una restricción de red de la sesión.",
+                "access": "Git rechazó el acceso al origen.",
+                "connection": "No se pudo establecer la conexión con el origen.",
+            }.get(reason, "No se pudo consultar el origen.")
             return {"action": "unavailable", "version": lock["version"], "commit": lock["commit"],
-                    "message": "No se pudo consultar el origen. Se conserva la versión instalada."}
+                    "reason": reason, "message": detail + " Se conserva la versión instalada."}
         raise
     if lock and lock["version"]:
         installed = publication_semver.parse(lock["version"])

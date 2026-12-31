@@ -122,6 +122,13 @@ class SpecOpeningGuidanceTests(unittest.TestCase):
     def setUp(self):
         self.entry = (ROOT / ".agents/skills/sdlc/SKILL.md").read_text()
 
+    def test_dns_retry_is_read_only_and_respects_permissions(self):
+        self.assertIn("una sola consulta de lectura", self.entry)
+        self.assertIn("sync.py plan", self.entry)
+        self.assertIn("Si se deniega el permiso o falla la consulta, conserva la instalación", self.entry)
+        self.assertIn("usage_notice.py", self.entry)
+        self.assertIn("comunica la salida completa", self.entry)
+
     def test_reports_both_remaining_codex_windows_at_opening(self):
         self.assertIn("`get_usage_limits`", self.entry)
         self.assertIn("En el primer mensaje funcional, indica el porcentaje restante", self.entry)

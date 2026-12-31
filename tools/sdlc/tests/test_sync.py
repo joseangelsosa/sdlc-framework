@@ -122,6 +122,33 @@ class SyncTests(unittest.TestCase):
         self.assertEqual(result["action"], "unavailable")
         self.assertEqual(result["version"], "v2.0.0")
 
+    def test_git_failures_are_classified_without_disclosing_stderr(self):
+        cases = [
+            (b"Could not resolve host: example; secret-token", "dns"),
+            (b"Authentication failed; secret-token", "access"),
+            (b"Failed to connect; secret-token", "connection"),
+            (b"unexpected error; secret-token", "unknown"),
+        ]
+        for stderr, reason in cases:
+            with self.subTest(reason=reason):
+                result = subprocess.CompletedProcess([], 128, b"", stderr)
+                with patch.object(sync.subprocess, "run", return_value=result):
+                    with self.assertRaises(sync.GitFailure) as failure:
+                        sync.git("ls-remote", "example")
+                self.assertEqual(failure.exception.reason, reason)
+                self.assertNotIn("secret-token", str(failure.exception))
+
+    def test_ensure_reports_dns_without_changing_installation(self):
+        self.publish_settings_release()
+        self.apply_settings(self.plan(answers=self.initial_answers()), self.initial_answers())
+        before = (self.project / sync.LOCK).read_bytes()
+        failure = sync.GitFailure("ls-remote", 128, "dns")
+        with patch.object(sync, "make_plan", side_effect=failure):
+            result = sync.ensure(self.project, self.source)
+        self.assertEqual(result["reason"], "dns")
+        self.assertIn("restricción", result["message"])
+        self.assertEqual((self.project / sync.LOCK).read_bytes(), before)
+
     def test_ensure_rejects_moved_tags_and_downgrades(self):
         sync.ensure(self.project, self.source)
         lock = sync.read_lock(self.project)

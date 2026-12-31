@@ -1,0 +1,13 @@
+{
+  "huella": "0623800e7445043b010a8dfb638ea27da4845fecf03ce8fc75fcc05c75f825e2",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Sync y aviso de entrada; consumidores y publicación quedan fuera.",
+    "reglas": "La categoría evita divulgar stderr. Solo se reintenta con permisos admitidos y se conserva la instalación ante fallos.",
+    "escenarios": "Los escenarios cubren resolución, reintento, denegación y marcas de reinicio válidas e inválidas.",
+    "excepciones": "La ausencia de zona o marca válida omite la hora. La cuota semanal carece de hora.",
+    "coherencia": "El diseño separa la clasificación y presentación de la ejecución y mantiene los controles de sync."
+  }
+}

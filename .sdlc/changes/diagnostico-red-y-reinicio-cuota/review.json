@@ -1,0 +1,12 @@
+{
+  "candidate": "655c1b683939f5ba541ef1c1fbdf3d173c429db2f39efe5736b62bd22aab9857",
+  "findings": [
+    {
+      "description": "La prueba inicial no preparaba una entrega con configuración. Se corrigió la fixture y se añadió una comprobación de las instrucciones de reintento.",
+      "blocking": true,
+      "resolved": true
+    }
+  ],
+  "qa_coverage": "a0fc2c6329758e1fcabebc409bea3beb3a1f82ad0528323ca4c3b81473c9b320",
+  "qa_notes": "Los escenarios de clasificación y conservación y el formato horario se prueban directamente. El reintento autorizado se contrasta mediante las instrucciones de la skill. La consulta Git de solo lectura funcionó con permisos de red en esta sesión; la sesión restringida falló por DNS."
+}

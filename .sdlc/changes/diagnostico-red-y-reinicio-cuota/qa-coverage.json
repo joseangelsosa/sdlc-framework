@@ -1,0 +1,50 @@
+{
+  "refinement": "0623800e7445043b010a8dfb638ea27da4845fecf03ce8fc75fcc05c75f825e2",
+  "scenarios": {
+    "continuity::Reinicio de cuota visible::Reinicio no disponible": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_usage_notice.UsageNoticeTests.test_invalid_or_past_reset_is_omitted"
+        }
+      ]
+    },
+    "continuity::Reinicio de cuota visible::Reinicio válido": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_usage_notice.UsageNoticeTests.test_future_reset_in_local_zone_even_without_percentage"
+        }
+      ]
+    },
+    "framework-sync::Diagnóstico de acceso al origen::Acceso denegado": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_sync.SyncTests.test_git_failures_are_classified_without_disclosing_stderr"
+        }
+      ]
+    },
+    "framework-sync::Diagnóstico de acceso al origen::Reintento autorizado": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_skills.SpecOpeningGuidanceTests.test_dns_retry_is_read_only_and_respects_permissions"
+        }
+      ]
+    },
+    "framework-sync::Diagnóstico de acceso al origen::Resolución restringida": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_sync.SyncTests.test_ensure_reports_dns_without_changing_installation"
+        }
+      ]
+    }
+  }
+}

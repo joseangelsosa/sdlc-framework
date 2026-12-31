@@ -1,0 +1,7 @@
+{
+  "change": "diagnostico-red-y-reinicio-cuota",
+  "number": 1,
+  "reason": "La fixture de diagnóstico no publicaba una versión con configuración; completar también la comprobación de las instrucciones de reintento.",
+  "candidate": "cb80e003790afdcf23dd402d1a960e41452d617670057c3208be52b0114b2f2b",
+  "date": "2026-12-30T14:06:18.177325+00:00"
+}

@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Corregir el diagnóstico de acceso al origen y recuperar el aviso de reinicio de 5 h.",
+    "alcance": "Sync, entrada SDLC, formateo de cuota y pruebas. Sin modificar consumidores ni publicar.",
+    "actores": "Sesión Codex y persona que utiliza el framework.",
+    "reglas": "Conservar la instalación si falla la consulta. Reintentar solo mediante permisos disponibles. Mostrar reinicio futuro en zona local válida.",
+    "datos": "Categoría segura de Git, porcentajes y marca Unix transitorios.",
+    "excepciones": "Permiso denegado, origen inaccesible, marca ausente o pasada y zona desconocida.",
+    "escenarios": "Resolución restringida, reintento autorizado, acceso denegado, reinicio válido e inválido.",
+    "fuentes": "Petición, AGENTS.md, framework-sync, continuity, sync.py y skill sdlc. Una consulta Git restringida falló por DNS y la consulta de lectura con red autorizada funcionó."
+  },
+  "preguntas": []
+}
