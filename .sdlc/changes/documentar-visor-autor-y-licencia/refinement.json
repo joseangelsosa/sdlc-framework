@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Explicar el visor en directo y reconocer autoría y licencia MIT.",
+    "alcance": "README y LICENSE del framework, pruebas documentales.",
+    "actores": "Usuarios del framework y creador.",
+    "reglas": "La skill comparte una pestaña web dedicada con enlace privado; requiere CLI y Tailscale privado. El autor es José Ángel Sosa, perfil joseangelsosa. Licencia MIT solicitada.",
+    "datos": "Nombre Git configurado y cuenta pública GitHub; sin correo personal.",
+    "excepciones": "No prometer compartir ventanas nativas. Mantener procedencia de componentes externos.",
+    "escenarios": "Solicitud del directo, límites y autoría/licencia.",
+    "fuentes": "Petición, README, visor_bundle.py, docs/visor-skill.md, git user.name, perfil GitHub conectado y texto MIT de OSI."
+  },
+  "preguntas": []
+}

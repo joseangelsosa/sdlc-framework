@@ -1,0 +1,13 @@
+{
+  "huella": "dc1dc684dd48110f465bbb28573b61ac6d2dc962e6ee8d58a37105b79b69d98b",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "README y LICENSE, sin modificar la skill importada ni el motor.",
+    "reglas": "El directo usa una pestaña dedicada y requiere CLI y Tailscale privado.",
+    "escenarios": "Los tres escenarios cubren solicitud, límites y autoría/licencia.",
+    "excepciones": "La skill importada conserva su procedencia y no se presume su licencia. No se incluyen datos personales adicionales.",
+    "coherencia": "La skill se instala por defecto y puede excluirse con sync. La licencia MIT se presenta para el framework."
+  }
+}

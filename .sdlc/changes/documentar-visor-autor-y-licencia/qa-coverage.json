@@ -1,0 +1,32 @@
+{
+  "refinement": "dc1dc684dd48110f465bbb28573b61ac6d2dc962e6ee8d58a37105b79b69d98b",
+  "scenarios": {
+    "framework-sync::Autoría y licencia públicas::Consultar autor y licencia": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_public_documentation.PublicDocumentationTests.test_creator_and_mit_license"
+        }
+      ]
+    },
+    "visor-skill::Guía del directo desde el móvil::Alcance del directo": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_public_documentation.PublicDocumentationTests.test_mobile_visor_guidance"
+        }
+      ]
+    },
+    "visor-skill::Guía del directo desde el móvil::Solicitar una prueba en directo": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_public_documentation.PublicDocumentationTests.test_mobile_visor_guidance"
+        }
+      ]
+    }
+  }
+}

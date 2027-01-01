@@ -1,0 +1,7 @@
+{
+  "change": "documentar-visor-autor-y-licencia",
+  "number": 1,
+  "reason": "QA detectó aserciones incompletas sobre límites del visor, enlace del autor y cláusulas MIT.",
+  "candidate": "8ae6b7dad1d5a6a836ca4af651926d1734b51a39bafe531e12191609d8e10128",
+  "date": "2027-01-01T12:44:48.212783+00:00"
+}

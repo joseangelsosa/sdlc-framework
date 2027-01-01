@@ -265,6 +265,22 @@ Para pedir un cambio, describe lo que necesitas con tus propias palabras. Por ej
 
 Codex debería seleccionar el flujo SDLC, ayudarte a concretar la petición y mostrarte cómo comprobar el resultado antes de aceptarlo. Si no reconoce la skill, pídele que revise las skills disponibles en la carpeta del proyecto. [Guía de sincronización](docs/sync.md).
 
+## Revisar interfaces desde el móvil
+
+Escribe «estoy desde el móvil» en el hilo de Codex para activar las capturas durante la implementación. Cada vez que una vista o un estado con cambios visibles esté listo para probar, Codex muestra en el hilo una captura real de la interfaz en ejecución y registra su referencia en el resumen del cambio. Si la herramienta de captura o la presentación de la imagen no están disponibles, Codex indica el motivo y facilita los pasos de revisión disponibles.
+
+Cuando vuelvas a Codex Desktop, escribe «estoy desde escritorio» en el mismo hilo. Las capturas quedan desactivadas y Codex te indica cómo abrir y probar la vista. Los hilos nuevos comienzan con las capturas desactivadas. Las comprobaciones del proyecto y la aceptación humana se mantienen en ambos casos.
+
+### Compartir una prueba web en directo
+
+La skill `ver-prueba-en-directo` permite pedir a Codex que ejecute una prueba web y te entregue un enlace privado para verla desde el móvil. Por ejemplo
+
+> Reproduce la prueba del carrito y déjame verla en directo.
+
+Sync instala la skill por defecto y permite excluirla mediante un plan autorizado. Para usarla, instala la CLI `visor-pruebas` y configura Tailscale Serve privado en el Mac que ejecuta la prueba. Sigue la [guía del visor](docs/visor-skill.md#preparar-cada-mac).
+
+El visor muestra una pestaña web dedicada. No comparte una ventana nativa, la terminal ni una pantalla existente. El enlace de invitación es privado y de un solo uso. El directo caduca a los 15 minutos. Cerrar el vídeo no acredita que la prueba haya superado sus comprobaciones.
+
 ## Referencia técnica
 
 <details>
@@ -312,12 +328,6 @@ Guarda la ficha y las preguntas en `.sdlc/changes/ID/refinement.json` con `versi
 Ejecuta `python3 tools/sdlc/sdlc.py refinement --change ID --require-review`. La salida incluye `review_fingerprint` aun cuando falte la revisión. Guarda `.sdlc/changes/ID/functional-review.json` con `huella` igual a esa huella, `revisor` identificando la sesión responsable, `resultado` igual a `sin_dudas` o `con_dudas`, `dudas` con los identificadores pendientes y `evidencias` con textos que describan la revisión de `alcance`, `reglas`, `escenarios`, `excepciones` y `coherencia`.
 
 La comprobación bloquea si faltan evidencias, quedan respuestas pendientes o cambia el contenido revisado. Marcar tareas terminadas conserva la huella; cambiar su texto requiere revisar de nuevo. La utilidad comprueba la consistencia del registro; la lectura semántica corresponde a la sesión. Los formatos anteriores siguen disponibles para consultar registros históricos; antes de construir, migra al formato 4 y realiza la revisión.
-
-## Revisar interfaces desde el móvil
-
-Escribe «estoy desde el móvil» en el hilo de Codex para activar las capturas durante la implementación. Cada vez que una vista o un estado con cambios visibles esté listo para probar, Codex muestra en el hilo una captura real de la interfaz en ejecución y registra su referencia en el resumen del cambio. Si la herramienta de captura o la presentación de la imagen no están disponibles, Codex indica el motivo y facilita los pasos de revisión disponibles.
-
-Cuando vuelvas a Codex Desktop, escribe «estoy desde escritorio» en el mismo hilo. Las capturas quedan desactivadas y Codex te indica cómo abrir y probar la vista. Los hilos nuevos comienzan con las capturas desactivadas. Las comprobaciones del proyecto y la aceptación humana se mantienen en ambos casos.
 
 ## Cobertura funcional de QA
 
@@ -410,3 +420,9 @@ Después del cierre, invoca `$sdlc-publicar` mediante una petición explícita. 
 Consulta [incorporación, adopción y uso de sync](docs/sync.md). La skill solicita autorización antes de aplicar cambios y mantiene un registro del origen instalado.
 
 </details>
+
+## Autor y licencia
+
+Creado por **José Ángel Sosa** · [GitHub](https://github.com/joseangelsosa).
+
+El Framework SDLC Agéntico es un proyecto abierto con licencia [MIT](LICENSE). Puedes usarlo, modificarlo y distribuirlo según sus términos. El contenido importado del visor conserva su procedencia y se rige por los términos de su [repositorio de origen](https://github.com/joseangelsosa/visor-pruebas-directo).

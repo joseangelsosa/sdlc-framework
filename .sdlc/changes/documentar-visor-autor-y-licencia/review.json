@@ -1,0 +1,12 @@
+{
+  "candidate": "0eb15225925d110c5826ca15a552063ddf212a9fffa8dce1c8cfb9e240553104",
+  "findings": [
+    {
+      "description": "QA identificó falsos positivos en las comprobaciones de privacidad, alcance, perfil y licencia. Se reforzaron las aserciones.",
+      "blocking": true,
+      "resolved": true
+    }
+  ],
+  "qa_coverage": "ed770510dfadb68225fa0592acfb46ff170e0314415a11b35de3d22e55a675ad",
+  "qa_notes": "Se contrastaron los tres escenarios con la guía y el bundle del visor. Las pruebas verifican la documentación y la presencia de LICENSE, sin iniciar sesiones web ni configurar Tailscale."
+}
