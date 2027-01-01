@@ -19,16 +19,132 @@ flowchart TD
 
 ### Antes de empezar
 
-Ten acceso a este repositorio en GitHub y abre una terminal. Ejecuta cada comando de la tabla. Si muestra una versión, la herramienta está disponible.
+Necesitas Git, Python 3.11 o posterior y OpenSpec. Si ya tienes las herramientas, comprueba sus versiones en la tabla. Si necesitas instalarlas o nunca has abierto una terminal, abre la sección opcional de abajo.
 
-| Herramienta | Para qué la necesitas | Cómo comprobarla |
+| Herramienta | Para qué sirve | Comprobación |
 | --- | --- | --- |
-| [Git](https://git-scm.com/downloads) | Descarga el framework y guarda el historial de tu proyecto. | `git --version` |
-| [Python 3.11 o posterior](https://www.python.org/downloads/) | Ejecuta el instalador. | `python3 --version` |
-| [OpenSpec](https://github.com/Fission-AI/OpenSpec) | Guarda lo que debe hacer cada cambio y cómo comprobarlo. | `openspec --version` |
-| Codex | Te guía en la instalación y en tu primer cambio. | Abre la aplicación. |
+| Git | Descarga el framework y guarda el historial del proyecto. | `git --version` |
+| Python | Ejecuta el instalador. | `python3 --version` en macOS/Linux o `py -3 --version` en Windows |
+| OpenSpec | Guarda lo que debe hacer cada cambio y cómo comprobarlo. | `openspec --version` o `openspec.cmd --version` en PowerShell |
+| Codex | Te guía en la instalación y en tu primera petición. | Abre la aplicación. |
 
-Si una herramienta falta, instálala antes de seguir. Si prefieres instalar el framework sin Codex, completa los pasos 1 y 2 y sigue la [guía por terminal](docs/sync.md#instalar-desde-terminal).
+<details>
+<summary>Instalar Git, Python y OpenSpec desde cero · Windows, macOS y Linux</summary>
+
+Esta guía empieza desde cero. Elige tu sistema y sigue sus pasos. Necesitas conexión a Internet. Si ya tienes una herramienta, comprueba su versión y continúa con la siguiente.
+
+#### Abrir la terminal
+
+La terminal es una ventana donde escribes instrucciones al ordenador.
+
+- **Windows** — Pulsa Inicio, escribe **PowerShell** y abre **Windows PowerShell**. No elijas «Ejecutar como administrador». También puedes abrir Terminal desde Inicio y seleccionar PowerShell.
+- **macOS** — Pulsa **⌘ + espacio**, escribe **Terminal** y pulsa Intro.
+- **Linux** — Busca **Terminal** en el menú de aplicaciones. En muchas distribuciones también funciona **Ctrl + Alt + T**.
+
+Copia solo el contenido de cada bloque de comandos. Pégalo en la terminal con **Ctrl + V** en Windows, **⌘ + V** en macOS o **Ctrl + Mayús + V** en muchas terminales Linux. Pulsa **Intro** para ejecutar. No copies el nombre del ordenador ni los símbolos que aparecen antes de escribir. Cuando una comprobación funciona, verás un número de versión, por ejemplo «git version 2…» o «Python 3.13…». Si aparece un error, revisa el apartado final antes de continuar.
+
+#### Windows
+
+1. Comprueba si tienes Git y Python con `git --version` y `py -3 --version`. Si falta alguno, instala el que necesites con los comandos siguientes, uno por uno.
+
+```powershell
+winget install --id Git.Git -e
+winget install --id Python.Python.3.13 -e
+```
+
+2. Si Windows pide permiso para instalar, revisa el nombre del programa antes de aceptar. Si `winget` no existe, instala **App Installer** desde Microsoft Store o usa los instaladores oficiales de [Git](https://git-scm.com/download/win) y [Python](https://www.python.org/downloads/windows/). En el instalador tradicional de Python, marca **Add Python to PATH** si aparece.
+3. Para instalar OpenSpec necesitas Node.js y npm. Comprueba `node --version`. Si falta o es anterior a 22.20.0, instala la versión LTS.
+
+```powershell
+winget install --id OpenJS.NodeJS.LTS -e
+```
+
+4. Cierra PowerShell y ábrelo de nuevo. Comprueba primero `openspec.cmd --version`. Si muestra 1.14.1, pasa al paso 5. Si muestra otra versión, consulta con el responsable del proyecto antes de cambiarla. Si el comando no existe, instala OpenSpec con npm.
+
+```powershell
+npm.cmd install -g @fission-ai/openspec@1.14.1
+```
+
+5. Comprueba las herramientas.
+
+```powershell
+git --version
+py -3 --version
+node --version
+openspec.cmd --version
+```
+
+Python debe mostrar 3.11 o posterior y OpenSpec debe mostrar 1.14.1. En Windows, usa `py -3` cuando una instrucción diga `python3`. En PowerShell puedes usar `openspec.cmd` si `openspec` da un error de política de ejecución.
+
+#### macOS
+
+1. Comprueba Git con `git --version`. Si aparece una ventana para instalar las herramientas de línea de comandos de Apple, acepta la instalación y espera. También puedes abrirla con
+
+```sh
+xcode-select --install
+```
+
+2. Comprueba Python con `python3 --version`. Si falta o es anterior a 3.11, abre [Python para macOS](https://www.python.org/downloads/macos/), descarga un instalador estable de Python 3.13 y ábrelo. Sigue las instrucciones del instalador. Cierra y vuelve a abrir Terminal.
+3. Para OpenSpec, continúa en **Node.js y OpenSpec en macOS y Linux**.
+
+#### Linux
+
+Estos comandos sirven para Ubuntu 24.04 o posterior y Debian 12 o posterior. En Fedora usa el bloque indicado. Si utilizas otra distribución, consulta su gestor de paquetes.
+
+Ubuntu o Debian
+
+```sh
+sudo apt update
+sudo apt install git python3 curl
+```
+
+Fedora
+
+```sh
+sudo dnf install git python3 curl
+```
+
+`sudo` puede pedir la contraseña de tu cuenta. Al escribirla no se muestran caracteres. Pulsa Intro al terminar. Comprueba `python3 --version`. Se necesita Python 3.11 o posterior. Si tu distribución ofrece una versión anterior, consulta sus instrucciones para instalar una versión más reciente sin sustituir el Python del sistema.
+
+Continúa en **Node.js y OpenSpec en macOS y Linux**.
+
+#### Node.js y OpenSpec en macOS y Linux
+
+Comprueba `node --version` y `npm --version`. Para esta ruta necesitas Node.js 22.20.0 o posterior. Si ya los tienes, pasa al último bloque. La guía recomienda esa línea compatible y mantenida. OpenSpec 1.14.1 declara un mínimo de Node 20.19.0, pero Node 20 ya terminó su soporte.
+
+Si faltan o Node es anterior a 22.20.0, puedes instalar Node con nvm. El instalador oficial de nvm descarga scripts y puede añadir una línea a la configuración de tu terminal. Consulta [las instrucciones de nvm](https://github.com/nvm-sh/nvm#installing-and-updating) antes de ejecutarlo.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
+```
+
+Cierra y abre la terminal. Si `nvm` no se reconoce, en la instalación predeterminada puedes cargarlo con `. "$HOME/.nvm/nvm.sh"`. Después instala Node 22 y comprueba su versión.
+
+```sh
+nvm install 22
+node --version
+npm --version
+```
+
+Comprueba primero `openspec --version`. Si muestra 1.14.1, ya puedes continuar. Si muestra otra versión, consulta con el responsable del proyecto antes de cambiarla. Si el comando no existe, instala OpenSpec y comprueba su versión.
+
+```sh
+npm install -g @fission-ai/openspec@1.14.1
+openspec --version
+```
+
+#### Comprobar y resolver problemas
+
+- Si un comando no se reconoce, cierra la terminal, vuelve a abrirla y repite la comprobación. Reinicia también Codex si ya estaba abierto al instalar las herramientas.
+- Si Python muestra una versión anterior a 3.11, instala una versión compatible siguiendo la sección de tu sistema.
+- Si npm muestra un error de permisos en macOS o Linux, evita usar `sudo npm`. Revisa la instalación de nvm y ejecuta `nvm use 22` antes de repetir la instalación.
+- Si sigues viendo un error, copia el mensaje y pregunta a Codex qué significa. Evita compartir contraseñas o tokens.
+
+La guía fija OpenSpec 1.14.1 porque es la versión comprobada en el proyecto. Si ya tienes otra versión, consulta con el responsable del proyecto antes de cambiarla. Fuentes oficiales de [Git](https://git-scm.com/downloads), [Python](https://www.python.org/downloads/), [OpenSpec](https://openspec.dev/docs/installation) y [Node.js](https://nodejs.org/en/download).
+
+Cuando termines, continúa en el paso 1 del README.
+
+</details>
 
 ### 1. Prepara la carpeta
 
@@ -61,7 +177,7 @@ cd mi-proyecto
 
 </details>
 
-Desde la carpeta del proyecto, ejecuta este comando si aún no existe `openspec/config.yaml`.
+Desde la carpeta del proyecto, ejecuta este comando si aún no existe `openspec/config.yaml`. En PowerShell puedes usar `openspec.cmd` en lugar de `openspec`.
 
 ```sh
 openspec init . --tools none
@@ -81,6 +197,19 @@ python3 -B "$SDLC_BOOTSTRAP_DIR/framework/tools/sdlc/sync.py" --root "$PWD" plan
 printf '\nRuta del instalador: %s\n' "$SDLC_BOOTSTRAP_DIR/framework/tools/sdlc/sync.py"
 ```
 
+Si usas **Windows PowerShell**, copia este bloque en su lugar.
+
+```powershell
+$SDLC_BOOTSTRAP_DIR = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
+New-Item -ItemType Directory -Path $SDLC_BOOTSTRAP_DIR | Out-Null
+git clone --branch v1.9.0 --depth 1 https://github.com/joseangelsosa/sdlc-framework.git (Join-Path $SDLC_BOOTSTRAP_DIR "framework")
+if ($LASTEXITCODE -eq 0) {
+    $installer = Join-Path $SDLC_BOOTSTRAP_DIR "framework/tools/sdlc/sync.py"
+    py -3 -B $installer --root "$PWD" plan
+    if ($LASTEXITCODE -eq 0) { Write-Output "Ruta del instalador: $installer" }
+}
+```
+
 **Al terminar** copia la dirección que aparece junto a **Ruta del instalador** en la última línea.
 
 ### 3. Revisa e instala en Codex
@@ -90,7 +219,7 @@ printf '\nRuta del instalador: %s\n' "$SDLC_BOOTSTRAP_DIR/framework/tools/sdlc/s
 3. Responde las preguntas de Codex. Para una prueba en tu equipo, puedes dejar la publicación sin configurar.
 4. Revisa la versión y los archivos que Codex te muestra. Cuando estés conforme, autoriza la instalación en el chat.
 
-> Ayúdame a instalar el Framework SDLC en este proyecto. Usa `python3 -B "RUTA_DEL_INSTALADOR" --root "$PWD" plan` desde la carpeta del proyecto. Pregúntame por la configuración y ayúdame a elegir cómo comprobar los cambios. Guarda mis respuestas en un JSON temporal y vuelve a generar el plan con `--answers` antes de `plan`. Enséñame la versión, el commit y los archivos afectados. Aplica el plan con `apply --approve`, su huella y el mismo archivo de respuestas cuando te dé mi autorización.
+> Ayúdame a instalar el Framework SDLC en este proyecto. Usa `python3 -B "RUTA_DEL_INSTALADOR" --root "$PWD" plan` desde la carpeta del proyecto. En Windows usa `py -3` en lugar de `python3`. Pregúntame por la configuración y ayúdame a elegir cómo comprobar los cambios. Guarda mis respuestas en un JSON temporal y vuelve a generar el plan con `--answers` antes de `plan`. Enséñame la versión, el commit y los archivos afectados. Aplica el plan con `apply --approve`, su huella y el mismo archivo de respuestas cuando te dé mi autorización.
 
 > [!IMPORTANT]
 > Si Codex señala un conflicto con un archivo que ya existe, pídele que te muestre el archivo afectado. Resuelve el conflicto y revisa el nuevo plan antes de autorizarlo.
@@ -109,22 +238,39 @@ python3 -m json.tool .sdlc/framework.lock.json
 python3 -B tools/sdlc/sdlc.py phase-identity --phase definición
 ```
 
+En Windows PowerShell, usa este bloque en lugar del anterior.
+
+```powershell
+git rev-parse --show-toplevel
+git remote -v
+py -3 -m json.tool .sdlc/framework.lock.json
+py -3 -B tools/sdlc/sdlc.py phase-identity --phase definición
+```
+
 La primera línea muestra la carpeta principal de tu proyecto. Si lo clonaste de GitHub, `origin` debe mostrar la dirección de **tu proyecto**. Si lo creaste en tu equipo con `git init`, el segundo comando no mostrará nada hasta que configures una conexión a GitHub. El registro del framework muestra su dirección de origen (`source`), versión (`version`) y revisión exacta (`commit`).
 
 </details>
 
 ### 4. Prueba tu primera petición
 
-Abre un chat nuevo de Codex en la misma carpeta. Empieza el mensaje con `$sdlc` y describe un cambio pequeño que puedas comprobar. Puedes probar con este mensaje o adaptarlo a tu proyecto.
+Abre un chat nuevo de Codex en la misma carpeta de tu proyecto. Escribe una pregunta normal, por ejemplo
 
-> $sdlc Añade un saludo que acepte un nombre. Si escribo «Ana», el resultado debe ser «Hola, Ana». Compruébalo con una prueba.
+> ¿Está instalado el Framework SDLC en este proyecto? Comprueba qué versión tengo sin modificar nada.
 
-Codex te ayudará a concretar la petición y te mostrará cómo comprobar el resultado antes de aceptarlo. Al iniciar SDLC se comprueba y actualiza automáticamente el framework cuando no hay conflictos ni decisiones pendientes. Usa `$sync` para resolverlos o sincronizar manualmente. [Guía de sincronización](docs/sync.md).
+Codex debería seleccionar la skill de sincronización, revisar el registro disponible e informar del estado. Si falta la instalación o no puede verificarla, te explicará cómo continuar. Una consulta informativa no autoriza instalar ni actualizar.
+
+Para pedir un cambio, describe lo que necesitas con tus propias palabras. Por ejemplo
+
+> Añade un saludo que acepte un nombre. Si escribo «Ana», el resultado debe ser «Hola, Ana». Compruébalo con una prueba.
+
+Codex debería seleccionar el flujo SDLC, ayudarte a concretar la petición y mostrarte cómo comprobar el resultado antes de aceptarlo. Si no reconoce la skill, pídele que revise las skills disponibles en la carpeta del proyecto. [Guía de sincronización](docs/sync.md).
 
 ## Referencia técnica
 
 <details>
 <summary>Ver configuración, pruebas y flujo completo de trabajo</summary>
+
+Para instalar el framework sin Codex, consulta la [instalación manual avanzada](docs/sync.md#instalar-desde-terminal).
 
 ## Estructura
 
@@ -141,7 +287,7 @@ Para comprobar la utilidad en el repositorio del framework, ejecuta desde su ra�
 
     python3 -B -m unittest discover -s tools/sdlc/tests -v
 
-En un proyecto de destino, configura .sdlc/project.json con los comandos reales de comprobación y sus plazos. Desde Codex, usa $sdlc junto con la petición. El modo predeterminado asigna todas las responsabilidades a una persona.
+En un proyecto de destino, configura .sdlc/project.json con los comandos reales de comprobación y sus plazos. Desde Codex, describe tu necesidad en lenguaje natural para que seleccione la skill SDLC. El modo predeterminado asigna todas las responsabilidades a una persona.
 
 Todo cambio sigue OpenSpec y las fases SDLC, incluidos ajustes pequeños de código, documentación o configuración. Para omitir el flujo en un cambio concreto se requiere autorización expresa de la persona y registrar la decisión en `.sdlc/`. El tamaño o la importancia aparente no autorizan excepciones.
 

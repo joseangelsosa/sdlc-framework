@@ -1,0 +1,7 @@
+{
+  "change": "guia-instalacion-principiantes",
+  "number": 1,
+  "reason": "Revisión técnica y QA detectaron ruta manual Windows incompleta, posible reemplazo de OpenSpec y consulta sin red.",
+  "candidate": "d874adfe262d5baea4807d07a5fe3ead58e72a64f79334e0952ca8604c8597fa",
+  "date": "2027-01-01T12:12:08.985529+00:00"
+}

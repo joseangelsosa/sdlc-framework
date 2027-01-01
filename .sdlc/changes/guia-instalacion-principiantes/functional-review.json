@@ -1,0 +1,13 @@
+{
+  "huella": "1324122089684d75631464e7786f1ad8e87c49c721462c9f03ec27c08891c5ac",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "La aclaración de la persona integra la guía completa en un desplegable de README. La instalación manual avanzada se conserva en referencia técnica.",
+    "reglas": "La consulta de estado usa sync sin aplicar cambios. Las peticiones de cambio usan SDLC.",
+    "escenarios": "Ocho escenarios cubren instalación, errores, continuación Windows y selección natural con y sin conexión.",
+    "excepciones": "La consulta funciona con el registro y las huellas locales sin conexión. Se informa de límites y ausencia sin instalar.",
+    "coherencia": "Se conserva la versión OpenSpec 1.14.1 verificada en la referencia y el flujo de autorización existente."
+  }
+}

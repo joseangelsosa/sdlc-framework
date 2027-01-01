@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Ayudar a principiantes a instalar las herramientas y abrir la terminal.",
+    "alcance": "Guía en español, README y verificación documental para Windows, macOS y Linux. Incluye selección de skills por intención y primera consulta natural de instalación. La persona solicita integrar los pasos en el README en un desplegable opcional.",
+    "actores": "Persona sin experiencia técnica.",
+    "reglas": "Comandos por sistema y versiones verificadas. OpenSpec 1.14.1 corresponde a la referencia del proyecto. Las consultas de estado usan sync sin modificar archivos; los cambios naturales usan SDLC.",
+    "datos": "Comandos, fuentes oficiales, resultados esperados.",
+    "excepciones": "Comando no reconocido, versión antigua, permisos y variantes Linux.",
+    "escenarios": "Primera terminal, instalación, errores y continuación Windows. Consulta de instalación, ausencia y petición natural de cambio.",
+    "fuentes": "Petición, README, ALCANCE-FUNCIONAL-MVP, OpenSpec y documentación oficial de Git, Python, Node y nvm. La persona precisó que no quiere invocaciones directas en la primera petición. Aclaración posterior de la persona sobre la ubicación en la misma página."
+  },
+  "preguntas": []
+}

@@ -1,0 +1,77 @@
+{
+  "refinement": "1324122089684d75631464e7786f1ad8e87c49c721462c9f03ec27c08891c5ac",
+  "scenarios": {
+    "framework-sync::Consulta natural de instalación::Consulta de instalación": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_onboarding_docs.OnboardingGuideTests.test_installation_question_is_natural_and_read_only"
+        }
+      ]
+    },
+    "framework-sync::Consulta natural de instalación::Consulta sin conexión": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_onboarding_docs.OnboardingGuideTests.test_installation_question_is_natural_and_read_only"
+        }
+      ]
+    },
+    "framework-sync::Consulta natural de instalación::Framework ausente": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_onboarding_docs.OnboardingGuideTests.test_missing_installation_and_natural_change"
+        }
+      ]
+    },
+    "framework-sync::Consulta natural de instalación::Petición de cambio natural": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_onboarding_docs.OnboardingGuideTests.test_missing_installation_and_natural_change"
+        }
+      ]
+    },
+    "framework-sync::Guía inicial de herramientas::Continuación en Windows": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_onboarding_docs.OnboardingGuideTests.test_windows_manual_continuation"
+        }
+      ]
+    },
+    "framework-sync::Guía inicial de herramientas::Error inicial": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_onboarding_docs.OnboardingGuideTests.test_errors_and_existing_versions"
+        }
+      ]
+    },
+    "framework-sync::Guía inicial de herramientas::Instalación por sistema": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_onboarding_docs.OnboardingGuideTests.test_installation_by_platform"
+        }
+      ]
+    },
+    "framework-sync::Guía inicial de herramientas::Primera terminal": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_onboarding_docs.OnboardingGuideTests.test_terminal_for_each_platform"
+        }
+      ]
+    }
+  }
+}

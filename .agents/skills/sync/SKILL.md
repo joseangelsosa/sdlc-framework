@@ -1,11 +1,13 @@
 ---
 name: sync
-description: Inicializa, adopta y sincroniza los componentes del Framework SDLC desde sus versiones estables Git.
+description: Comprueba si el Framework SDLC está instalado y qué versión tiene cuando la persona lo pregunta. Inicializa, adopta y sincroniza sus componentes desde versiones estables Git.
 ---
 
 # Sincronizar el Framework SDLC
 
 La entrada SDLC ejecuta `sync.py ensure` al comenzar una tarea. Esta operación aplica automáticamente planes completos sin conflictos según la autorización del proyecto. Usa esta skill para resolver conflictos, adopciones o decisiones pendientes y para sincronizaciones manuales.
+
+Si la persona solo pregunta si el framework está instalado o qué versión tiene, lee primero `.sdlc/framework.lock.json` y comprueba las huellas SHA-256 de los archivos gestionados disponibles dentro del proyecto. Contrasta las rutas con el manifiesto y no sigas enlaces fuera del proyecto. Considera también la skill generada del visor cuando figure en el registro y contrasta su huella con `visor.installed_sha256`. Informa de la versión y el commit registrados, de los archivos ausentes o distintos y de los límites de verificación. Esta consulta local funciona sin conexión. Si falta el registro, explica que no hay una instalación verificable y cómo iniciar la incorporación o adopción. Si es inválido o ilegible, informa del problema sin reemplazarlo y solicita revisar la adopción. No apliques un plan ni instales componentes por una consulta informativa. Si se solicita comparar con la versión remota, usa la planificación de sync e identifica por separado la versión instalada y la propuesta.
 
 En los proyectos consumidores del framework, mantén las personalizaciones fuera de los componentes gestionados por sync, incluidos los archivos de las skills SDLC. Consulta `tools/sdlc/framework-manifest.json` y el registro `.sdlc/framework.lock.json` para identificar esos archivos. No los edites para adaptar el flujo a un proyecto concreto. Las modificaciones locales pueden provocar conflictos y perderse al sustituir el componente durante una actualización. Registra las reglas propias en el `AGENTS.md` del proyecto o en una skill propia con nombre distinto y archivos ajenos al inventario gestionado. Las mejoras generales del framework deben realizarse en su repositorio de origen para distribuirlas mediante sync.
 

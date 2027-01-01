@@ -1,6 +1,6 @@
 ---
 name: sdlc
-description: Usa esta skill para cualquier cambio del proyecto, incluidos ajustes pequeños de código, documentación o configuración. Dirige las fases del framework y OpenSpec hasta el cierre.
+description: Usa esta skill para cualquier cambio del proyecto, también cuando la persona describe una necesidad de cambio del proyecto, aunque no nombre SDLC. Dirige las fases del framework y OpenSpec hasta el cierre.
 ---
 
 # Entrada al ciclo SDLC

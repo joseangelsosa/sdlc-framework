@@ -10,7 +10,7 @@ La skill `$sync` consulta los tags estables del repositorio Git de origen. El re
 
 ## Uso
 
-Invoca `$sync` desde la raíz del proyecto. La skill comprueba la versión y revisa la configuración aunque la instalación esté al día. Pregunta por las decisiones pendientes y muestra las asignaciones de modelos y el plazo para revisar la política. Puedes solicitar un cambio de valor en esa misma sincronización.
+Pregunta en Codex desde la carpeta del proyecto «¿Está instalado el Framework SDLC? Comprueba la versión sin modificar nada». La skill de sincronización debería seleccionarse a partir de la pregunta. Para actualizar, pide a Codex que sincronice el framework. La skill comprueba la versión y revisa la configuración aunque la instalación esté al día. Pregunta por las decisiones pendientes y muestra las asignaciones de modelos y el plazo para revisar la política. Puedes solicitar un cambio de valor en esa misma sincronización.
 
 El plan muestra novedades, operaciones, configuración y conflictos. Las escrituras requieren autorizar la huella del plan completo. Los conflictos requieren resolución manual y un plan nuevo. Si la versión y la configuración están al día, sync termina sin escrituras.
 
@@ -56,6 +56,27 @@ Revisa `version`, `commit` y `operations`. Cuando `configuration.questions` y `c
 ```sh
 python3 -B "$SDLC_BOOTSTRAP_DIR/framework/tools/sdlc/sync.py" --root "$PWD" \
   --answers "$SDLC_BOOTSTRAP_DIR/respuestas.json" apply --approve HUELLA
+```
+
+### Instalar desde Windows PowerShell
+
+Si usas PowerShell, conserva la ventana en la que ejecutaste el paso 2 del README. Las variables `$SDLC_BOOTSTRAP_DIR` y `$installer` contienen las rutas de la copia temporal. Desde la carpeta de tu proyecto abre el archivo de respuestas con Bloc de notas.
+
+```powershell
+$respuestas = Join-Path $SDLC_BOOTSTRAP_DIR "respuestas.json"
+notepad $respuestas
+```
+
+Copia el ejemplo JSON anterior y adapta las respuestas a tu proyecto. Si usas Python para las pruebas, cambia el primer elemento de `argv` por dos elementos, `"py", "-3"`. Guarda el archivo con el nombre `respuestas.json` y cierra Bloc de notas. Vuelve a planificar.
+
+```powershell
+py -3 -B $installer --root "$PWD" --answers $respuestas plan
+```
+
+Revisa el plan como se explica arriba. Solo cuando no haya preguntas ni conflictos y hayas autorizado el plan, sustituye `HUELLA` por el valor de `approval` y ejecuta
+
+```powershell
+py -3 -B $installer --root "$PWD" --answers $respuestas apply --approve HUELLA
 ```
 
 Continúa con la comprobación de la instalación en el [paso 3 del README](../README.md#3-revisa-e-instala-en-codex) y prueba tu primera petición en el [paso 4](../README.md#4-prueba-tu-primera-petición).

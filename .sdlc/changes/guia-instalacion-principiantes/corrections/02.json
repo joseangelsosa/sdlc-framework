@@ -1,0 +1,7 @@
+{
+  "change": "guia-instalacion-principiantes",
+  "number": 2,
+  "reason": "QA identificó que el registro puede ser inválido o ilegible y que sync genera archivos gestionados adicionales al manifiesto base.",
+  "candidate": "0cbf0e666fa6f8de0a5235d30649d99f3e565b44fc0dc0034e12aca64989070b",
+  "date": "2027-01-01T12:14:22.504700+00:00"
+}

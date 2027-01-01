@@ -1,0 +1,17 @@
+{
+  "candidate": "3b20f50d535f90f325b55102623dde65bd37297a63c7a6f06db6e7673033c7c9",
+  "findings": [
+    {
+      "description": "La revisión detectó la ruta manual Windows incompleta, sustitución potencial de OpenSpec y dependencia de red en consultas locales. Se documentó la ruta PowerShell, se evitó sustituir versiones sin consultar y se indicó comprobar el registro local.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "La suite detectó que la descripción de sdlc perdió su formulación general. Se restauró y se comprobó la prueba específica. La consulta local contempla registro inválido y skill generada del visor.",
+      "blocking": true,
+      "resolved": true
+    }
+  ],
+  "qa_coverage": "a46e08bb91073fb2ba4c1a559f019f62e458784f58e147e0bccf83a5db63aa88",
+  "qa_notes": "Se contrastaron los ocho escenarios con las instrucciones por sistema, las ramas de error, PowerShell y las descripciones y reglas de las skills. Las pruebas verifican contenido documental. Se probó openspec init 1.14.1 en una carpeta temporal. No se ejecutaron instalaciones en Windows, macOS y Linux ni se observó selección real de skills en Codex. La aclaración posterior integra los pasos en el desplegable del README; las pruebas consultan ahora ese bloque."
+}
