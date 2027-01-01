@@ -168,3 +168,44 @@ class SpecOpeningGuidanceTests(unittest.TestCase):
         self.assertIn("criterios de aceptación críticos en `sdlc-analista-funcional`", functional)
         self.assertIn("Usa `sdlc-revisor` para el análisis habitual.", functional)
         self.assertIn("revisión de la matriz de cobertura en `sdlc-qa`", review)
+
+
+class LocalTestOperationsGuidanceTests(unittest.TestCase):
+    def test_entry_distinguishes_local_operations_and_project_changes(self):
+        entry = (ROOT / ".agents/skills/sdlc/SKILL.md").read_text()
+        section = entry.split("## Operaciones locales de prueba", 1)[1].split("\n## ", 1)[0]
+        for rule in (
+            "Arrancar, parar o reiniciar un entorno local con los comandos existentes",
+            "ejecutar pruebas existentes",
+            "Si no modifican archivos del proyecto",
+            "sin abrir OpenSpec ni iniciar un ciclo SDLC",
+            "fuera del proyecto o en ubicaciones locales ignoradas destinadas a esa prueba",
+            "sin alterar datos preexistentes",
+            "modificar código, pruebas, scripts, configuración o documentación",
+            "aplica SDLC al cambio antes de hacerlo",
+            "Implementar o modificar instaladores, infraestructura y flujos de despliegue, así como desplegar a producción, también sigue SDLC",
+            "producción requiere su autorización específica",
+            "efectos inciertos o potencialmente destructivos",
+            "aclara el alcance antes de ejecutar",
+            "informa y aplica SDLC antes de corregirlo",
+        ):
+            with self.subTest(rule=rule):
+                self.assertIn(rule, section)
+
+    def test_readme_documents_local_scope(self):
+        readme = (ROOT / "README.md").read_text()
+        section = readme.split("### Entornos locales de prueba", 1)[1].split("\n##", 1)[0]
+        for rule in (
+            "no requiere OpenSpec",
+            "detener o reiniciar",
+            "ejecutar pruebas existentes",
+            "no modifica archivos del proyecto",
+            "fuera del proyecto o en ubicaciones locales ignoradas destinadas a esa prueba",
+            "sin alterar datos preexistentes",
+            "aplica SDLC a esa modificación",
+            "desplegar a producción, también sigue SDLC",
+            "producción requiere autorización específica",
+            "efectos inciertos o potencialmente destructivos",
+        ):
+            with self.subTest(rule=rule):
+                self.assertIn(rule, section)

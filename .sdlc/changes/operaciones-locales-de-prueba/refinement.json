@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Evitar abrir especificaciones para operaciones locales de prueba de aplicaciones existentes.",
+    "alcance": "Skill de entrada, README y escenarios OpenSpec. Sin cambios de motor, hooks ni publicación.",
+    "actores": "Persona y sesión Codex.",
+    "reglas": "La operación local sin cambios de archivos no inicia SDLC. Los cambios persistentes y el trabajo de producción mantienen SDLC y sus autorizaciones.",
+    "datos": "Comandos existentes y ámbito del entorno.",
+    "excepciones": "Ante efectos inciertos o destructivos aclarar el alcance. Temporales aislados en ubicaciones ignoradas o externas sin alterar datos preexistentes. Informar y aplicar SDLC antes de corregir defectos.",
+    "escenarios": "Arranque, pruebas y reinicio locales, defecto, instalador y producción, efectos inciertos.",
+    "fuentes": "Petición y aceptación de la persona, AGENTS.md, skill sdlc y spec-workflow."
+  },
+  "preguntas": []
+}

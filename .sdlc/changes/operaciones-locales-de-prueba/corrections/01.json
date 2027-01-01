@@ -1,0 +1,7 @@
+{
+  "change": "operaciones-locales-de-prueba",
+  "number": 1,
+  "reason": "La ruta protegida .agents rechazó la escritura inicial y dejó incompletas las comprobaciones de instrucciones; completar con permiso específico.",
+  "candidate": "f10461da512b5f789eb1890508e372c54d53da5765324587be27fcecd7d03dfe",
+  "date": "2027-01-01T11:50:26.481709+00:00"
+}

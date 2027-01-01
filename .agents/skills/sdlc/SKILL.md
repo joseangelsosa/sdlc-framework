@@ -19,6 +19,14 @@ Si `ensure` devuelve `action: unavailable`, consulta `reason`. Ante `dns` y una 
 
 Dirige todo cambio del proyecto mediante OpenSpec y las fases SDLC, incluidos ajustes pequeños de código, documentación o configuración. No decidas omitir el framework por el tamaño o la importancia aparente. Ajusta el detalle de los artefactos al alcance y registra las decisiones y evidencias en `.sdlc/changes/ID/`.
 
+## Operaciones locales de prueba
+
+Arrancar, parar o reiniciar un entorno local con los comandos existentes, y ejecutar pruebas existentes, son operaciones de verificación. Si no modifican archivos del proyecto, ejecútalas sin abrir OpenSpec ni iniciar un ciclo SDLC. Los temporales aislados pueden guardarse fuera del proyecto o en ubicaciones locales ignoradas destinadas a esa prueba, sin alterar datos preexistentes.
+
+Si hace falta modificar código, pruebas, scripts, configuración o documentación que se conservarán en el proyecto, aplica SDLC al cambio antes de hacerlo. Implementar o modificar instaladores, infraestructura y flujos de despliegue, así como desplegar a producción, también sigue SDLC. El despliegue a producción requiere su autorización específica.
+
+Comprueba el destino y los efectos del comando. Ante efectos inciertos o potencialmente destructivos, aclara el alcance antes de ejecutar. Si una prueba revela un defecto, informa y aplica SDLC antes de corregirlo.
+
 Si consideras que un cambio concreto debe quedar fuera del flujo, presenta su alcance, la omisión propuesta y el motivo. Espera autorización expresa de la persona y registra su respuesta, alcance y motivo en `.sdlc/` antes de actuar fuera del flujo. Sin autorización expresa, sigue el SDLC. Una respuesta ambigua o el silencio no autorizan la omisión y una excepción no cubre cambios posteriores. Commit, publicación y despliegue conservan sus autorizaciones específicas.
 
 En los proyectos consumidores del framework, mantén las personalizaciones fuera de los componentes gestionados por sync, incluidos los archivos de las skills SDLC. Consulta `tools/sdlc/framework-manifest.json` y el registro `.sdlc/framework.lock.json` para identificar esos archivos. No los edites para adaptar el flujo a un proyecto concreto. Las modificaciones locales pueden provocar conflictos y perderse al sustituir el componente durante una actualización. Registra las reglas propias en el `AGENTS.md` del proyecto o en una skill propia con nombre distinto y archivos ajenos al inventario gestionado. Las mejoras generales del framework deben realizarse en su repositorio de origen para distribuirlas mediante sync.

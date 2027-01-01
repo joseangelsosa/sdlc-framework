@@ -1,0 +1,7 @@
+{
+  "change": "operaciones-locales-de-prueba",
+  "number": 2,
+  "reason": "QA detectó que el despliegue a producción necesita mención explícita de SDLC y que faltan aserciones sobre los límites de los escenarios.",
+  "candidate": "c30ed448cc06835e5fddeb5f5b12df6f2842b85b6c1492c1397dc926042ae078",
+  "date": "2027-01-01T11:51:19.359987+00:00"
+}

@@ -1,0 +1,70 @@
+{
+  "refinement": "4d67e7147066a23421118c104bf82af435a94adef4d5706ecc789fb31ab9bf0e",
+  "scenarios": {
+    "spec-workflow::Operaciones locales de prueba::Arranque local de una aplicación existente": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_skills.LocalTestOperationsGuidanceTests.test_entry_distinguishes_local_operations_and_project_changes"
+        },
+        {
+          "check": "unit",
+          "id": "test_skills.LocalTestOperationsGuidanceTests.test_readme_documents_local_scope"
+        }
+      ]
+    },
+    "spec-workflow::Operaciones locales de prueba::Defecto de arranque": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_skills.LocalTestOperationsGuidanceTests.test_entry_distinguishes_local_operations_and_project_changes"
+        },
+        {
+          "check": "unit",
+          "id": "test_skills.LocalTestOperationsGuidanceTests.test_readme_documents_local_scope"
+        }
+      ]
+    },
+    "spec-workflow::Operaciones locales de prueba::Efectos inciertos": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_skills.LocalTestOperationsGuidanceTests.test_entry_distinguishes_local_operations_and_project_changes"
+        },
+        {
+          "check": "unit",
+          "id": "test_skills.LocalTestOperationsGuidanceTests.test_readme_documents_local_scope"
+        }
+      ]
+    },
+    "spec-workflow::Operaciones locales de prueba::Instalador y producción": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_skills.LocalTestOperationsGuidanceTests.test_entry_distinguishes_local_operations_and_project_changes"
+        },
+        {
+          "check": "unit",
+          "id": "test_skills.LocalTestOperationsGuidanceTests.test_readme_documents_local_scope"
+        }
+      ]
+    },
+    "spec-workflow::Operaciones locales de prueba::Pruebas y reinicio locales": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_skills.LocalTestOperationsGuidanceTests.test_entry_distinguishes_local_operations_and_project_changes"
+        },
+        {
+          "check": "unit",
+          "id": "test_skills.LocalTestOperationsGuidanceTests.test_readme_documents_local_scope"
+        }
+      ]
+    }
+  }
+}

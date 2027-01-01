@@ -145,6 +145,12 @@ En un proyecto de destino, configura .sdlc/project.json con los comandos reales 
 
 Todo cambio sigue OpenSpec y las fases SDLC, incluidos ajustes pequeños de código, documentación o configuración. Para omitir el flujo en un cambio concreto se requiere autorización expresa de la persona y registrar la decisión en `.sdlc/`. El tamaño o la importancia aparente no autorizan excepciones.
 
+### Entornos locales de prueba
+
+Levantar, detener o reiniciar un entorno local con comandos existentes, o ejecutar pruebas existentes, no requiere OpenSpec si la operación no modifica archivos del proyecto. Los temporales aislados pueden guardarse fuera del proyecto o en ubicaciones locales ignoradas destinadas a esa prueba, sin alterar datos preexistentes.
+
+Si el arranque exige corregir código, scripts, pruebas o configuración del proyecto, aplica SDLC a esa modificación. Implementar o modificar instaladores, infraestructura y flujos de despliegue, así como desplegar a producción, también sigue SDLC. Desplegar a producción requiere autorización específica. Ante efectos inciertos o potencialmente destructivos, aclara el alcance antes de ejecutar.
+
 Los hooks permanecen desactivados. La utilidad registra comprobaciones y huellas de candidata. Las decisiones de alcance y aceptación se conservan en el resumen del cambio y se verifican durante el procedimiento.
 
 ## Refinamiento y revisión funcional

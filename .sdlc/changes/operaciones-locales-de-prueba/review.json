@@ -1,0 +1,17 @@
+{
+  "candidate": "6066b0a543b8f2339c6ebe272274e3074a0059aab5a6e316180dddf32ac6cabb",
+  "findings": [
+    {
+      "description": "La guía y el delta aclararon el despliegue a producción, temporales aislados y efectos inciertos. Se ampliaron las aserciones tras la revisión.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "La escritura inicial en .agents necesitó permiso del entorno. Se completó con permiso específico. Una comprobación anterior cambió de candidata durante la ejecución y no se usa como evidencia vigente.",
+      "blocking": true,
+      "resolved": true
+    }
+  ],
+  "qa_coverage": "637248363b83b9215fd166edc03d9ccd5e35dc06eebf231ed64c3a6f475283d7",
+  "qa_notes": "QA contrastó los cinco escenarios y señaló las aserciones faltantes, incorporadas en test_skills. Las dos pruebas verifican instrucciones y README, con límites explícitos para comandos existentes, temporales, cambios, producción y efectos inciertos. La cobertura es documental y no ejecuta una sesión real de Codex ni un despliegue."
+}

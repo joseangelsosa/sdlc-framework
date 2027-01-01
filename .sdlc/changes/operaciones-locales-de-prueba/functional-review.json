@@ -1,0 +1,13 @@
+{
+  "huella": "4d67e7147066a23421118c104bf82af435a94adef4d5706ecc789fb31ab9bf0e",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Proposal y diseño limitan el ajuste a instrucciones y documentación, sin motor ni hooks.",
+    "reglas": "El delta y la guía incluyen SDLC para el despliegue efectivo a producción y autorización específica.",
+    "escenarios": "Los cinco escenarios condicionan el arranque a no modificar el proyecto y cubren parada, pruebas, corrección, producción e incertidumbre.",
+    "excepciones": "Los temporales aislados externos o ignorados no alteran datos previos. Ante efectos inciertos o destructivos se aclara antes de ejecutar.",
+    "coherencia": "La distinción complementa la obligación vigente para cambios y no crea una excepción general a cambios persistentes."
+  }
+}
